@@ -1,0 +1,33 @@
+# 依存パッケージのバージョンはすべて catalog で管理する
+# - strict: catalog 外のバージョン指定を禁止し、`pnpm add` / `vp add` で追加したパッケージを自動で catalog に登録する
+# - cleanupUnusedCatalogs: どこからも参照されなくなった catalog のエントリを自動で削除する
+catalogMode: strict
+cleanupUnusedCatalogs: true
+
+catalog:
+  "@babel/core": ^8.1.5
+  "@rolldown/plugin-babel": ^0.3.2
+  "@storybook/addon-a11y": ^11.0.3
+  "@storybook/addon-docs": ^11.0.3
+  "@storybook/react-vite": ^11.0.3
+  "@types/node": ^26.6.11
+  "@types/react": ^19.3.3
+  "@types/react-dom": ^19.3.0
+  "@vitejs/plugin-react": ^6.3.1
+  babel-plugin-react-compiler: ^1.0.0
+  destyle.css: ^4.0.1
+  happy-dom: ^21.0.4
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  storybook: ^11.0.3
+  typescript: ~7.1.1-rc
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.0
+  vite-plus: 1.9.0
+
+overrides:
+  vite@*: "catalog:"
+
+# 依存パッケージのインストールスクリプト（postinstall など）の実行可否
+# - esbuild（Storybook 経由で導入）: postinstall はバイナリ配置の最適化のみで、実行しなくても動作するため許可しない
+allowBuilds:
+  esbuild: false
