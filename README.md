@@ -1,1 +1,58 @@
 # Tasuori
+
+個人または最大 10 人のチームで使う、PC 向けのタスク管理 Web アプリ。
+
+## 構成
+
+pnpm workspaces の monorepo。ツールチェーンは [Vite+](https://viteplus.dev/)（`vp`）で統一している。
+
+```
+apps/
+  web/        画面とルーティング（Vite / React / TypeScript / Storybook）
+  api/        HTTP・WebSocket サーバー（Node.js / Hono）
+packages/
+  shared/     web と api で共有する型・入力検証・階層処理
+compose.yaml  ローカル用の PostgreSQL と Mailpit
+```
+
+- lint / fmt / 型チェックの設定はルートの `vite.config.ts` に集約し、パッケージ固有のルールは `overrides` で指定する。
+- 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
+- `packages/shared` はビルドせず TypeScript のソースを公開する。web は Vite が、api は `vp pack` が取り込む。
+
+## 必要なもの
+
+- Node.js / pnpm（バージョンは `mise.toml` を参照）
+- Docker（PostgreSQL と Mailpit の起動に使用）
+
+## セットアップ
+
+```bash
+pnpm install
+```
+
+```bash
+cp apps/api/.env.example apps/api/.env
+```
+
+```bash
+pnpm db:up
+```
+
+## 開発
+
+```bash
+pnpm dev
+```
+
+web（http://localhost:5173）と api（http://localhost:3000）を並列に起動する。web の開発サーバーは `/api` を api へ転送する。送信メールは Mailpit（http://localhost:8025）で確認できる。
+
+| コマンド                 | 内容                                      |
+| ------------------------ | ----------------------------------------- |
+| `pnpm dev`               | web と api の開発サーバーを起動           |
+| `pnpm build`             | 全パッケージをビルド                      |
+| `pnpm check`             | フォーマット・lint・型チェック            |
+| `pnpm test`              | 全パッケージのテストを実行                |
+| `pnpm storybook`         | Storybook を起動（http://localhost:6006） |
+| `pnpm db:up` / `db:down` | PostgreSQL と Mailpit の起動 / 停止       |
+
+特定のパッケージだけで実行する場合は `vp run --filter <パッケージ名> <スクリプト>` を使う（例: `vp run --filter @tasuori/api dev`）。

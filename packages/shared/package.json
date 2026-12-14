@@ -1,0 +1,15 @@
+{
+  "name": "@tasuori/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vp test run --passWithNoTests"
+  },
+  "devDependencies": {
+    "vite-plus": "catalog:"
+  }
+}

@@ -1,0 +1,32 @@
+# ローカル開発用のミドルウェア（仕様書 11 付録）
+#   pnpm db:up   … 起動（ヘルスチェック完了まで待機）
+#   pnpm db:down … 停止（データは volume に残る。消す場合は `docker compose down -v`）
+name: tasuori
+
+services:
+  db:
+    image: postgres:19-alpine
+    environment:
+      POSTGRES_USER: tasuori
+      POSTGRES_PASSWORD: tasuori
+      POSTGRES_DB: tasuori
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18 以降のイメージはメジャーバージョンごとのサブディレクトリにデータを置くため、親ディレクトリをマウントする
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tasuori -d tasuori"]
+      interval: 2s
+      timeout: 5s
+      retries: 15
+
+  # 送信メールを受け取り、Web UI で確認する SMTP サーバー
+  mailpit:
+    image: axllent/mailpit:v1.35
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # Web UI: http://localhost:8025
+
+volumes:
+  db-data:

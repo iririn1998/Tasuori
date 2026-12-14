@@ -1,3 +1,7 @@
+packages:
+  - apps/*
+  - packages/*
+
 # 依存パッケージのバージョンはすべて catalog で管理する
 # - strict: catalog 外のバージョン指定を禁止し、`pnpm add` / `vp add` で追加したパッケージを自動で catalog に登録する
 # - cleanupUnusedCatalogs: どこからも参照されなくなった catalog のエントリを自動で削除する
@@ -6,6 +10,7 @@ cleanupUnusedCatalogs: true
 
 catalog:
   "@babel/core": ^8.1.5
+  "@hono/node-server": ^2.1.11
   "@rolldown/plugin-babel": ^0.3.2
   "@storybook/addon-a11y": ^11.0.3
   "@storybook/addon-docs": ^11.0.3
@@ -17,6 +22,7 @@ catalog:
   babel-plugin-react-compiler: ^1.0.0
   destyle.css: ^4.0.1
   happy-dom: ^21.0.4
+  hono: ^5.0.2
   react: ^19.3.1
   react-dom: ^19.3.1
   storybook: ^11.0.3
