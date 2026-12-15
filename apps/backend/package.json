@@ -7,7 +7,9 @@
     "dev": "vpx --watch --env-file-if-exists=.env src/index.ts",
     "build": "vp pack",
     "start": "node --env-file-if-exists=.env dist/index.mjs",
-    "test": "vp test run --passWithNoTests"
+    "test": "vp test run --passWithNoTests",
+    "db:up": "docker compose up -d --wait",
+    "db:down": "docker compose down"
   },
   "dependencies": {
     "@hono/node-server": "catalog:",

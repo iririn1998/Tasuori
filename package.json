@@ -13,8 +13,8 @@
     "test": "vp run -r test",
     "storybook": "vp run --filter @tasuori/frontend storybook",
     "build-storybook": "vp run --filter @tasuori/frontend build-storybook",
-    "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:up": "vp run --filter @tasuori/backend db:up",
+    "db:down": "vp run --filter @tasuori/backend db:down"
   },
   "devDependencies": {
     "@tasuori/config": "workspace:*",
