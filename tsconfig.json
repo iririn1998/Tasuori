@@ -4,6 +4,7 @@
     { "path": "./tsconfig.node.json" },
     { "path": "./apps/frontend" },
     { "path": "./apps/backend" },
-    { "path": "./packages/shared" }
+    { "path": "./packages/shared" },
+    { "path": "./packages/config" }
   ]
 }

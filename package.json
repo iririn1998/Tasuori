@@ -17,6 +17,7 @@
     "db:down": "docker compose down"
   },
   "devDependencies": {
+    "@tasuori/config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

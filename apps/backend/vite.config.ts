@@ -1,6 +1,6 @@
 import { defineConfig } from "vite-plus";
 
-// lint / fmt はワークスペースルートの vite.config.ts で管理する
+// lint / fmt はワークスペースルートの vite.config.ts（設定の中身は packages/config）で管理する
 // https://viteplus.dev/guide/pack
 export default defineConfig({
   pack: {
