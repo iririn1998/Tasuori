@@ -1,5 +1,5 @@
 {
-  "name": "@tasuori/api",
+  "name": "@tasuori/backend",
   "version": "0.0.0",
   "private": true,
   "type": "module",

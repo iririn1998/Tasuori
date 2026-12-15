@@ -22,7 +22,7 @@ export default defineConfig({
     },
     overrides: [
       {
-        files: ["apps/web/**"],
+        files: ["apps/frontend/**"],
         plugins: ["react"],
         rules: {
           "react/function-component-definition": [
@@ -37,7 +37,7 @@ export default defineConfig({
         },
       },
       {
-        files: ["apps/api/**"],
+        files: ["apps/backend/**"],
         env: {
           node: true,
         },

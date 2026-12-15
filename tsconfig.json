@@ -2,8 +2,8 @@
   "files": [],
   "references": [
     { "path": "./tsconfig.node.json" },
-    { "path": "./apps/web" },
-    { "path": "./apps/api" },
+    { "path": "./apps/frontend" },
+    { "path": "./apps/backend" },
     { "path": "./packages/shared" }
   ]
 }

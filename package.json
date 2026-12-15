@@ -11,8 +11,8 @@
     "format": "vp fmt",
     "format:check": "vp fmt --check",
     "test": "vp run -r test",
-    "storybook": "vp run --filter @tasuori/web storybook",
-    "build-storybook": "vp run --filter @tasuori/web build-storybook",
+    "storybook": "vp run --filter @tasuori/frontend storybook",
+    "build-storybook": "vp run --filter @tasuori/frontend build-storybook",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down"
   },

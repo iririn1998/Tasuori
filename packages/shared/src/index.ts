@@ -1,4 +1,4 @@
-// apps/web と apps/api で共有する型・入力検証・階層処理を置くパッケージ。
+// apps/frontend と apps/backend で共有する型・入力検証・階層処理を置くパッケージ。
 // ビルドせず TypeScript のソースをそのまま公開し、利用側（Vite / vp pack / vpx）で変換する。
 
 /** タスクの状態（仕様書 07 タスクの内部データ） */
