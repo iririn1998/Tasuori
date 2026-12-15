@@ -15,7 +15,7 @@ packages/
   config/     共通設定（tsconfig のベース、lint / fmt の設定）
 ```
 
-- lint / fmt の設定は `packages/config/vite.ts` に置き、ルートの `vite.config.ts` が読み込む。どのパッケージにどの設定を当てるかはルートの `overrides` で指定する。
+- lint / fmt の設定は `packages/config/vite/` に置き、ルートの `vite.config.ts` が読み込む。どのパッケージにどの設定を当てるかはルートの `overrides` で指定する。
 - 各パッケージの tsconfig は `@tasuori/config/tsconfig/base.json`（Node.js で動く設定ファイル用は `node.json`）を継承する。
 - 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
 - `packages/shared` はビルドせず TypeScript のソースを公開する。frontend は Vite が、backend は `vp pack` が取り込む。
