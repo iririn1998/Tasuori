@@ -40,6 +40,10 @@ cp apps/backend/.env.example apps/backend/.env
 pnpm db:up
 ```
 
+```bash
+pnpm db:migrate
+```
+
 ## 開発
 
 ```bash
@@ -56,5 +60,24 @@ frontend（http://localhost:5173）と backend（http://localhost:3000）を並�
 | `pnpm test`              | 全パッケージのテストを実行                |
 | `pnpm storybook`         | Storybook を起動（http://localhost:6006） |
 | `pnpm db:up` / `db:down` | PostgreSQL と Mailpit の起動 / 停止       |
+| `pnpm db:migrate`        | DB にマイグレーションを適用               |
+| `pnpm db:generate`       | スキーマ変更からマイグレーションを生成    |
 
 特定のパッケージだけで実行する場合は `vp run --filter <パッケージ名> <スクリプト>` を使う（例: `vp run --filter @tasuori/backend dev`）。
+
+## バックエンド
+
+`apps/backend` は 1 つのプロセスで REST API（Hono）と同期サーバー（Hocuspocus / Yjs）を提供する。
+
+| パス                 | 内容                                                                    |
+| -------------------- | ----------------------------------------------------------------------- |
+| `/api/auth/*`        | 登録・メール確認・ログイン / ログアウト・パスワード再設定・プロフィール |
+| `/api/workspaces/*`  | チームの作成・変更・削除、メンバー、招待の送信と取り消し                |
+| `/api/invitations/*` | 招待内容の確認と承諾                                                    |
+| `/api/sync`          | WebSocket。タスク一覧（`ws:{workspaceId}:main`）と説明文の同期          |
+
+- 認証はセッション Cookie（HttpOnly）。更新系の API と WebSocket 接続は Origin を確認する。
+- タスク番号はサーバーが CRDT ドキュメントを保存するときに採番し、`displayId` として書き戻す。保存が終わると同期中の接続に `saved` メッセージを送る。
+- 共有する型・入力検証・階層の処理は `packages/shared` にある。
+- DB スキーマは `apps/backend/src/db/schema.ts`。変更したら `pnpm db:generate` でマイグレーション（`apps/backend/drizzle/`）を作る。
+- テストは PGlite（インメモリの PostgreSQL）で動くので、`pnpm test` に Docker は要らない。

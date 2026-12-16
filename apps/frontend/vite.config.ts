@@ -7,9 +7,10 @@ import babel from "@rolldown/plugin-babel";
 export default defineConfig({
   plugins: lazyPlugins(() => [react(), babel({ presets: [reactCompilerPreset()] })]),
   server: {
-    // 開発時は API を同一オリジンとして扱い、Cookie 認証をそのまま使えるようにする
+    // 開発時は API を同一オリジンとして扱い、Cookie 認証をそのまま使えるようにする。
+    // 同期（/api/sync）は WebSocket なので ws: true で Upgrade も転送する
     proxy: {
-      "/api": "http://localhost:3000",
+      "/api": { target: "http://localhost:3000", ws: true },
     },
   },
   test: {

@@ -9,6 +9,9 @@
   "scripts": {
     "test": "vp test run --passWithNoTests"
   },
+  "dependencies": {
+    "zod": "catalog:"
+  },
   "devDependencies": {
     "@tasuori/config": "workspace:*",
     "vite-plus": "catalog:"

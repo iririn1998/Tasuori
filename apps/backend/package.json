@@ -9,16 +9,31 @@
     "start": "node --env-file-if-exists=.env dist/index.mjs",
     "test": "vp test run --passWithNoTests",
     "db:up": "docker compose up -d --wait",
-    "db:down": "docker compose down"
+    "db:down": "docker compose down",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "node --env-file-if-exists=.env src/db/migrate.ts"
   },
   "dependencies": {
+    "@hocuspocus/server": "catalog:",
     "@hono/node-server": "catalog:",
     "@tasuori/shared": "workspace:*",
-    "hono": "catalog:"
+    "drizzle-orm": "catalog:",
+    "hono": "catalog:",
+    "nodemailer": "catalog:",
+    "pg": "catalog:",
+    "ws": "catalog:",
+    "yjs": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@hocuspocus/provider": "catalog:",
     "@tasuori/config": "workspace:*",
     "@types/node": "catalog:",
+    "@types/nodemailer": "catalog:",
+    "@types/pg": "catalog:",
+    "@types/ws": "catalog:",
+    "drizzle-kit": "catalog:",
     "vite-plus": "catalog:"
   }
 }

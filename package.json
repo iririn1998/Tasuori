@@ -14,7 +14,9 @@
     "storybook": "vp run --filter @tasuori/frontend storybook",
     "build-storybook": "vp run --filter @tasuori/frontend build-storybook",
     "db:up": "vp run --filter @tasuori/backend db:up",
-    "db:down": "vp run --filter @tasuori/backend db:down"
+    "db:down": "vp run --filter @tasuori/backend db:down",
+    "db:migrate": "vp run --filter @tasuori/backend db:migrate",
+    "db:generate": "vp run --filter @tasuori/backend db:generate"
   },
   "devDependencies": {
     "@tasuori/config": "workspace:*",
