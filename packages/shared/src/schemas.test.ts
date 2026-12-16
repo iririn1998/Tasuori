@@ -1,7 +1,13 @@
 import { describe, expect, it } from "vite-plus/test";
 import { emailSchema, signupInputSchema } from "./account.ts";
 import { parseDocumentName, mainDocumentName, taskDocumentName } from "./sync.ts";
-import { estimateSchema, formatDisplayId, taskTitleSchema } from "./task.ts";
+import {
+  estimateSchema,
+  formatDisplayId,
+  isCanonicalUuid,
+  taskTitleSchema,
+  uuidSchema,
+} from "./task.ts";
 import { workspacePrefixSchema } from "./workspace.ts";
 
 describe("タスクの入力ルール", () => {
@@ -73,5 +79,27 @@ describe("同期文書の名前", () => {
     ]) {
       expect(parseDocumentName(name)).toBeNull();
     }
+  });
+
+  it("ID が小文字でない文書名は null（同じ ID の文書が別名で作られないようにする）", () => {
+    expect(parseDocumentName(mainDocumentName(workspaceId.toUpperCase()))).toBeNull();
+    expect(parseDocumentName(taskDocumentName(workspaceId, taskId.toUpperCase()))).toBeNull();
+  });
+});
+
+describe("UUID の表記", () => {
+  const id = "0193f6a2-7b6c-7c3e-9d2a-1f2e3d4c5b6a";
+
+  it("大文字の表記も受け付け、小文字にそろえる", () => {
+    expect(uuidSchema.parse(id.toUpperCase())).toBe(id);
+    expect(uuidSchema.parse(id)).toBe(id);
+    expect(uuidSchema.safeParse("not-a-uuid").success).toBe(false);
+  });
+
+  it("正規の表記は小文字の UUID だけ", () => {
+    expect(isCanonicalUuid(id)).toBe(true);
+    expect(isCanonicalUuid(id.toUpperCase())).toBe(false);
+    expect(isCanonicalUuid("tags")).toBe(false);
+    expect(isCanonicalUuid(undefined)).toBe(false);
   });
 });

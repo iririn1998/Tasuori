@@ -326,6 +326,26 @@ describe("脱退・除名", () => {
     expect(last.body.error.code).toBe("LAST_MEMBER");
   });
 
+  it("パスの ID は大文字の表記でも同じものとして扱い、同期サーバーへは小文字の ID で伝える", async () => {
+    const owner = await signUpVerified(ctx);
+    const workspace = await createWorkspace(owner.browser);
+    const member = await addMember(owner.browser, workspace.id);
+    const upperWorkspace = workspace.id.toUpperCase();
+
+    expect((await owner.browser.get(`/api/workspaces/${upperWorkspace}/members`)).status).toBe(200);
+    expect(
+      (
+        await owner.browser.delete(
+          `/api/workspaces/${upperWorkspace}/members/${member.userId.toUpperCase()}`,
+        )
+      ).status,
+    ).toBe(204);
+    expect(ctx.sync.calls).toContainEqual({
+      type: "memberRemoved",
+      args: [workspace.id, member.userId],
+    });
+  });
+
   it("所属していない利用者の除名は 404", async () => {
     const owner = await signUpVerified(ctx);
     const workspace = await createWorkspace(owner.browser);

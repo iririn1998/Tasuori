@@ -36,7 +36,15 @@ export const dueDateSchema = z.iso.date();
 /** 日時（ISO 8601）。createdAt / updatedAt / savedAt / deletedAt に使う。 */
 export const isoDateTimeSchema = z.iso.datetime({ offset: true });
 
-export const uuidSchema = z.uuid();
+/**
+ * UUID。大文字・小文字のどちらの表記も受け付け、小文字（PostgreSQL が返す表記）にそろえて返す。
+ * ID の比較・キーの検索は、この小文字の表記どうしで行う。
+ */
+export const uuidSchema = z.uuid().transform((value) => value.toLowerCase());
+
+/** 小文字の正規の表記の UUID か。同期文書名と、文書内の Y.Map のキーはこの表記だけを使う。 */
+export const isCanonicalUuid = (value: unknown): value is string =>
+  typeof value === "string" && value === value.toLowerCase() && uuidSchema.safeParse(value).success;
 
 /** 画面とタグに使う色（#RRGGBB） */
 export const colorSchema = z

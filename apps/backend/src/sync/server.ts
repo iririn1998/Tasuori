@@ -12,6 +12,8 @@ import {
   SYNC_CLOSE_REASONS,
   SYNC_PATH,
   type SyncServerMessage,
+  encodeSavedSnapshot,
+  isDocumentSaved,
   mainDocumentName,
   parseDocumentName,
 } from "@tasuori/shared";
@@ -38,9 +40,9 @@ import {
 // 同期サーバー（仕様書 08 データ保存と共同編集の設計 / 09 認証・整合性の確認 / 11 Hocuspocus の同期処理）
 //
 // - 接続時（WebSocket の upgrade）に接続元のオリジンと Cookie のセッションを確認する。
-// - onAuthenticate で文書名と所属を確認する。接続後もセッション失効・脱退・除名を反映して接続を切る。
+// - onAuthenticate で文書名と所属を確認する。接続後もセッションの失効・期限切れ、脱退・除名を反映して接続を切る。
 // - onLoadDocument で保存状態を復元し、onStoreDocument で変更を永続化する。未採番のタスクには採番記録を確認してから番号を割り当てる。
-// - DB への保存が確定した後に、端末へ保存結果（保存に含まれた状態ベクトル）を送る。
+// - DB への保存が確定した後に、端末へ保存結果（保存した時点のスナップショット。削除も含めて判定できる）を送る。
 
 /** 同期接続ごとの情報。DirectConnection（サーバー内部の接続）では空。 */
 export type SyncContext = {
@@ -78,16 +80,6 @@ class SyncDenied extends Error {
     this.reason = reason;
   }
 }
-
-const toBase64 = (bytes: Uint8Array): string => Buffer.from(bytes).toString("base64");
-
-const sameStateVector = (a: Uint8Array, b: Uint8Array): boolean => {
-  const left = Y.decodeStateVector(a);
-  const right = Y.decodeStateVector(b);
-  if (left.size !== right.size) return false;
-  for (const [client, clock] of left) if (right.get(client) !== clock) return false;
-  return true;
-};
 
 const toUint8Array = (data: RawData): Uint8Array => {
   if (Array.isArray(data)) return new Uint8Array(Buffer.concat(data));
@@ -213,6 +205,11 @@ export class SyncServer {
       sessionSockets.add(ws);
       this.socketsBySession.set(auth.session.id, sessionSockets);
       this.aliveSockets.add(ws);
+      const stopWatchingExpiry = this.watchSessionExpiry(
+        ws,
+        auth.session.id,
+        auth.session.expiresAt,
+      );
 
       ws.on("message", (data) => connection.handleMessage(toUint8Array(data)));
       ws.on("pong", () => {
@@ -221,6 +218,7 @@ export class SyncServer {
       });
       ws.on("error", (error) => console.error("[sync] websocket error", error));
       ws.on("close", (code, reason) => {
+        stopWatchingExpiry();
         sessionSockets.delete(ws);
         if (sessionSockets.size === 0) this.socketsBySession.delete(auth.session.id);
         connection.handleClose({ code, reason: reason.toString() });
@@ -255,6 +253,32 @@ export class SyncServer {
     }
     const saved = this.lastSaved.get(connection.document.name);
     if (saved) connection.sendStateless(JSON.stringify(saved));
+  }
+
+  /**
+   * セッションの有効期限が来たら DB で確かめ直し、延長されていなければ接続を切る（受信だけの端末にも更新を送らない）。
+   * 延長されていれば、新しい期限で確かめ直す。戻り値の関数で監視をやめる。
+   */
+  private watchSessionExpiry(ws: WebSocket, sessionId: string, expiresAt: Date): () => void {
+    let cancel = () => {};
+    const watch = (at: Date) => {
+      cancel = this.clock.schedule(at, () => {
+        findActiveSession(this.db, sessionId, this.clock.now())
+          .then((session) => {
+            if (ws.readyState !== ws.OPEN) return;
+            if (session) watch(session.expiresAt);
+            else ws.close(CLOSE_CODE_SESSION_REVOKED, SYNC_CLOSE_REASONS.sessionRevoked);
+          })
+          .catch((error: unknown) => {
+            // 確かめられなかったときは安全側に倒して切る（端末は再接続時に改めて認証される）
+            console.error("[sync] failed to revalidate session", error);
+            if (ws.readyState === ws.OPEN)
+              ws.close(CLOSE_CODE_SESSION_REVOKED, SYNC_CLOSE_REASONS.sessionRevoked);
+          });
+      });
+    };
+    watch(expiresAt);
+    return () => cancel();
   }
 
   /** 受信のたびにセッションの期限を確認する。期限を過ぎていれば DB で延長の有無を確かめる。 */
@@ -336,7 +360,7 @@ export class SyncServer {
         Y.applyUpdate(document, stored.state);
         this.lastSaved.set(documentName, {
           type: "saved",
-          stateVector: toBase64(Y.encodeStateVector(document)),
+          snapshot: encodeSavedSnapshot(document),
           savedAt: stored.updatedAt.toISOString(),
         });
       }
@@ -368,8 +392,9 @@ export class SyncServer {
     const parsed = parseDocumentName(documentName);
     if (!parsed) return;
 
-    // ここから DB の確定までの間に届いた変更は、次の保存に含める
-    const stateVector = Y.encodeStateVector(document);
+    // ここから DB の確定までの間に届いた変更は、次の保存に含める。
+    // 保存結果には、保存する内容と同じ時点のスナップショット（削除を含む）を使う。
+    const snapshot = encodeSavedSnapshot(document);
     const update = Y.encodeStateAsUpdate(document);
     const state = this.mainStates.get(documentName);
     const unnumbered = state ? findUnnumberedTaskIds(document) : [];
@@ -437,14 +462,17 @@ export class SyncServer {
 
     const saved: Extract<SyncServerMessage, { type: "saved" }> = {
       type: "saved",
-      stateVector: toBase64(stateVector),
+      snapshot,
       savedAt,
     };
     this.lastSaved.set(documentName, saved);
     document.broadcastStateless(JSON.stringify(saved));
   }
 
-  /** 端末からの保存の再試行要求。保存済みの状態から変わっていなければ、最後の保存結果を返す。 */
+  /**
+   * 端末からの保存の要求。文書のすべての変更（削除を含む）が最後の保存に含まれていれば、その保存結果を返す。
+   * そうでなければ（保存中・保存待ち・保存の失敗を含む）すぐに保存し、確定してから保存結果を送る。
+   */
   private async handleStateless({ connection, document, payload }: onStatelessPayload) {
     let message: unknown;
     try {
@@ -461,14 +489,7 @@ export class SyncServer {
       return;
     }
     const saved = this.lastSaved.get(document.name);
-    const pending =
-      this.retryTimers.has(document.name) ||
-      this.hocuspocus.debouncer.isDebounced(`onStoreDocument-${document.name}`);
-    if (
-      saved &&
-      !pending &&
-      sameStateVector(Buffer.from(saved.stateVector, "base64"), Y.encodeStateVector(document))
-    ) {
+    if (saved && isDocumentSaved(document, saved.snapshot)) {
       connection.sendStateless(JSON.stringify(saved));
       return;
     }

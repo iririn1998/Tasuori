@@ -5,6 +5,7 @@ import {
   TASK_TAG_IDS_KEY,
   type TaskScalarField,
   colorSchema,
+  isCanonicalUuid,
   tagNameSchema,
   taskFieldSchemas,
   uuidSchema,
@@ -15,7 +16,11 @@ import * as Y from "yjs";
 //
 // CRDT の更新は取り消せないため、拒否する代わりにサーバーが後から正しい値を書き込む。
 // サーバーの書き込みは端末の変更より後になるため、全端末が同じ値に収束する。
-// 端末と同時に書き込むと端末の正しい変更を打ち消すおそれがあるので、値が存在しない項目は既定値として扱い、書き足さない。
+// 端末と同時に書き込むと端末の正しい変更を打ち消すおそれがあるので、既定値のある項目は、値が存在しなければ
+// 既定値として扱い書き足さない。既定値のない必須の項目（タスク名・作成日時など）は、欠けていれば補う。
+// そのため端末は、タスクを作成するときに必須の項目をすべて同じトランザクションで書き込む。
+//
+// ID は小文字の UUID にそろえる（PostgreSQL が返す表記）。大文字を含むキーのエントリは小文字のキーへ移す。
 
 export const FALLBACK_TASK_TITLE = "無題のタスク";
 export const FALLBACK_TAG_NAME = "タグ";
@@ -32,12 +37,20 @@ export type EntryChange = {
   previous: Map<string, unknown>;
 };
 
+/** 置き換えとして扱う変更（変更前の値は分からない） */
+export const replacedChange = (): EntryChange => ({ replaced: true, previous: new Map() });
+
+/** 作成済みタスクの作成日時と作成者。Y.Map ごと送り直されても元の値を保つために、サーバーが覚えておく。 */
+export type TaskCreation = { createdAt?: string; createdBy?: string };
+
 export type RepairContext = {
   /** チームに所属している利用者（担当者の参照先） */
   memberIds: ReadonlySet<string>;
   now: Date;
-  /** 変更した利用者。作成者・更新者が不正なときに使う。読み込み時の点検では null。 */
+  /** 変更した利用者。作成者・更新者が欠けている・不正なときに使う。読み込み時の点検では null。 */
   actorId: string | null;
+  /** サーバーが把握している作成日時と作成者（taskId → 値） */
+  creations?: ReadonlyMap<string, TaskCreation>;
 };
 
 const setIfChanged = (map: Y.Map<unknown>, key: string, value: unknown) => {
@@ -54,10 +67,26 @@ const restore = (map: Y.Map<unknown>, key: string, previous: unknown) => {
   else setIfChanged(map, key, previous);
 };
 
-/** 作成後は変わらない項目 */
-const IMMUTABLE_FIELDS = ["id", "createdAt", "createdBy"] as const;
+/** 値を検証し、正しければ正規の表記（UUID は小文字）にした値を返す */
+const parseField = (field: TaskScalarField, value: unknown): { valid: boolean; value: unknown } => {
+  if (value === undefined) return { valid: false, value };
+  const result = taskFieldSchemas[field].safeParse(value);
+  return result.success ? { valid: true, value: result.data } : { valid: false, value };
+};
 
-/** 存在する値が不正なときに使う値 */
+/** 作成後は変わらない項目（id はキーから決まる） */
+const CREATION_FIELDS = ["createdAt", "createdBy"] as const;
+
+/** 既定値がなく、欠けていても補う項目 */
+const REQUIRED_FIELDS: ReadonlySet<TaskScalarField> = new Set([
+  "title",
+  "createdAt",
+  "createdBy",
+  "updatedAt",
+  "updatedBy",
+]);
+
+/** 値が不正・欠落しているときに使う値（undefined なら項目を置かない） */
 const fallbackValue = (field: TaskScalarField, context: RepairContext): unknown => {
   switch (field) {
     case "title":
@@ -81,8 +110,74 @@ const VALIDATED_FIELDS = (Object.keys(taskFieldSchemas) as TaskScalarField[]).fi
   (field) => field !== "id" && field !== "displayId" && field !== "savedAt",
 );
 
+// ---- キーの表記 --------------------------------------------------------------
+
+/** エントリ（タスク・タグ）を、新しいキーで使う Y.Map に写す。入れ子の Y.Map（tagIds）のキーも小文字にそろえる。 */
+const copyEntry = (source: Y.Map<unknown>, id: string): Y.Map<unknown> => {
+  const entries = new Map<string, unknown>();
+  for (const [field, value] of source.entries()) {
+    if (value instanceof Y.Map) {
+      entries.set(
+        field,
+        new Y.Map([...value.entries()].map(([key, item]) => [key.toLowerCase(), item] as const)),
+      );
+    } else if (!(value instanceof Y.AbstractType)) {
+      entries.set(field, value);
+    }
+  }
+  entries.set("id", id);
+  return new Y.Map(entries);
+};
+
 /**
- * タスク 1 件を検証して直す。サーバーのトランザクションの中で呼ぶ。
+ * エントリのキーを小文字の UUID にそろえ、そろえた後のキーを返す。大文字を含むキーのエントリは小文字のキーへ移す
+ * （小文字のキーに同じ ID のエントリがあればそちらを残す）。キーが UUID でない・値が Y.Map でないエントリは削除して null を返す。
+ */
+const canonicalizeKey = (map: Y.Map<unknown>, key: string): string | null => {
+  const entry = map.get(key);
+  if (!(entry instanceof Y.Map) || !uuidSchema.safeParse(key).success) {
+    deleteIfPresent(map, key);
+    return null;
+  }
+  const canonical = key.toLowerCase();
+  if (canonical === key) return key;
+  if (!(map.get(canonical) instanceof Y.Map)) map.set(canonical, copyEntry(entry, canonical));
+  map.delete(key);
+  return canonical;
+};
+
+/** タスクのキーをそろえる。移したタスクを親として参照しているタスクも付け替える。 */
+export const canonicalizeTaskKey = (doc: Y.Doc, key: string): string | null => {
+  const tasks = getTasksMap(doc);
+  const canonical = canonicalizeKey(tasks, key);
+  if (canonical !== null && canonical !== key) {
+    for (const task of tasks.values()) {
+      if (task instanceof Y.Map && task.get("parentTaskId") === key)
+        task.set("parentTaskId", canonical);
+    }
+  }
+  return canonical;
+};
+
+/** タグのキーをそろえる。移したタグを付けているタスクも付け替える。 */
+export const canonicalizeTagKey = (doc: Y.Doc, key: string): string | null => {
+  const canonical = canonicalizeKey(getTagsMap(doc), key);
+  if (canonical !== null && canonical !== key) {
+    for (const task of getTasksMap(doc).values()) {
+      const tagIds = task instanceof Y.Map ? task.get(TASK_TAG_IDS_KEY) : undefined;
+      if (tagIds instanceof Y.Map && tagIds.has(key)) {
+        tagIds.delete(key);
+        tagIds.set(canonical, true);
+      }
+    }
+  }
+  return canonical;
+};
+
+// ---- タスクとタグの検証 ------------------------------------------------------
+
+/**
+ * タスク 1 件を検証して直す。サーバーのトランザクションの中で、キーをそろえた後（canonicalizeTaskKey）に呼ぶ。
  * change が null のときは読み込み時の点検（変更前の値は分からない）。
  */
 export const repairTask = (
@@ -91,10 +186,15 @@ export const repairTask = (
   change: EntryChange | null,
   context: RepairContext,
 ): void => {
+  if (!isCanonicalUuid(taskId)) {
+    const canonical = canonicalizeTaskKey(doc, taskId);
+    if (canonical !== null) repairTask(doc, canonical, replacedChange(), context);
+    return;
+  }
   const tasks = getTasksMap(doc);
   const task = tasks.get(taskId);
-  if (!uuidSchema.safeParse(taskId).success || !(task instanceof Y.Map)) {
-    if (tasks.has(taskId)) tasks.delete(taskId);
+  if (!(task instanceof Y.Map)) {
+    deleteIfPresent(tasks, taskId);
     return;
   }
 
@@ -106,13 +206,20 @@ export const repairTask = (
     for (const field of SERVER_OWNED_TASK_FIELDS) {
       if (change.previous.has(field)) restore(task, field, change.previous.get(field));
     }
-    for (const field of IMMUTABLE_FIELDS) {
-      const previous = change.previous.get(field);
-      if (previous !== undefined) setIfChanged(task, field, previous);
-    }
   }
 
-  if (task.has("id")) setIfChanged(task, "id", taskId);
+  // 作成日時・作成者は作成後に変えさせない。Y.Map ごと送り直されたときも、サーバーが把握している元の値に戻す。
+  const creation = context.creations?.get(taskId);
+  for (const field of CREATION_FIELDS) {
+    const previous =
+      change && !change.replaced && change.previous.has(field)
+        ? parseField(field, change.previous.get(field))
+        : null;
+    const original = creation?.[field] ?? (previous?.valid ? previous.value : undefined);
+    if (original !== undefined) setIfChanged(task, field, original);
+  }
+
+  setIfChanged(task, "id", taskId);
   const displayId = task.get("displayId");
   if (displayId !== undefined && !taskFieldSchemas.displayId.safeParse(displayId).success) {
     task.delete("displayId");
@@ -123,13 +230,16 @@ export const repairTask = (
 
   for (const field of VALIDATED_FIELDS) {
     const value = task.get(field);
-    if (value === undefined || taskFieldSchemas[field].safeParse(value).success) continue;
-    const previous = change?.previous.get(field);
-    const replacement =
-      previous !== undefined && taskFieldSchemas[field].safeParse(previous).success
-        ? previous
-        : fallbackValue(field, context);
-    if (replacement === undefined) task.delete(field);
+    if (value === undefined && !REQUIRED_FIELDS.has(field)) continue;
+    const parsed = parseField(field, value);
+    if (parsed.valid) {
+      // 正しい値でも表記が違えば（大文字の UUID など）正規の表記に直す
+      setIfChanged(task, field, parsed.value);
+      continue;
+    }
+    const previous = parseField(field, change?.previous.get(field));
+    const replacement = previous.valid ? previous.value : fallbackValue(field, context);
+    if (replacement === undefined) deleteIfPresent(task, field);
     else task.set(field, replacement);
   }
 
@@ -145,13 +255,19 @@ export const repairTask = (
     task.set("parentTaskId", null);
   }
 
-  // タグはタグ ID ごとに追加・削除する（Y.Map<tagId, true>）。存在しないタグへの参照は外す。
+  // タグはタグ ID ごとに追加・削除する（Y.Map<tagId, true>）。存在しないタグへの参照は外し、表記は小文字にそろえる。
   const tagIds = task.get(TASK_TAG_IDS_KEY);
   if (tagIds !== undefined) {
     if (tagIds instanceof Y.Map) {
       const tags = getTagsMap(doc);
       for (const [tagId, value] of [...tagIds.entries()]) {
-        if (value !== true || !(tags.get(tagId) instanceof Y.Map)) tagIds.delete(tagId);
+        const canonical = tagId.toLowerCase();
+        if (value !== true || !(tags.get(canonical) instanceof Y.Map)) {
+          tagIds.delete(tagId);
+        } else if (canonical !== tagId) {
+          tagIds.delete(tagId);
+          tagIds.set(canonical, true);
+        }
       }
     } else {
       task.delete(TASK_TAG_IDS_KEY);
@@ -159,22 +275,27 @@ export const repairTask = (
   }
 };
 
-/** タグ 1 件を検証して直す */
+/** タグ 1 件を検証して直す。キーをそろえた後（canonicalizeTagKey）に呼ぶ。 */
 export const repairTag = (doc: Y.Doc, tagId: string, change: EntryChange | null): void => {
-  const tags = getTagsMap(doc);
-  const tag = tags.get(tagId);
-  if (!uuidSchema.safeParse(tagId).success || !(tag instanceof Y.Map)) {
-    if (tags.has(tagId)) tags.delete(tagId);
+  if (!isCanonicalUuid(tagId)) {
+    const canonical = canonicalizeTagKey(doc, tagId);
+    if (canonical !== null) repairTag(doc, canonical, replacedChange());
     return;
   }
-  if (tag.has("id")) setIfChanged(tag, "id", tagId);
+  const tags = getTagsMap(doc);
+  const tag = tags.get(tagId);
+  if (!(tag instanceof Y.Map)) {
+    deleteIfPresent(tags, tagId);
+    return;
+  }
+  setIfChanged(tag, "id", tagId);
   const fields = [
     ["name", tagNameSchema, FALLBACK_TAG_NAME],
     ["color", colorSchema, FALLBACK_TAG_COLOR],
   ] as const;
   for (const [field, schema, fallback] of fields) {
     const value = tag.get(field);
-    if (value === undefined || schema.safeParse(value).success) continue;
+    if (schema.safeParse(value).success) continue;
     const previous = change?.previous.get(field);
     tag.set(
       field,
@@ -192,15 +313,32 @@ export const removeTagFromTasks = (doc: Y.Doc, tagId: string): void => {
   }
 };
 
-/** 担当者を未割当に戻す（脱退・除名時） */
+/** 担当者を未割当に戻す（脱退・除名時）。ID の表記の違いは区別しない。 */
 export const unassignTasks = (doc: Y.Doc, userId: string): void => {
+  const target = userId.toLowerCase();
   for (const task of getTasksMap(doc).values()) {
-    if (task instanceof Y.Map && task.get("assigneeId") === userId) task.set("assigneeId", null);
+    if (!(task instanceof Y.Map)) continue;
+    const assigneeId = task.get("assigneeId");
+    if (typeof assigneeId === "string" && assigneeId.toLowerCase() === target)
+      task.set("assigneeId", null);
   }
 };
 
+/** タスクの作成日時と作成者（文書に入っている値） */
+export const readTaskCreation = (doc: Y.Doc, taskId: string): TaskCreation | null => {
+  const task = getTasksMap(doc).get(taskId);
+  if (!(task instanceof Y.Map)) return null;
+  const createdAt = task.get("createdAt");
+  const createdBy = task.get("createdBy");
+  return {
+    createdAt: typeof createdAt === "string" ? createdAt : undefined,
+    createdBy: typeof createdBy === "string" ? createdBy : undefined,
+  };
+};
+
 /**
- * 読み込み時の点検。全タスク・全タグを検証し、表示 ID を採番記録に合わせる。
+ * 読み込み時の点検。キーの表記をそろえ、全タスク・全タグを検証し、表示 ID を採番記録に合わせる。
+ * 参照先の確認がキーの表記に左右されないよう、先にすべてのキーをそろえてから検証する。
  * numbers は採番記録（taskId → 表示 ID）。
  */
 export const repairMainDocument = (
@@ -208,9 +346,19 @@ export const repairMainDocument = (
   context: RepairContext,
   numbers: ReadonlyMap<string, string>,
 ): void => {
-  for (const tagId of [...getTagsMap(doc).keys()]) repairTag(doc, tagId, null);
+  const tagIds = new Set<string>();
+  for (const key of [...getTagsMap(doc).keys()]) {
+    const tagId = canonicalizeTagKey(doc, key);
+    if (tagId !== null) tagIds.add(tagId);
+  }
   const tasks = getTasksMap(doc);
-  for (const taskId of [...tasks.keys()]) repairTask(doc, taskId, null, context);
+  const taskIds = new Set<string>();
+  for (const key of [...tasks.keys()]) {
+    const taskId = canonicalizeTaskKey(doc, key);
+    if (taskId !== null) taskIds.add(taskId);
+  }
+  for (const tagId of tagIds) repairTag(doc, tagId, null);
+  for (const taskId of taskIds) repairTask(doc, taskId, null, context);
   for (const [taskId, task] of tasks.entries()) {
     if (!(task instanceof Y.Map)) continue;
     const displayId = numbers.get(taskId);
@@ -223,7 +371,7 @@ export const repairMainDocument = (
 export const findUnnumberedTaskIds = (doc: Y.Doc): string[] => {
   const ids: string[] = [];
   for (const [taskId, task] of getTasksMap(doc).entries()) {
-    if (!(task instanceof Y.Map) || !uuidSchema.safeParse(taskId).success) continue;
+    if (!(task instanceof Y.Map) || !isCanonicalUuid(taskId)) continue;
     const displayId = task.get("displayId");
     const deletedAt = task.get("deletedAt");
     if (

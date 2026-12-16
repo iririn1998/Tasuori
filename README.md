@@ -80,4 +80,8 @@ frontend（http://localhost:5173）と backend（http://localhost:3000）を並�
 - タスク番号はサーバーが CRDT ドキュメントを保存するときに採番し、`displayId` として書き戻す。保存が終わると同期中の接続に `saved` メッセージを送る。
 - 共有する型・入力検証・階層の処理は `packages/shared` にある。
 - DB スキーマは `apps/backend/src/db/schema.ts`。変更したら `pnpm db:generate` でマイグレーション（`apps/backend/drizzle/`）を作る。
-- テストは PGlite（インメモリの PostgreSQL）で動くので、`pnpm test` に Docker は要らない。
+- テストは PGlite（インメモリの PostgreSQL）で動くので、`pnpm test` に Docker は要らない。PGlite ではトランザクションが並行しないため、ロックの競合を確かめるテスト（`apps/backend/src/workspaces/concurrency.test.ts`）は `TEST_DATABASE_URL` を設定したときだけ動く。使い捨てのデータベースを作って消すので、作成権限のあるユーザーを指定する。
+
+```bash
+TEST_DATABASE_URL=postgres://tasuori:tasuori@localhost:5432/tasuori pnpm test
+```

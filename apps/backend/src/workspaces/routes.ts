@@ -36,11 +36,12 @@ import {
   getMemberWorkspace,
   invitationInvalid,
   isWorkspaceMember,
-  lockWorkspace,
+  lockMemberWorkspace,
 } from "./service.ts";
 
 // チーム・招待 /api（仕様書 05 チームへの招待・メンバーとチームの管理 / 09 サーバーの処理とAPI）
 // 所属するメンバーは全員が同じ管理権限を持つ。所属していないチームは存在を明かさず 404 にする。
+// 変更系の操作は、チームの行をロックしてから所属とチームの値を確認する（lockMemberWorkspace）。
 
 const INVITATION_TTL_MS = DAY;
 
@@ -93,18 +94,20 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
       .patch("/workspaces/:workspaceId", jsonBody(updateWorkspaceInputSchema), async (c) => {
         const { user } = requireVerifiedUser(c);
         const workspaceId = parseUuidParam(c.req.param("workspaceId"));
-        await getMemberWorkspace(db, workspaceId, user.id);
         const { name, prefix } = c.req.valid("json");
-        const [updated] = await db
-          .update(workspaces)
-          .set({
-            ...(name !== undefined && { name }),
-            ...(prefix !== undefined && { prefix }),
-            updatedAt: clock.now(),
-          })
-          .where(eq(workspaces.id, workspaceId))
-          .returning();
-        if (!updated) throw notFound("チームが見つかりません");
+        const updated = await db.transaction(async (tx) => {
+          await lockMemberWorkspace(tx, workspaceId, user.id);
+          const [row] = await tx
+            .update(workspaces)
+            .set({
+              ...(name !== undefined && { name }),
+              ...(prefix !== undefined && { prefix }),
+              updatedAt: clock.now(),
+            })
+            .where(eq(workspaces.id, workspaceId))
+            .returning();
+          return row!;
+        });
         return c.json<WorkspaceDetailResponse>({ workspace: toWorkspaceResponse(updated) });
       })
 
@@ -114,7 +117,7 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
         const workspaceId = parseUuidParam(c.req.param("workspaceId"));
         const { confirmName } = c.req.valid("json");
         await db.transaction(async (tx) => {
-          const workspace = await getMemberWorkspace(tx, workspaceId, user.id);
+          const workspace = await lockMemberWorkspace(tx, workspaceId, user.id);
           if (workspace.name !== confirmName) {
             throw new ApiError(
               400,
@@ -122,7 +125,6 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
               "確認のため、チーム名を正確に入力してください",
             );
           }
-          await lockWorkspace(tx, workspaceId);
           await tx.delete(workspaces).where(eq(workspaces.id, workspaceId));
         });
         await deps.sync.workspaceDeleted(workspaceId);
@@ -193,8 +195,7 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
         const workspaceId = parseUuidParam(c.req.param("workspaceId"));
         const targetUserId = parseUuidParam(c.req.param("userId"));
         await db.transaction(async (tx) => {
-          await getMemberWorkspace(tx, workspaceId, user.id);
-          await lockWorkspace(tx, workspaceId);
+          await lockMemberWorkspace(tx, workspaceId, user.id);
           if (!(await isWorkspaceMember(tx, workspaceId, targetUserId)))
             throw notFound("メンバーが見つかりません");
           if ((await countMembers(tx, workspaceId)) <= 1) {
@@ -227,6 +228,7 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
         async (c) => {
           const { user } = requireVerifiedUser(c);
           const workspaceId = parseUuidParam(c.req.param("workspaceId"));
+          // 所属していないチームには送信回数を数えずに 404 を返す（確定はロック後の確認で行う）
           await getMemberWorkspace(db, workspaceId, user.id);
           rateLimiter.consume(`invitation:user:${user.id}`, RATE_LIMITS.invitationPerUser);
           const { email } = c.req.valid("json");
@@ -235,8 +237,7 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
 
           const create = () =>
             db.transaction(async (tx) => {
-              const workspace = await lockWorkspace(tx, workspaceId);
-              if (!workspace) throw notFound("チームが見つかりません");
+              const workspace = await lockMemberWorkspace(tx, workspaceId, user.id);
               await expireStaleInvitations(tx, workspaceId, now);
 
               const [member] = await tx
@@ -340,8 +341,7 @@ export const createWorkspaceRoutes = (deps: AppDeps) => {
         const workspaceId = parseUuidParam(c.req.param("workspaceId"));
         const invitationId = parseUuidParam(c.req.param("invitationId"));
         await db.transaction(async (tx) => {
-          await getMemberWorkspace(tx, workspaceId, user.id);
-          await lockWorkspace(tx, workspaceId);
+          await lockMemberWorkspace(tx, workspaceId, user.id);
           const revoked = await tx
             .update(workspaceInvitations)
             .set({ status: "revoked" })

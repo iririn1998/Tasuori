@@ -46,6 +46,22 @@ export const lockWorkspace = async (tx: Db, workspaceId: string): Promise<Worksp
   return row ?? null;
 };
 
+/**
+ * チームの行をロックしてから、操作する利用者の所属を確かめる。トランザクションの中で呼ぶ。
+ * ロックを待つ間に確定した除名・名前の変更を見落とさないよう、所属とチームの値は必ずロックの取得後に読む。
+ * 所属していなければ存在を明かさないよう 404 にする。
+ */
+export const lockMemberWorkspace = async (
+  tx: Db,
+  workspaceId: string,
+  userId: string,
+): Promise<WorkspaceRow> => {
+  const workspace = await lockWorkspace(tx, workspaceId);
+  if (!workspace || !(await isWorkspaceMember(tx, workspaceId, userId)))
+    throw notFound("チームが見つかりません");
+  return workspace;
+};
+
 export const countMembers = async (tx: Db, workspaceId: string): Promise<number> => {
   const [row] = await tx
     .select({ value: count() })

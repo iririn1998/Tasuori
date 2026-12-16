@@ -18,14 +18,17 @@ const chunk = <T>(items: T[]): T[][] => {
 /**
  * タスクに番号を割り当てる。チームの行を FOR UPDATE でロックしたトランザクションの中で呼ぶ。
  * 既存の採番記録があればそれを使い、なければカウンターを進めて新しい番号を発行する（UUID v7 の順＝作成順）。
+ * 戻り値のキーは小文字の UUID。
  */
 export const allocateTaskNumbers = async (
   tx: Db,
   workspace: { id: string; prefix: string; taskCounter: number },
   taskIds: readonly string[],
 ): Promise<Map<string, string>> => {
+  // 採番記録の ID は PostgreSQL が小文字で返すので、照合も小文字の表記で行う
+  const uniqueIds = [...new Set(taskIds.map((id) => id.toLowerCase()))];
   const result = new Map<string, string>();
-  for (const ids of chunk([...new Set(taskIds)])) {
+  for (const ids of chunk(uniqueIds)) {
     const existing = await tx
       .select()
       .from(taskNumbers)
@@ -33,11 +36,11 @@ export const allocateTaskNumbers = async (
     for (const row of existing) result.set(row.taskId, formatDisplayId(row.prefix, row.number));
   }
 
-  const missing = taskIds.filter((id) => !result.has(id)).sort();
+  const missing = uniqueIds.filter((id) => !result.has(id)).sort();
   if (missing.length === 0) return result;
 
   let counter = workspace.taskCounter;
-  const rows = [...new Set(missing)].map((taskId) => ({
+  const rows = missing.map((taskId) => ({
     workspaceId: workspace.id,
     taskId,
     number: ++counter,
