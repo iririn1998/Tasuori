@@ -32,3 +32,6 @@ dist-ssr
 # Storybook
 storybook-static
 *storybook.log
+
+# TanStack Router
+.tanstack
