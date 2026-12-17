@@ -7,11 +7,14 @@
     ".": "./src/index.ts"
   },
   "scripts": {
+    "format": "oxfmt",
     "lint": "oxlint",
     "typecheck": "tsc",
+    "check": "oxfmt --check && oxlint && tsc",
     "test": "vitest run --passWithNoTests"
   },
   "devDependencies": {
+    "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "typescript": "catalog:",

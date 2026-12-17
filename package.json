@@ -6,19 +6,15 @@
   "scripts": {
     "dev": "pnpm -r --parallel dev",
     "build": "pnpm -r build",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck",
+    "check": "pnpm -r check",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check",
+    "format": "pnpm -r format",
     "test": "pnpm -r test",
     "storybook": "pnpm --filter @tasuori/frontend storybook",
     "build-storybook": "pnpm --filter @tasuori/frontend build-storybook",
     "db:up": "pnpm --filter @tasuori/backend db:up",
     "db:down": "pnpm --filter @tasuori/backend db:down"
-  },
-  "devDependencies": {
-    "oxfmt": "catalog:"
   },
   "packageManager": "pnpm@12.26.0"
 }

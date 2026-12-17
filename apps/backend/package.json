@@ -7,8 +7,10 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "build": "tsdown",
     "start": "node --env-file-if-exists=.env dist/index.mjs",
+    "format": "oxfmt",
     "lint": "oxlint",
     "typecheck": "tsc",
+    "check": "oxfmt --check && oxlint && tsc",
     "test": "vitest run --passWithNoTests",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down"
@@ -20,6 +22,7 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "oxfmt": "catalog:",
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "tsdown": "catalog:",

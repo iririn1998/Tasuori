@@ -264,11 +264,7 @@ catalogs:
 
 importers:
 
-  .:
-    devDependencies:
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.83.0
+  .: {}
 
   apps/backend:
     dependencies:
@@ -285,6 +281,9 @@ importers:
       '@types/node':
         specifier: 'catalog:'
         version: 26.6.11
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.83.0
       oxlint:
         specifier: 'catalog:'
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -355,6 +354,9 @@ importers:
       happy-dom:
         specifier: 'catalog:'
         version: 21.0.4
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.83.0
       oxlint:
         specifier: 'catalog:'
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
@@ -376,6 +378,9 @@ importers:
 
   packages/shared:
     devDependencies:
+      oxfmt:
+        specifier: 'catalog:'
+        version: 0.83.0
       oxlint:
         specifier: 'catalog:'
         version: 1.98.0(oxlint-tsgolint@7.0.2009)
