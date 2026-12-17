@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+<style>
+  .tasuori-spinner-arc { transform-box: fill-box; transform-origin: center; animation: tasuori-spinner-spin 0.8s linear infinite; }
+  @keyframes tasuori-spinner-spin {
+    to { transform: rotate(360deg); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tasuori-spinner-arc { animation-duration: 2.4s; }
+  }
+</style>
+<circle cx="8" cy="8" r="6.5" opacity="0.3"/>
+<circle class="tasuori-spinner-arc" cx="8" cy="8" r="6.5" stroke-dasharray="10 31" stroke-linecap="round"/>
+</svg>
