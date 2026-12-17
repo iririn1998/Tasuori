@@ -1,0 +1,17 @@
+import preview from "../../.storybook/preview.tsx";
+import { Button } from "./Button.tsx";
+
+const meta = preview.meta({
+  component: Button,
+  args: { children: "保存する" },
+});
+
+export const Default = meta.story();
+
+export const Pending = meta.story({
+  args: { isPending: true, children: "保存中…" },
+});
+
+export const Disabled = meta.story({
+  args: { isDisabled: true },
+});
