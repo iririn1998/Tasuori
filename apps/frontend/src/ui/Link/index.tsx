@@ -1,5 +1,5 @@
 import { Link as AriaLink, type LinkProps as AriaLinkProps } from "react-aria-components";
-import styles from "./Link.module.css";
+import styles from "./index.module.css";
 
 type LinkProps = Omit<AriaLinkProps, "className" | "style">;
 

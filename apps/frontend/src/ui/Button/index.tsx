@@ -6,7 +6,7 @@ import {
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
 import Spinner from "../../assets/spinner.svg?react";
-import styles from "./Button.module.css";
+import styles from "./index.module.css";
 
 type ButtonProps = Omit<AriaButtonProps, "className" | "style"> & {
   className?: string;

@@ -7,7 +7,7 @@ import {
   type TextFieldProps as AriaTextFieldProps,
   type ValidationResult,
 } from "react-aria-components";
-import styles from "./TextField.module.css";
+import styles from "./index.module.css";
 
 type TextFieldProps = Omit<AriaTextFieldProps, "children" | "className" | "style"> & {
   label: string;
