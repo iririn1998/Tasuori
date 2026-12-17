@@ -27,6 +27,7 @@
     ".storybook/main.ts",
     ".storybook/preview.ts",
     "vite.config.ts",
-    "oxlint.config.ts"
+    "oxlint.config.ts",
+    "oxfmt.config.ts"
   ]
 }
