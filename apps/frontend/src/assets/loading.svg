@@ -1,31 +1,31 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="48 62 600 600" role="img" aria-label="読み込み中">
 <style>
-  .shade, .accent, .ribbon { animation: 2s cubic-bezier(.65, 0, .35, 1) infinite; }
-  .shade { animation-name: shade; }
-  .accent { transform-box: fill-box; transform-origin: 100% 100%; animation-name: accent; }
-  .ribbon { animation-name: ribbon; }
-  @keyframes shade {
+  .tasuori-loading-shade, .tasuori-loading-accent, .tasuori-loading-ribbon { animation: 2s cubic-bezier(.65, 0, .35, 1) infinite; }
+  .tasuori-loading-shade { animation-name: tasuori-loading-shade; }
+  .tasuori-loading-accent { transform-box: fill-box; transform-origin: 100% 100%; animation-name: tasuori-loading-accent; }
+  .tasuori-loading-ribbon { animation-name: tasuori-loading-ribbon; }
+  @keyframes tasuori-loading-shade {
     0%, 15% { opacity: 0; }
     35%, 65% { opacity: 1; }
     85%, 100% { opacity: 0; }
   }
-  @keyframes accent {
+  @keyframes tasuori-loading-accent {
     0%, 25% { transform: scale(0); }
     45%, 65% { transform: scale(1); }
     85%, 100% { transform: scale(0); }
   }
-  @keyframes ribbon {
+  @keyframes tasuori-loading-ribbon {
     0% { opacity: 0; transform: translate(-65px, 46px); }
     15%, 85% { opacity: 1; }
     30%, 70% { transform: translate(0, 0); }
     100% { opacity: 0; transform: translate(65px, -46px); }
   }
   @media (prefers-reduced-motion: reduce) {
-    .shade, .accent, .ribbon { animation: none; }
+    .tasuori-loading-shade, .tasuori-loading-accent, .tasuori-loading-ribbon { animation: none; }
   }
 </style>
 <path fill="#3838A8" d="M130 175H566Q610 175 610 219V277Q610 321 566 321H428V554Q428 598 384 598H312Q268 598 268 554V321H130Q86 321 86 277V219Q86 175 130 175Z"/>
-<path class="shade" fill="#262778" d="M268 366L334 320H428L268 435ZM431 175H555L485 255Z"/>
-<path class="accent" fill="#22C7AC" d="M379 321L485 213V321Z"/>
-<path class="ribbon" fill="#6863F4" d="M170 444V401C170 378 179 361 200 343L396 154Q426 125 467 125H543C568 125 579 151 560 169L389 321L216 465C196 482 170 470 170 444Z"/>
+<path class="tasuori-loading-shade" fill="#262778" d="M268 366L334 320H428L268 435ZM431 175H555L485 255Z"/>
+<path class="tasuori-loading-accent" fill="#22C7AC" d="M379 321L485 213V321Z"/>
+<path class="tasuori-loading-ribbon" fill="#6863F4" d="M170 444V401C170 378 179 361 200 343L396 154Q426 125 467 125H543C568 125 579 151 560 169L389 321L216 465C196 482 170 470 170 444Z"/>
 </svg>
