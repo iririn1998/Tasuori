@@ -1,0 +1,27 @@
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  plugins: ["typescript", "oxc", "react"],
+  options: {
+    typeAware: true,
+  },
+  rules: {
+    "prefer-arrow-callback": "error",
+    "func-style": ["error", "expression", { allowArrowFunctions: true }],
+    "typescript/consistent-type-definitions": ["error", "type"],
+    "react/function-component-definition": [
+      "error",
+      { namedComponents: "arrow-function", unnamedComponents: "arrow-function" },
+    ],
+    "react/rules-of-hooks": "error",
+    "react/only-export-components": ["warn", { allowConstantExport: true }],
+  },
+  overrides: [
+    {
+      files: ["src/routes/**"],
+      rules: {
+        "react/only-export-components": "off",
+      },
+    },
+  ],
+});

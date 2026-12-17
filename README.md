@@ -13,7 +13,7 @@ apps/
 ```
 
 - 各パッケージのスクリプトは `pnpm -F <パッケージ名> <スクリプト>` で実行する。ルートの `package.json` にはスクリプトを置かない。
-- フォーマット（Oxfmt）・lint（Oxlint）・型チェック（tsc）は各パッケージで行い、その設定（`.oxlintrc.json`・`tsconfig.json` など）も各パッケージに置く。
+- フォーマット（Oxfmt）・lint（Oxlint）・型チェック（tsc）は各パッケージで行い、その設定（`oxlint.config.ts`・`tsconfig.json` など）も各パッケージに置く。
 - 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
 - frontend は SPA で、ルーティングは TanStack Router のファイルベースルーティングで行う。`apps/frontend/src/routes/` に置いたファイルがそのまま画面のパスになる。ルート定義 `src/routeTree.gen.ts` は開発サーバーの起動時とビルド時に自動生成される。手で編集せず、生成されたものをコミットする。
 - backend がローカルで使う PostgreSQL と Mailpit は `apps/backend/compose.yaml` で起動する。

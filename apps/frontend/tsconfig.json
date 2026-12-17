@@ -22,5 +22,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", ".storybook/main.ts", ".storybook/preview.ts", "vite.config.ts"]
+  "include": [
+    "src",
+    ".storybook/main.ts",
+    ".storybook/preview.ts",
+    "vite.config.ts",
+    "oxlint.config.ts"
+  ]
 }
