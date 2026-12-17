@@ -14,11 +14,14 @@
 }
 
 .button[data-hovered],
-.button[data-pressed] {
+.button[data-pressed],
+.button:any-link:hover,
+.button:any-link:active {
   background: var(--color-brand-strong);
 }
 
-.button[data-focus-visible] {
+.button[data-focus-visible],
+.button:any-link:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -27,7 +30,8 @@
   cursor: progress;
 }
 
-.button[data-disabled] {
+.button[data-disabled],
+.button:is(a)[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
 }
