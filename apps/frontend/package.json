@@ -19,6 +19,7 @@
     "@tanstack/react-router": "catalog:",
     "destyle.css": "catalog:",
     "react": "catalog:",
+    "react-aria-components": "catalog:",
     "react-dom": "catalog:"
   },
   "devDependencies": {
