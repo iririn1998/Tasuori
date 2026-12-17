@@ -1,7 +1,39 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRoute,
+  useRouter,
+  type NavigateOptions,
+  type ToOptions,
+} from "@tanstack/react-router";
+import { I18nProvider, RouterProvider } from "react-aria-components";
+
+declare module "react-aria-components" {
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- ライブラリ側の型に宣言をマージするため、type ではなく interface にする必要がある
+  interface RouterConfig {
+    href: NonNullable<ToOptions["to"]> | (string & {});
+    routerOptions: Omit<NavigateOptions, keyof ToOptions>;
+  }
+}
+
+const isExternalHref = (href: string): boolean => {
+  return href === "" || /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(href) || href.startsWith("//");
+};
 
 const RootLayout = () => {
-  return <Outlet />;
+  const router = useRouter();
+
+  return (
+    <I18nProvider locale="ja-JP">
+      <RouterProvider
+        navigate={(to, options) => {
+          void router.navigate({ to, ...options });
+        }}
+        useHref={(href) => (isExternalHref(href) ? href : router.buildLocation({ to: href }).href)}
+      >
+        <Outlet />
+      </RouterProvider>
+    </I18nProvider>
+  );
 };
 
 export const Route = createRootRoute({
