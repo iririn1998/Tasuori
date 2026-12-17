@@ -12,11 +12,10 @@ apps/
   backend/    バックエンド。HTTP・WebSocket サーバー（Node.js / Hono）
 packages/
   shared/     frontend と backend で共有する型・入力検証・階層処理
-  config/     共通設定（tsconfig のベース、lint / fmt の設定）
 ```
 
-- lint / fmt の設定は `packages/config/vite/` に置き、ルートの `vite.config.ts` が読み込む。どのパッケージにどの設定を当てるかはルートの `overrides` で指定する。
-- 各パッケージの tsconfig は `@tasuori/config/tsconfig/base.json`（Node.js で動く設定ファイル用は `node.json`）を継承する。
+- lint / fmt の設定はルートの `vite.config.ts` にまとめて書く。`vp check` などはルートの設定だけを使うため、どのパッケージにどの設定を当てるかは `overrides` で指定する。
+- 各パッケージの tsconfig はルートの `tsconfig.base.json` を継承する。
 - 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
 - `packages/shared` はビルドせず TypeScript のソースを公開する。frontend は Vite が、backend は `vp pack` が取り込む。
 - frontend は SPA で、ルーティングは TanStack Router のファイルベースルーティングで行う。`apps/frontend/src/routes/` に置いたファイルがそのまま画面のパスになる。ルート定義 `src/routeTree.gen.ts` は開発サーバーの起動時とビルド時に自動生成される。手で編集せず、生成されたものをコミットする。

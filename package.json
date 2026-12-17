@@ -17,7 +17,6 @@
     "db:down": "vp run --filter @tasuori/backend db:down"
   },
   "devDependencies": {
-    "@tasuori/config": "workspace:*",
     "@types/node": "catalog:",
     "typescript": "catalog:",
     "vite-plus": "catalog:"

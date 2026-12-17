@@ -10,7 +10,6 @@
     "test": "vp test run --passWithNoTests"
   },
   "devDependencies": {
-    "@tasuori/config": "workspace:*",
     "vite-plus": "catalog:"
   }
 }

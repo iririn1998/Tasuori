@@ -3,7 +3,7 @@ import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import babel from "@rolldown/plugin-babel";
 import { tanstackRouter } from "@tanstack/router-plugin/vite";
 
-// lint / fmt はワークスペースルートの vite.config.ts（設定の中身は packages/config）で管理する
+// lint / fmt はワークスペースルートの vite.config.ts で管理する
 // https://viteplus.dev/config/
 export default defineConfig({
   plugins: lazyPlugins(() => [
