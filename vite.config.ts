@@ -16,7 +16,6 @@ export default defineConfig({
   lint: {
     ignorePatterns,
     plugins: ["typescript", "oxc"],
-    jsPlugins: [{ name: "vite-plus", specifier: "vite-plus/oxlint-plugin" }],
     options: {
       typeAware: true,
       typeCheck: true,
@@ -25,7 +24,6 @@ export default defineConfig({
       "prefer-arrow-callback": "error",
       "func-style": ["error", "expression", { allowArrowFunctions: true }],
       "typescript/consistent-type-definitions": ["error", "type"],
-      "vite-plus/prefer-vite-plus-imports": "error",
     },
     // override で rule を変えるときは、その override 自身にも plugins の指定が必要（ないと反映されない）
     overrides: [
