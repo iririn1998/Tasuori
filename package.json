@@ -4,22 +4,21 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "vp run -r --parallel dev",
-    "build": "vp run -r build",
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "test": "vp run -r test",
-    "storybook": "vp run --filter @tasuori/frontend storybook",
-    "build-storybook": "vp run --filter @tasuori/frontend build-storybook",
-    "db:up": "vp run --filter @tasuori/backend db:up",
-    "db:down": "vp run --filter @tasuori/backend db:down"
+    "test": "pnpm -r test",
+    "storybook": "pnpm --filter @tasuori/frontend storybook",
+    "build-storybook": "pnpm --filter @tasuori/frontend build-storybook",
+    "db:up": "pnpm --filter @tasuori/backend db:up",
+    "db:down": "pnpm --filter @tasuori/backend db:down"
   },
   "devDependencies": {
-    "oxfmt": "catalog:",
-    "vite-plus": "catalog:"
+    "oxfmt": "catalog:"
   },
   "packageManager": "pnpm@12.26.0"
 }

@@ -2,9 +2,6 @@ packages:
   - apps/*
   - packages/*
 
-# 依存パッケージのバージョンはすべて catalog で管理する
-# - strict: catalog 外のバージョン指定を禁止し、`pnpm add` / `vp add` で追加したパッケージを自動で catalog に登録する
-# - cleanupUnusedCatalogs: どこからも参照されなくなった catalog のエントリを自動で削除する
 catalogMode: strict
 cleanupUnusedCatalogs: true
 
@@ -34,7 +31,6 @@ catalog:
   tsdown: ^0.23.10
   typescript: ~7.1.1-rc
   vite: ^8.4.4
-  vite-plus: 1.9.0
   vitest: ^5.1.2
 
 # 依存パッケージのインストールスクリプト（postinstall など）の実行可否
