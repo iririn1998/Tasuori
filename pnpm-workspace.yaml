@@ -25,6 +25,7 @@ catalog:
   destyle.css: ^4.0.1
   happy-dom: ^21.0.4
   hono: ^5.0.2
+  oxfmt: ^0.83.0
   oxlint: ^1.98.0
   oxlint-tsgolint: ^7.0.2009
   react: ^19.3.1

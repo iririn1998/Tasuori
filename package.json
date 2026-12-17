@@ -9,8 +9,8 @@
     "check": "pnpm format:check && pnpm lint && pnpm typecheck",
     "lint": "pnpm -r lint",
     "typecheck": "pnpm -r typecheck",
-    "format": "vp fmt",
-    "format:check": "vp fmt --check",
+    "format": "oxfmt",
+    "format:check": "oxfmt --check",
     "test": "vp run -r test",
     "storybook": "vp run --filter @tasuori/frontend storybook",
     "build-storybook": "vp run --filter @tasuori/frontend build-storybook",
@@ -18,8 +18,7 @@
     "db:down": "vp run --filter @tasuori/backend db:down"
   },
   "devDependencies": {
-    "@types/node": "catalog:",
-    "typescript": "catalog:",
+    "oxfmt": "catalog:",
     "vite-plus": "catalog:"
   },
   "packageManager": "pnpm@12.26.0"
