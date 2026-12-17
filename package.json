@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vp run -r --parallel dev",
     "build": "vp run -r build",
-    "check": "vp check",
+    "check": "vp check && pnpm typecheck",
+    "typecheck": "pnpm -r typecheck",
     "lint": "vp lint",
     "format": "vp fmt",
     "format:check": "vp fmt --check",

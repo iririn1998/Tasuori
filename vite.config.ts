@@ -18,7 +18,6 @@ export default defineConfig({
     plugins: ["typescript", "oxc"],
     options: {
       typeAware: true,
-      typeCheck: true,
     },
     rules: {
       "prefer-arrow-callback": "error",

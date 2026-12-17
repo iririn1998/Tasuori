@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "build": "tsdown",
+    "typecheck": "tsc",
     "start": "node --env-file-if-exists=.env dist/index.mjs",
     "test": "vitest run --passWithNoTests",
     "db:up": "docker compose up -d --wait",
@@ -19,6 +20,7 @@
   "devDependencies": {
     "@types/node": "catalog:",
     "tsdown": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   }
 }
