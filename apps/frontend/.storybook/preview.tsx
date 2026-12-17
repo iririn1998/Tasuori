@@ -4,7 +4,6 @@ import addonDocs from "@storybook/addon-docs";
 import "destyle.css";
 import { I18nProvider } from "react-aria-components";
 
-// アプリと同じグローバル CSS とロケール設定を適用し、本番と同じ条件でコンポーネントを確認できるようにする
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
   decorators: [
