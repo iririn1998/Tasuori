@@ -6,8 +6,9 @@
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "build": "tsdown",
-    "typecheck": "tsc",
     "start": "node --env-file-if-exists=.env dist/index.mjs",
+    "lint": "oxlint",
+    "typecheck": "tsc",
     "test": "vitest run --passWithNoTests",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down"
@@ -19,6 +20,8 @@
   },
   "devDependencies": {
     "@types/node": "catalog:",
+    "oxlint": "catalog:",
+    "oxlint-tsgolint": "catalog:",
     "tsdown": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"
