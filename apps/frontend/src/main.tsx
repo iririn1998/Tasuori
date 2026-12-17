@@ -6,10 +6,8 @@ import { routeTree } from "./routeTree.gen.ts";
 
 const router = createRouter({ routeTree });
 
-// ルーターの型を登録し、<Link> や useParams などでルートのパスと params に型が付くようにする
 declare module "@tanstack/react-router" {
-  // ライブラリ側の型に宣言をマージするため、type ではなく interface にする必要がある
-  // oxlint-disable-next-line typescript/consistent-type-definitions
+  // oxlint-disable-next-line typescript/consistent-type-definitions -- ライブラリ側の型に宣言をマージするため、type ではなく interface にする必要がある
   interface Register {
     router: typeof router;
   }
