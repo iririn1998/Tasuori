@@ -12,6 +12,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@tanstack/react-router": "catalog:",
     "@tasuori/shared": "workspace:*",
     "destyle.css": "catalog:",
     "react": "catalog:",
@@ -23,6 +24,7 @@
     "@storybook/addon-a11y": "catalog:",
     "@storybook/addon-docs": "catalog:",
     "@storybook/react-vite": "catalog:",
+    "@tanstack/router-plugin": "catalog:",
     "@tasuori/config": "workspace:*",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
