@@ -1,9 +1,9 @@
 import { useId, type FormEvent } from "react";
 import { Form, type ValidationResult } from "react-aria-components";
 import Logo from "../../assets/logo.svg?react";
-import { Button } from "../../ui/Button.tsx";
-import { Link } from "../../ui/Link.tsx";
-import { TextField } from "../../ui/TextField.tsx";
+import { Button } from "../../ui/Button/index.tsx";
+import { Link } from "../../ui/Link/index.tsx";
+import { TextField } from "../../ui/TextField/index.tsx";
 import type { Credentials } from "./login.ts";
 import styles from "./LoginPage.module.css";
 

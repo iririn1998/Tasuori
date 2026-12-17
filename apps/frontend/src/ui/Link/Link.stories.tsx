@@ -1,5 +1,5 @@
-import preview from "../../.storybook/preview.tsx";
-import { Link } from "./Link.tsx";
+import preview from "../../../.storybook/preview.tsx";
+import { Link } from "./index.tsx";
 
 const meta = preview.meta({
   component: Link,

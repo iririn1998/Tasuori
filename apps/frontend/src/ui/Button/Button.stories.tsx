@@ -1,5 +1,5 @@
-import preview from "../../.storybook/preview.tsx";
-import { Button } from "./Button.tsx";
+import preview from "../../../.storybook/preview.tsx";
+import { Button } from "./index.tsx";
 
 const meta = preview.meta({
   component: Button,
