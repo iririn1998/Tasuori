@@ -18,6 +18,7 @@
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "clsx": "catalog:",
     "destyle.css": "catalog:",
     "react": "catalog:",
     "react-aria-components": "catalog:",

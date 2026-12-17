@@ -225,6 +225,9 @@ catalogs:
     babel-plugin-react-compiler:
       specifier: ^1.0.0
       version: 1.0.0
+    clsx:
+      specifier: ^2.1.1
+      version: 2.1.1
     destyle.css:
       specifier: ^4.0.1
       version: 4.0.1
@@ -314,6 +317,9 @@ importers:
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      clsx:
+        specifier: 'catalog:'
+        version: 2.1.1
       destyle.css:
         specifier: 'catalog:'
         version: 4.0.1
