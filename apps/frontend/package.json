@@ -17,7 +17,6 @@
   },
   "dependencies": {
     "@tanstack/react-router": "catalog:",
-    "@tasuori/shared": "workspace:*",
     "destyle.css": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:"

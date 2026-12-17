@@ -271,9 +271,6 @@ importers:
       '@hono/node-server':
         specifier: 'catalog:'
         version: 2.1.11(hono@5.0.2)
-      '@tasuori/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       hono:
         specifier: 'catalog:'
         version: 5.0.2
@@ -305,9 +302,6 @@ importers:
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@tasuori/shared':
-        specifier: workspace:*
-        version: link:../../packages/shared
       destyle.css:
         specifier: 'catalog:'
         version: 4.0.1
@@ -372,24 +366,6 @@ importers:
       vite:
         specifier: 'catalog:'
         version: 8.4.4(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0)
-      vitest:
-        specifier: 'catalog:'
-        version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.4(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))
-
-  packages/shared:
-    devDependencies:
-      oxfmt:
-        specifier: 'catalog:'
-        version: 0.83.0
-      oxlint:
-        specifier: 'catalog:'
-        version: 1.98.0(oxlint-tsgolint@7.0.2009)
-      oxlint-tsgolint:
-        specifier: 'catalog:'
-        version: 7.0.2009
-      typescript:
-        specifier: 'catalog:'
-        version: 7.1.1-rc
       vitest:
         specifier: 'catalog:'
         version: 5.1.2(@types/node@26.6.11)(happy-dom@21.0.4)(vite@8.4.4(@types/node@26.6.11)(esbuild@0.28.2)(jiti@2.7.0))
