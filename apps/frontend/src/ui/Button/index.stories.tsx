@@ -24,11 +24,3 @@ export const AsLink = meta.story({
     </Button>
   ),
 });
-
-export const AsLinkDisabled = meta.story({
-  render: () => (
-    <Button as={Link} to="/login" disabled>
-      ログイン画面へ
-    </Button>
-  ),
-});
