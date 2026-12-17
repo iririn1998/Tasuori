@@ -16,6 +16,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
+    "@fontsource-variable/noto-sans-jp": "catalog:",
     "@tanstack/react-router": "catalog:",
     "destyle.css": "catalog:",
     "react": "catalog:",

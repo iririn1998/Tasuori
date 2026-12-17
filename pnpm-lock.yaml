@@ -186,6 +186,9 @@ catalogs:
     '@babel/core':
       specifier: ^8.1.5
       version: 8.1.5
+    '@fontsource-variable/noto-sans-jp':
+      specifier: ^5.3.2
+      version: 5.3.2
     '@hono/node-server':
       specifier: ^2.1.11
       version: 2.1.11
@@ -305,6 +308,9 @@ importers:
 
   apps/frontend:
     dependencies:
+      '@fontsource-variable/noto-sans-jp':
+        specifier: 'catalog:'
+        version: 5.3.2
       '@tanstack/react-router':
         specifier: 'catalog:'
         version: 1.171.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -688,6 +694,9 @@ packages:
     engines: {node: '>=18'}
     cpu: [x64]
     os: [win32]
+
+  '@fontsource-variable/noto-sans-jp@5.3.2':
+    resolution: {integrity: sha512-cTSTDvPrhRmsn1Ks55chkQ364Tem6a0MVrFhgscMPf62CP6+vK27s3mLSZMyB0hwte7HafZ+g1EBtltPZGaJIA==}
 
   '@hono/node-server@2.1.11':
     resolution: {integrity: sha512-KzKz9vl4vvr1vgLHamj+g5uonbrj5NwAdO3yzOS6cd2HjALVeOgTgeZOyAzNxejbkfOOPIcvuf/Tg8l1pEFLog==}
@@ -2906,6 +2915,8 @@ snapshots:
 
   '@esbuild/win32-x64@0.28.2':
     optional: true
+
+  '@fontsource-variable/noto-sans-jp@5.3.2': {}
 
   '@hono/node-server@2.1.11(hono@5.0.2)':
     dependencies:
