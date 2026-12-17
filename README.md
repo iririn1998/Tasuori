@@ -4,7 +4,7 @@
 
 ## 構成
 
-pnpm workspaces の monorepo。ツールチェーンは [Vite+](https://viteplus.dev/)（`vp`）で統一している。
+pnpm workspaces の monorepo。各パッケージは使っている技術に合ったツールと設定を自分で持ち、ルートには全パッケージに共通するものだけを置く。
 
 ```
 apps/
@@ -14,10 +14,11 @@ packages/
   shared/     frontend と backend で共有する型・入力検証・階層処理
 ```
 
-- lint / fmt の設定はルートの `vite.config.ts` にまとめて書く。`vp check` などはルートの設定だけを使うため、どのパッケージにどの設定を当てるかは `overrides` で指定する。
-- 各パッケージの tsconfig はルートの `tsconfig.base.json` を継承する。
+- lint は Oxlint で、各パッケージの `.oxlintrc.json` に書く。全パッケージ共通の rule はルートの `oxlint.base.json` に置き、各パッケージが `extends` する。
+- 型チェックは各パッケージが `tsc` で行う。各パッケージの tsconfig はルートの `tsconfig.base.json` を継承する。
+- フォーマットは Oxfmt で、リポジトリ全体に対して行う。設定はルートの `.oxfmtrc.json`。
 - 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
-- `packages/shared` はビルドせず TypeScript のソースを公開する。frontend は Vite が、backend は `vp pack` が取り込む。
+- `packages/shared` はビルドせず TypeScript のソースを公開する。frontend は Vite が、backend は tsdown（開発時は Node.js）が取り込む。
 - frontend は SPA で、ルーティングは TanStack Router のファイルベースルーティングで行う。`apps/frontend/src/routes/` に置いたファイルがそのまま画面のパスになる。ルート定義 `src/routeTree.gen.ts` は開発サーバーの起動時とビルド時に自動生成される。手で編集せず、生成されたものをコミットする。
 - backend がローカルで使う PostgreSQL と Mailpit は `apps/backend/compose.yaml` で起動する。
 
@@ -57,4 +58,4 @@ frontend（http://localhost:5173）と backend（http://localhost:3000）を並�
 | `pnpm storybook`         | Storybook を起動（http://localhost:6006） |
 | `pnpm db:up` / `db:down` | PostgreSQL と Mailpit の起動 / 停止       |
 
-特定のパッケージだけで実行する場合は `vp run --filter <パッケージ名> <スクリプト>` を使う（例: `vp run --filter @tasuori/backend dev`）。
+特定のパッケージだけで実行する場合は `pnpm --filter <パッケージ名> <スクリプト>` を使う（例: `pnpm --filter @tasuori/backend dev`）。
