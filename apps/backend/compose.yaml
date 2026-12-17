@@ -1,6 +1,6 @@
 # backend がローカル開発で使うミドルウェア（仕様書 11 付録）
-#   pnpm db:up   … 起動（ヘルスチェック完了まで待機）。ルートと apps/backend のどちらでも実行できる
-#   pnpm db:down … 停止（データは volume に残る。消す場合は apps/backend で `docker compose down -v`）
+#   pnpm -F @tasuori/backend db:up   … 起動（ヘルスチェック完了まで待機）
+#   pnpm -F @tasuori/backend db:down … 停止（データは volume に残る。消す場合は apps/backend で `docker compose down -v`）
 name: tasuori
 
 services:

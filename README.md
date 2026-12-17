@@ -14,9 +14,9 @@ packages/
   shared/     frontend と backend で共有する型・入力検証・階層処理
 ```
 
-- lint は Oxlint で、各パッケージの `.oxlintrc.json` に書く。全パッケージ共通の rule はルートの `oxlint.base.json` に置き、各パッケージが `extends` する。
-- 型チェックは各パッケージが `tsc` で行う。各パッケージの tsconfig はルートの `tsconfig.base.json` を継承する。
-- フォーマットは Oxfmt で、リポジトリ全体に対して行う。設定はルートの `.oxfmtrc.json`。
+- 各パッケージのスクリプトは `pnpm -F <パッケージ名> <スクリプト>` で実行する。ルートの `package.json` にはスクリプトを置かない。
+- フォーマット（Oxfmt）・lint（Oxlint）・型チェック（tsc）は各パッケージで行う。lint の設定は各パッケージの `.oxlintrc.json` に書く。
+- 各パッケージの tsconfig はルートの `tsconfig.base.json` を継承する。
 - 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
 - `packages/shared` はビルドせず TypeScript のソースを公開する。frontend は Vite が、backend は tsdown（開発時は Node.js）が取り込む。
 - frontend は SPA で、ルーティングは TanStack Router のファイルベースルーティングで行う。`apps/frontend/src/routes/` に置いたファイルがそのまま画面のパスになる。ルート定義 `src/routeTree.gen.ts` は開発サーバーの起動時とビルド時に自動生成される。手で編集せず、生成されたものをコミットする。
@@ -38,24 +38,25 @@ cp apps/backend/.env.example apps/backend/.env
 ```
 
 ```bash
-pnpm db:up
+pnpm -F @tasuori/backend db:up
 ```
 
 ## 開発
 
 ```bash
-pnpm dev
+pnpm -F @tasuori/frontend -F @tasuori/backend --parallel dev
 ```
 
 frontend（http://localhost:5173）と backend（http://localhost:3000）を並列に起動する。frontend の開発サーバーは `/api` を backend へ転送する。送信メールは Mailpit（http://localhost:8025）で確認できる。
 
-| コマンド                 | 内容                                      |
-| ------------------------ | ----------------------------------------- |
-| `pnpm dev`               | frontend と backend の開発サーバーを起動  |
-| `pnpm build`             | 全パッケージをビルド                      |
-| `pnpm check`             | フォーマット・lint・型チェック            |
-| `pnpm test`              | 全パッケージのテストを実行                |
-| `pnpm storybook`         | Storybook を起動（http://localhost:6006） |
-| `pnpm db:up` / `db:down` | PostgreSQL と Mailpit の起動 / 停止       |
+| スクリプト          | 対象                   | 内容                                      |
+| ------------------- | ---------------------- | ----------------------------------------- |
+| `dev`               | frontend / backend     | 開発サーバーを起動                        |
+| `build`             | frontend / backend     | ビルド                                    |
+| `check`             | すべて                 | フォーマット・lint・型チェック            |
+| `format`            | すべて                 | フォーマットを適用                        |
+| `test`              | すべて                 | テストを実行                              |
+| `storybook`         | frontend               | Storybook を起動（http://localhost:6006） |
+| `db:up` / `db:down` | backend                | PostgreSQL と Mailpit の起動 / 停止       |
 
-特定のパッケージだけで実行する場合は `pnpm --filter <パッケージ名> <スクリプト>` を使う（例: `pnpm --filter @tasuori/backend dev`）。
+すべてのパッケージでまとめて実行する場合は `pnpm -r <スクリプト>` を使う（例: `pnpm -r check`）。
