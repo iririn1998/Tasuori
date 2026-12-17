@@ -3,6 +3,12 @@ import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import "destyle.css";
 import "../src/styles/global.css";
+import {
+  RouterProvider,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from "@tanstack/react-router";
 import { I18nProvider } from "react-aria-components";
 
 export default definePreview({
@@ -13,6 +19,13 @@ export default definePreview({
         <Story />
       </I18nProvider>
     ),
+    (Story) => {
+      const router = createRouter({
+        routeTree: createRootRoute({ component: () => <Story /> }),
+        history: createMemoryHistory(),
+      });
+      return <RouterProvider router={router} />;
+    },
   ],
   parameters: {
     controls: {
