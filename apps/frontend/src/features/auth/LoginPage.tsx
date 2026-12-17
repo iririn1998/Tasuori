@@ -73,7 +73,7 @@ export const LoginPage = ({ onSubmit, isPending = false, errorMessage }: LoginPa
               </div>
             </div>
             <Button type="submit" isPending={isPending} className={styles.submit}>
-              {isPending ? "ログイン中…" : "ログイン"}
+              ログイン
             </Button>
           </Form>
         </section>
