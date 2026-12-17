@@ -15,16 +15,15 @@ type ButtonProps = Omit<AriaButtonProps, "className" | "style"> & {
 export const Button = ({ className, children, ...props }: ButtonProps) => {
   return (
     <AriaButton {...props} className={clsx(styles.button, className)}>
-      {composeRenderProps(children, (children, { isPending }) => (
-        <>
-          {isPending && (
-            <ProgressBar isIndeterminate aria-label="処理中" className={styles.spinner}>
-              <Spinner aria-hidden />
-            </ProgressBar>
-          )}
-          {children}
-        </>
-      ))}
+      {composeRenderProps(children, (children, { isPending }) =>
+        isPending ? (
+          <ProgressBar isIndeterminate aria-label="処理中" className={styles.spinner}>
+            <Spinner aria-hidden />
+          </ProgressBar>
+        ) : (
+          children
+        ),
+      )}
     </AriaButton>
   );
 };
