@@ -18,7 +18,7 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ["src/routes/**"],
+      files: ["src/routes/**", ".storybook/**"],
       rules: {
         "react/only-export-components": "off",
       },
