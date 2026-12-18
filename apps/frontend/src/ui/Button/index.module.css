@@ -15,10 +15,14 @@
 }
 
 .button[data-hovered],
-.button[data-pressed],
-.button:any-link:hover,
-.button:any-link:active {
+.button:any-link:hover {
   background: var(--color-brand-strong);
+}
+
+.button[data-pressed],
+.button:any-link:active {
+  background: var(--color-brand-deep);
+  transition-duration: 0ms;
 }
 
 .button[data-focus-visible],
