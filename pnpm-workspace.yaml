@@ -14,6 +14,7 @@ catalog:
     "@storybook/addon-a11y": ^11.0.3
     "@storybook/addon-docs": ^11.0.3
     "@storybook/react-vite": ^11.0.3
+    "@tanstack/react-form": ^1.33.6
     "@tanstack/react-router": ^1.171.0
     "@tanstack/router-plugin": ^1.170.1
     "@types/node": ^26.6.11
