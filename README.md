@@ -20,7 +20,7 @@ apps/
 - frontend の CSS は Stylelint で検査する（設定は `apps/frontend/stylelint.config.ts`）。px・rem・em と色（hex・色名・`rgb()` など）は `src/styles/tokens.css` のデザイントークンにだけ書き、ほかでは `var(--space-8)` や `var(--color-text)` のようにトークンで指定する。フォントは `font: var(--font-body)` のように `font` だけで指定し、`font-size`・`font-weight`・`line-height` などの個別指定はエラーになる。必要な値がなければ、先に `tokens.css` へトークンを追加する。クラス名とセレクタは RSCSS（`@elecdeer/stylelint-rscss`）に従い、コンポーネントは 2 語以上の kebab-case（例: `.ui-button`、TSX では `styles["ui-button"]`）、子要素は `>` 結合子で単一語にし、属性・疑似クラス・子要素・`@media` は CSS Nesting（`stylelint-use-nesting`）でコンポーネント内にネストする。結合子の前の `&` は省略し、`> .element` のように書く。
 - frontend で複数の `className` を結合する場合は `clsx` を使う。
 - frontend のフォームは TanStack Form で管理し、入力チェックは Valibot のスキーマで行う。スキーマは使うページの `src/pages/<ページ名>/schema/` に置く（例: `src/pages/LoginPage/schema/loginSchema.ts`）。スキーマは `validators: { onDynamic: schema }` と `validationLogic: revalidateLogic()` で渡し、初回は送信時に、送信後は入力のたびに検証する。react-aria-components の `Form` は `validationBehavior="aria"` にし、各項目には `isInvalid` と `errorMessage` で TanStack Form の結果を渡して表示だけを任せる。
-- frontend の SVG は `?react` をつけて import すると React コンポーネントとして使える（vite-plugin-svgr）。例: `import Logo from "./assets/logo.svg?react"`
+- frontend の SVG は `?react` をつけて import すると React コンポーネントとして使える（vite-plugin-svgr）。例: `import Logo from "@/assets/logo.svg?react"`
 - backend がローカルで使う PostgreSQL と Mailpit は `apps/backend/compose.yaml` で起動する。
 
 ## 必要なもの
