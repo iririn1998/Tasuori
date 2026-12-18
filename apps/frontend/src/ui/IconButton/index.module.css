@@ -1,0 +1,28 @@
+.iconButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-sm);
+  transition: background-color 120ms ease;
+}
+
+.iconButton[data-hovered] {
+  background: rgb(22 28 53 / 0.08);
+}
+
+.iconButton[data-pressed] {
+  background: rgb(22 28 53 / 0.14);
+}
+
+.iconButton[data-focus-visible] {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.iconButton[data-disabled] {
+  cursor: not-allowed;
+  opacity: 0.5;
+}

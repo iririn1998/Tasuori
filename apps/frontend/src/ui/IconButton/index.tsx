@@ -1,0 +1,18 @@
+import { clsx } from "clsx";
+import type { ComponentType, SVGProps } from "react";
+import { Button, type ButtonProps } from "react-aria-components";
+import styles from "./index.module.css";
+
+type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style" | "aria-label"> & {
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  label: string;
+  className?: string;
+};
+
+export const IconButton = ({ icon: Icon, label, className, ...props }: IconButtonProps) => {
+  return (
+    <Button {...props} aria-label={label} className={clsx(styles.iconButton, className)}>
+      <Icon aria-hidden />
+    </Button>
+  );
+};
