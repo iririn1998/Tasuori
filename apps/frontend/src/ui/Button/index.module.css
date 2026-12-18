@@ -40,7 +40,7 @@
     opacity: 0.5;
   }
 
-  & > .label {
+  > .label {
     display: inline-flex;
     align-items: center;
     gap: inherit;
@@ -50,7 +50,7 @@
     opacity: 0;
   }
 
-  & > .spinner {
+  > .spinner {
     position: absolute;
     inset: 0;
     display: flex;
