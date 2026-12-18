@@ -4,7 +4,7 @@ import Logo from "../../assets/logo.svg?react";
 import { Button } from "../../ui/Button/index.tsx";
 import { TextLink } from "../../ui/TextLink/index.tsx";
 import { TextField } from "../../ui/TextField/index.tsx";
-import type { Credentials } from "../../features/auth/login.ts";
+import type { Credentials } from "./login.ts";
 import styles from "./index.module.css";
 
 type LoginPageProps = {
