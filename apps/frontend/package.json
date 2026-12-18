@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "format": "oxfmt",
-    "lint": "oxlint",
+    "lint": "oxlint && stylelint \"src/**/*.css\"",
     "typecheck": "tsc --runExternalCode",
     "check": "oxfmt --check && oxlint && stylelint \"src/**/*.css\" && tsc --runExternalCode",
     "test": "vitest run --passWithNoTests",
