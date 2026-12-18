@@ -57,6 +57,7 @@
     var(--font-family-sans);
   --font-caption: var(--font-weight-regular) var(--font-size-xs) / var(--line-height-relaxed)
     var(--font-family-sans);
+  --font-link: var(--font-weight-semibold) 1em / var(--line-height-relaxed) var(--font-family-sans);
 
   --radius-sm: 6px;
   --radius-md: 8px;
