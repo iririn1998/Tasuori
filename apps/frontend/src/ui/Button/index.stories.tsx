@@ -1,3 +1,4 @@
+import { Link } from '@tanstack/react-router'
 import preview from "../../../.storybook/preview.tsx";
 import { Button } from "./index.tsx";
 
@@ -18,7 +19,7 @@ export const Disabled = meta.story({
 
 export const AsLink = meta.story({
   render: () => (
-    <Button as="a" href="#">
+    <Button as={Link} href="#">
       ログイン画面へ
     </Button>
   ),
