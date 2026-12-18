@@ -11,9 +11,7 @@
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
-  transition:
-    background-color 120ms ease,
-    transform 120ms ease;
+  transition: background-color 120ms ease;
 }
 
 .button[data-hovered],
@@ -21,11 +19,6 @@
 .button:any-link:hover,
 .button:any-link:active {
   background: var(--color-brand-strong);
-}
-
-.button[data-pressed],
-.button:any-link:active {
-  transform: scale(0.97);
 }
 
 .button[data-focus-visible],
