@@ -15,7 +15,7 @@ export const IconButton = ({
   ...props
 }: IconButtonProps) => {
   return (
-    <Button {...props} data-size={size} data-variant={variant} className={styles.iconButton}>
+    <Button {...props} data-size={size} data-variant={variant} className={styles["icon-button"]}>
       <Icon aria-hidden className={styles.icon} />
     </Button>
   );

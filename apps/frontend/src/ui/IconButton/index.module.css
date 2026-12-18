@@ -1,4 +1,4 @@
-.iconButton {
+.icon-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9,62 +9,62 @@
   transition: background-color 120ms ease;
 }
 
-.iconButton[data-size="small"] {
+.icon-button[data-size="small"] {
   width: var(--size-control-sm);
   height: var(--size-control-sm);
 }
 
-.iconButton[data-size="large"] {
+.icon-button[data-size="large"] {
   width: var(--size-control-lg);
   height: var(--size-control-lg);
 }
 
-.icon {
+.icon-button > .icon {
   width: var(--size-icon-md);
   height: var(--size-icon-md);
 }
 
-.iconButton[data-size="small"] .icon {
+.icon-button[data-size="small"] > .icon {
   width: var(--size-icon-sm);
   height: var(--size-icon-sm);
 }
 
-.iconButton[data-size="large"] .icon {
+.icon-button[data-size="large"] > .icon {
   width: var(--size-icon-lg);
   height: var(--size-icon-lg);
 }
 
-.iconButton[data-variant="primary"] {
+.icon-button[data-variant="primary"] {
   background: var(--color-button);
   color: var(--color-button-text);
 }
 
-.iconButton[data-variant="primary"][data-hovered] {
+.icon-button[data-variant="primary"][data-hovered] {
   background: var(--color-button-hovered);
 }
 
-.iconButton[data-variant="primary"][data-pressed] {
+.icon-button[data-variant="primary"][data-pressed] {
   background: var(--color-button-pressed);
 }
 
-.iconButton[data-variant="secondary"] {
+.icon-button[data-variant="secondary"] {
   border: var(--border-width-thin) solid var(--color-border-strong);
 }
 
-.iconButton[data-hovered] {
+.icon-button[data-hovered] {
   background: var(--color-overlay-hovered);
 }
 
-.iconButton[data-pressed] {
+.icon-button[data-pressed] {
   background: var(--color-overlay-pressed);
 }
 
-.iconButton[data-focus-visible] {
+.icon-button[data-focus-visible] {
   outline: var(--border-width-thick) solid var(--color-focus);
   outline-offset: var(--space-2);
 }
 
-.iconButton[data-disabled] {
+.icon-button[data-disabled] {
   cursor: not-allowed;
   opacity: 0.5;
 }
