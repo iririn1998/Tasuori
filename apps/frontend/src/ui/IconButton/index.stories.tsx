@@ -5,7 +5,7 @@ import { IconButton } from "./index.tsx";
 
 const meta = preview.meta({
   component: IconButton,
-  args: { icon: CloseIcon, label: "閉じる", onPress: fn() },
+  args: { icon: CloseIcon, "aria-label": "閉じる", onPress: fn() },
 });
 
 export const Default = meta.story();
