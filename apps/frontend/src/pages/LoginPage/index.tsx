@@ -5,18 +5,11 @@ import { Button } from "@/ui/Button/index.tsx";
 import { TextLink } from "@/ui/TextLink/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
 import { useLoginForm } from "./hooks/useLoginForm.ts";
-import type { LoginValues } from "./schema/loginSchema.ts";
 import styles from "./index.module.css";
 
-type LoginPageProps = {
-  isPending?: boolean;
-  errorMessage?: string;
-  onSubmit?: (values: LoginValues) => void | Promise<void>;
-};
-
-export const LoginPage = ({ isPending = false, errorMessage, onSubmit }: LoginPageProps = {}) => {
+export const LoginPage = () => {
   const headingId = useId();
-  const form = useLoginForm(onSubmit);
+  const { form, isPending } = useLoginForm();
 
   return (
     <div className={styles["login-page"]}>
@@ -26,11 +19,6 @@ export const LoginPage = ({ isPending = false, errorMessage, onSubmit }: LoginPa
           <h1 id={headingId} className={styles.heading}>
             ログイン
           </h1>
-          {errorMessage && (
-            <p role="alert" className={styles.alert}>
-              {errorMessage}
-            </p>
-          )}
           <Form
             className={styles["login-form"]}
             validationBehavior="aria"
