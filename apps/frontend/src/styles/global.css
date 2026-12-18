@@ -28,7 +28,7 @@
   --color-success-surface: #eefaf6;
   --color-success-border: #b3e5d6;
 
-  --font-sans:
+  --font-family-sans:
     "Noto Sans JP Variable", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont,
     "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", Meiryo, sans-serif;
 
@@ -43,7 +43,7 @@
 }
 
 body {
-  font-family: var(--font-sans);
+  font-family: var(--font-family-sans);
   font-size: 0.875rem;
   line-height: 1.6;
   color: var(--color-text);
