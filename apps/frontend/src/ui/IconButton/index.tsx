@@ -24,7 +24,7 @@ export const IconButton = ({
       data-size={size}
       className={clsx(styles.iconButton, className)}
     >
-      <Icon aria-hidden />
+      <Icon aria-hidden className={styles.icon} />
     </Button>
   );
 };

@@ -14,6 +14,16 @@
   height: 28px;
 }
 
+.icon {
+  width: 20px;
+  height: 20px;
+}
+
+.iconButton[data-size="small"] .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .iconButton[data-hovered] {
   background: rgb(22 28 53 / 0.08);
 }
