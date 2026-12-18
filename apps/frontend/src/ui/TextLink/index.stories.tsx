@@ -15,7 +15,3 @@ export const AsLink = meta.story({
     </TextLink>
   ),
 });
-
-export const Render = meta.story({
-  render: () => <TextLink render={(props) => <a href="#" {...props} />}>ログイン画面へ</TextLink>,
-});
