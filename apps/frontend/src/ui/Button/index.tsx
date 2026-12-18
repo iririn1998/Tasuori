@@ -1,6 +1,13 @@
 import type { LinkComponent, LinkComponentProps } from "@tanstack/react-router";
 import { clsx } from "clsx";
-import type { ComponentPropsWithRef, ElementType } from "react";
+import {
+  useState,
+  type ComponentPropsWithRef,
+  type DOMAttributes,
+  type ElementType,
+  type FocusEvent,
+  type KeyboardEvent,
+} from "react";
 import {
   Button as AriaButton,
   ProgressBar,
@@ -27,6 +34,38 @@ const DefaultButton = ({ children, ...props }: AriaButtonProps) => {
   );
 };
 
+type PolymorphicButtonProps = DOMAttributes<HTMLElement> & {
+  as: ElementType;
+};
+
+const PolymorphicButton = ({
+  as: Component,
+  onKeyDown,
+  onKeyUp,
+  onBlur,
+  ...props
+}: PolymorphicButtonProps) => {
+  const [isKeyboardPressed, setIsKeyboardPressed] = useState(false);
+  return (
+    <Component
+      {...props}
+      data-pressed={isKeyboardPressed || undefined}
+      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+        onKeyDown?.(e);
+        if (e.key === "Enter") setIsKeyboardPressed(true);
+      }}
+      onKeyUp={(e: KeyboardEvent<HTMLElement>) => {
+        onKeyUp?.(e);
+        if (e.key === "Enter") setIsKeyboardPressed(false);
+      }}
+      onBlur={(e: FocusEvent<HTMLElement>) => {
+        onBlur?.(e);
+        setIsKeyboardPressed(false);
+      }}
+    />
+  );
+};
+
 type PropsOf<T extends ElementType> =
   T extends LinkComponent<infer TComp> ? LinkComponentProps<TComp> : ComponentPropsWithRef<T>;
 
@@ -40,6 +79,9 @@ export const Button = <T extends ElementType = typeof DefaultButton>({
   className,
   ...props
 }: ButtonProps<T>) => {
-  const Component: ElementType = as ?? DefaultButton;
-  return <Component {...props} className={clsx(styles.button, className)} />;
+  const buttonClassName = clsx(styles.button, className);
+  if (as === undefined) {
+    return <DefaultButton {...props} className={buttonClassName} />;
+  }
+  return <PolymorphicButton {...props} as={as} className={buttonClassName} />;
 };
