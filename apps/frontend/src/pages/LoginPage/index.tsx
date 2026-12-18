@@ -1,17 +1,11 @@
-import { useId, type FormEvent } from "react";
+import { useId } from "react";
 import { Form, type ValidationResult } from "react-aria-components";
 import Logo from "../../assets/logo.svg?react";
 import { Button } from "../../ui/Button/index.tsx";
 import { TextLink } from "../../ui/TextLink/index.tsx";
 import { TextField } from "../../ui/TextField/index.tsx";
-import type { Credentials } from "./login.ts";
+import { useLogin } from "./hooks/useLogin.ts";
 import styles from "./index.module.css";
-
-type LoginPageProps = {
-  onSubmit: (credentials: Credentials) => void;
-  isPending?: boolean;
-  errorMessage?: string;
-};
 
 const emailErrorMessage = ({ validationDetails }: ValidationResult) => {
   return validationDetails.valueMissing
@@ -19,22 +13,9 @@ const emailErrorMessage = ({ validationDetails }: ValidationResult) => {
     : "メールアドレスの形式で入力してください。";
 };
 
-export const LoginPage = ({ onSubmit, isPending = false, errorMessage }: LoginPageProps) => {
+export const LoginPage = () => {
   const headingId = useId();
-
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    if (isPending) {
-      return;
-    }
-    const formData = new FormData(event.currentTarget);
-    const email = formData.get("email");
-    const password = formData.get("password");
-    if (typeof email !== "string" || typeof password !== "string") {
-      return;
-    }
-    onSubmit({ email, password });
-  };
+  const { isPending, errorMessage, handleSubmit } = useLogin();
 
   return (
     <div className={styles.page}>
