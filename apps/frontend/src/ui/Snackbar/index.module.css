@@ -57,8 +57,8 @@
 .message {
   flex: 1;
   min-width: 0;
-  font-size: 0.875rem;
-  line-height: 1.5;
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-normal);
   word-break: auto-phrase;
 }
 
