@@ -33,6 +33,7 @@ export const Snackbar = ({ status, message, onClose }: SnackbarProps) => {
       <IconButton
         icon={CloseIcon}
         label="閉じる"
+        size="small"
         className={styles.closeButton}
         onPress={onClose}
       />

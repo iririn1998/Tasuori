@@ -6,12 +6,24 @@ import styles from "./index.module.css";
 type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style" | "aria-label"> & {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
+  size?: "small" | "medium";
   className?: string;
 };
 
-export const IconButton = ({ icon: Icon, label, className, ...props }: IconButtonProps) => {
+export const IconButton = ({
+  icon: Icon,
+  label,
+  size = "medium",
+  className,
+  ...props
+}: IconButtonProps) => {
   return (
-    <Button {...props} aria-label={label} className={clsx(styles.iconButton, className)}>
+    <Button
+      {...props}
+      aria-label={label}
+      data-size={size}
+      className={clsx(styles.iconButton, className)}
+    >
       <Icon aria-hidden />
     </Button>
   );
