@@ -1,5 +1,5 @@
 import { fn } from "storybook/test";
-import preview from "../../../../.storybook/preview.tsx";
+import preview from "../../../.storybook/preview.tsx";
 import { LoginPage } from "./index.tsx";
 
 const meta = preview.meta({
