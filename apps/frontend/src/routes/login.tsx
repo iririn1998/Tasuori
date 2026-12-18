@@ -1,6 +1,6 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { LoginPage } from "../features/auth/LoginPage.tsx";
+import { LoginPage } from "../features/auth/LoginPage/index.tsx";
 import { login, type Credentials } from "../features/auth/login.ts";
 
 const LoginRoute = () => {
