@@ -5,11 +5,17 @@ import styles from "./index.module.css";
 type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style"> & {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   size?: "small" | "medium" | "large";
+  variant?: "plain" | "outlined";
 };
 
-export const IconButton = ({ icon: Icon, size = "medium", ...props }: IconButtonProps) => {
+export const IconButton = ({
+  icon: Icon,
+  size = "medium",
+  variant = "plain",
+  ...props
+}: IconButtonProps) => {
   return (
-    <Button {...props} data-size={size} className={styles.iconButton}>
+    <Button {...props} data-size={size} data-variant={variant} className={styles.iconButton}>
       <Icon aria-hidden className={styles.icon} />
     </Button>
   );
