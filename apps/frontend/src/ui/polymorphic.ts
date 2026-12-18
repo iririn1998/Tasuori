@@ -1,8 +1,9 @@
-import type { ComponentPropsWithRef, ElementType } from "react";
+import type { ComponentPropsWithRef, ElementType, ReactElement } from "react";
 
-export type PolymorphicProps<T extends ElementType> = Omit<
+export type PolymorphicProps<T extends ElementType, TRenderProps> = Omit<
   ComponentPropsWithRef<T>,
-  "as" | "className" | "style"
+  "as" | "render" | "className" | "style"
 > & {
   as?: T;
+  render?: (props: TRenderProps) => ReactElement;
 };
