@@ -11,6 +11,9 @@ export default defineConfig({
     babel({ presets: [reactCompilerPreset()] }),
     svgr(),
   ],
+  resolve: {
+    tsconfigPaths: true,
+  },
   server: {
     proxy: {
       "/api": "http://localhost:3000",
