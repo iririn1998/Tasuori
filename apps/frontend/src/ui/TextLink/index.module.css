@@ -5,14 +5,14 @@
   text-decoration: underline;
   text-underline-offset: var(--space-3);
   cursor: pointer;
-}
 
-.text-link:any-link:hover {
-  color: var(--color-brand-strong);
-  text-decoration-thickness: var(--border-width-thick);
-}
+  &:any-link:hover {
+    color: var(--color-brand-strong);
+    text-decoration-thickness: var(--border-width-thick);
+  }
 
-.text-link:focus-visible {
-  outline: var(--border-width-thick) solid var(--color-focus);
-  outline-offset: var(--space-2);
+  &:focus-visible {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: var(--space-2);
+  }
 }
