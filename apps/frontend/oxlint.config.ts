@@ -15,6 +15,17 @@ export default defineConfig({
     ],
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { allowConstantExport: true }],
+    "no-restricted-imports": [
+      "error",
+      {
+        patterns: [
+          {
+            regex: "^\\.{1,2}/(?:.*/)?ui/",
+            message: "ui は相対パスではなく @/ui から import してください。",
+          },
+        ],
+      },
+    ],
   },
   overrides: [
     {
