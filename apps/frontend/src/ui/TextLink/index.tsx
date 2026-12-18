@@ -1,8 +1,8 @@
-import { Link as AriaLink, type LinkProps as AriaLinkProps } from "react-aria-components";
+import type { ElementType } from "react";
+import type { PolymorphicProps } from "../polymorphic.ts";
 import styles from "./index.module.css";
 
-type TextLinkProps = Omit<AriaLinkProps, "className" | "style">;
-
-export const TextLink = (props: TextLinkProps) => {
-  return <AriaLink {...props} className={styles.link} />;
+export const TextLink = <T extends ElementType = "a">({ as, ...props }: PolymorphicProps<T>) => {
+  const Component: ElementType = as ?? "a";
+  return <Component {...props} className={styles.link} />;
 };
