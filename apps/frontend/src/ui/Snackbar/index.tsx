@@ -26,11 +26,11 @@ export const Snackbar = ({ status, message, onClose }: SnackbarProps) => {
     <div
       role={status === "error" ? "alert" : "status"}
       data-status={status}
-      className={styles.snackbar}
+      className={styles["ui-snackbar"]}
     >
       <StatusIcon aria-hidden className={styles.icon} />
       <p className={styles.message}>{message}</p>
-      <div className={styles.closeButton}>
+      <div className={styles.close}>
         <IconButton
           icon={CloseIcon}
           aria-label="閉じる"

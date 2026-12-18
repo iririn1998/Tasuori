@@ -1,4 +1,4 @@
-.snackbar {
+.ui-snackbar {
   display: flex;
   align-items: flex-start;
   gap: var(--space-12);
@@ -15,7 +15,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .snackbar {
+  .ui-snackbar {
     animation: none;
   }
 }
@@ -27,41 +27,41 @@
   }
 }
 
-.snackbar[data-status="success"] {
+.ui-snackbar[data-status="success"] {
   --snackbar-accent: var(--color-success);
   --snackbar-text: var(--color-success-text);
   --snackbar-surface: var(--color-success-surface);
   --snackbar-border: var(--color-success-border);
 }
 
-.snackbar[data-status="warning"] {
+.ui-snackbar[data-status="warning"] {
   --snackbar-accent: var(--color-warning);
   --snackbar-text: var(--color-warning-text);
   --snackbar-surface: var(--color-warning-surface);
   --snackbar-border: var(--color-warning-border);
 }
 
-.snackbar[data-status="error"] {
+.ui-snackbar[data-status="error"] {
   --snackbar-accent: var(--color-danger);
   --snackbar-text: var(--color-danger-text);
   --snackbar-surface: var(--color-danger-surface);
   --snackbar-border: var(--color-danger-border);
 }
 
-.icon {
+.ui-snackbar > .icon {
   flex-shrink: 0;
   margin-top: var(--space-1);
   color: var(--snackbar-accent);
 }
 
-.message {
+.ui-snackbar > .message {
   flex: 1;
   min-width: 0;
   font: var(--font-body-compact);
   word-break: auto-phrase;
 }
 
-.closeButton {
+.ui-snackbar > .close {
   display: flex;
   margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) calc(-1 * var(--space-2)) 0;
 }
