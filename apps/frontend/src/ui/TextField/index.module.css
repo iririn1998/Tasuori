@@ -3,11 +3,11 @@
   flex-direction: column;
   gap: var(--space-6);
 
-  & > .label {
+  > .label {
     font: var(--font-label);
   }
 
-  & > .input {
+  > .input {
     min-height: var(--size-control-md);
     padding: 0 var(--space-12);
     border: var(--border-width-thin) solid var(--color-border-strong);
@@ -19,36 +19,36 @@
       box-shadow 120ms ease;
   }
 
-  & > .input[data-hovered] {
+  > .input[data-hovered] {
     border-color: var(--color-text-muted);
   }
 
-  & > .input[data-focused] {
+  > .input[data-focused] {
     border-color: var(--color-focus);
     box-shadow: 0 0 0 var(--border-width-thin) var(--color-focus);
     outline: none;
   }
 
-  & > .input[data-invalid] {
+  > .input[data-invalid] {
     border-color: var(--color-danger);
   }
 
-  & > .input[data-invalid][data-focused] {
+  > .input[data-invalid][data-focused] {
     box-shadow: 0 0 0 var(--border-width-thin) var(--color-danger);
   }
 
-  & > .input[data-disabled] {
+  > .input[data-disabled] {
     cursor: not-allowed;
     background: var(--color-background);
     opacity: 0.6;
   }
 
-  & > .description {
+  > .description {
     font: var(--font-caption);
     color: var(--color-text-muted);
   }
 
-  & > .error {
+  > .error {
     font: var(--font-caption);
     color: var(--color-danger);
   }
