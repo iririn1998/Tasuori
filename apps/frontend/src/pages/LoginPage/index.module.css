@@ -3,20 +3,24 @@
   place-items: center;
   min-height: 100vh;
   padding: var(--space-48) var(--space-24);
-}
 
-.login-page > .main {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-24);
-  width: 100%;
-  max-width: var(--size-card);
-}
+  & > .main {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-24);
+    width: 100%;
+    max-width: var(--size-card);
+  }
 
-.login-page > .main > .logo {
-  width: auto;
-  height: var(--size-logo);
+  & > .main > .logo {
+    width: auto;
+    height: var(--size-logo);
+  }
+
+  & > .main > .signup {
+    color: var(--color-text-muted);
+  }
 }
 
 .login-card {
@@ -26,45 +30,41 @@
   border-radius: var(--radius-lg);
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
-}
 
-.login-card > .heading {
-  margin-bottom: var(--space-24);
-  font: var(--font-heading);
-}
+  & > .heading {
+    margin-bottom: var(--space-24);
+    font: var(--font-heading);
+  }
 
-.login-card > .alert {
-  margin-bottom: var(--space-20);
-  padding: var(--space-12) var(--space-14);
-  border-left: var(--border-width-accent) solid var(--color-danger);
-  border-radius: var(--radius-sm);
-  background: var(--color-danger-surface);
-  color: var(--color-danger-text);
-  word-break: auto-phrase;
+  & > .alert {
+    margin-bottom: var(--space-20);
+    padding: var(--space-12) var(--space-14);
+    border-left: var(--border-width-accent) solid var(--color-danger);
+    border-radius: var(--radius-sm);
+    background: var(--color-danger-surface);
+    color: var(--color-danger-text);
+    word-break: auto-phrase;
+  }
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
-}
 
-.login-form > .password {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
-}
+  & > .password {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
 
-.login-form > .password > .forgot {
-  font: var(--font-caption);
-  text-align: right;
-}
+  & > .password > .forgot {
+    font: var(--font-caption);
+    text-align: right;
+  }
 
-.login-form > .submit {
-  width: 100%;
-  margin-top: var(--space-4);
-}
-
-.login-page > .main > .signup {
-  color: var(--color-text-muted);
+  & > .submit {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
 }
