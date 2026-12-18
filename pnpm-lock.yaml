@@ -279,6 +279,9 @@ catalogs:
     typescript:
       specifier: ~7.1.2
       version: 7.1.2
+    valibot:
+      specifier: ^1.6.0
+      version: 1.6.0
     vite:
       specifier: ^8.4.4
       version: 8.4.4
@@ -350,6 +353,9 @@ importers:
       react-dom:
         specifier: 'catalog:'
         version: 19.3.1(react@19.3.1)
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@babel/core':
         specifier: 'catalog:'
@@ -2689,6 +2695,14 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
+  valibot@1.6.0:
+    resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
+    peerDependencies:
+      typescript: '>=5'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   verkit@0.5.0:
     resolution: {integrity: sha512-u4J1hr6Y+C/hit34GwL3eIcUf3wngT8TlYUjK7tk0jxydKLAq3sYvifjdTDA6U3KCKRcQCQDGf/srjxfZF3l7g==}
     engines: {node: '>=18.12.0'}
@@ -4658,6 +4672,10 @@ snapshots:
       react: 19.3.1
 
   util-deprecate@1.0.2: {}
+
+  valibot@1.6.0(typescript@7.1.2):
+    optionalDependencies:
+      typescript: 7.1.2
 
   verkit@0.5.0: {}
 

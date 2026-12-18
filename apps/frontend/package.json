@@ -23,7 +23,8 @@
     "destyle.css": "catalog:",
     "react": "catalog:",
     "react-aria-components": "catalog:",
-    "react-dom": "catalog:"
+    "react-dom": "catalog:",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@babel/core": "catalog:",
