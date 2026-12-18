@@ -7,13 +7,13 @@ import SuccessIcon from "../../assets/success.svg?react";
 import WarningIcon from "../../assets/warning.svg?react";
 import styles from "./index.module.css";
 
-export type SnackbarVariant = "success" | "warning" | "error";
-
-const statusIcons: Record<SnackbarVariant, typeof SuccessIcon> = {
+const statusIcons = {
   success: SuccessIcon,
   warning: WarningIcon,
   error: ErrorIcon,
 };
+
+export type SnackbarVariant = keyof typeof statusIcons;
 
 export type SnackbarAction = {
   label: string;
