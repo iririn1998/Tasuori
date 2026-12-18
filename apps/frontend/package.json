@@ -9,8 +9,8 @@
     "preview": "vite preview",
     "format": "oxfmt",
     "lint": "oxlint",
-    "typecheck": "tsc",
-    "check": "oxfmt --check && oxlint && tsc",
+    "typecheck": "tsc --runExternalCode",
+    "check": "oxfmt --check && oxlint && tsc --runExternalCode",
     "test": "vitest run --passWithNoTests",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"

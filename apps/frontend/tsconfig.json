@@ -25,6 +25,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
+  "contentMappers": [
+    {
+      "package": "css-modules-content-mapper"
+    }
+  ],
   "include": [
     "src",
     ".storybook/main.ts",
