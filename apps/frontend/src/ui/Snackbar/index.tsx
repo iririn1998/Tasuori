@@ -30,13 +30,9 @@ export const Snackbar = ({ status, message, onClose }: SnackbarProps) => {
     >
       <StatusIcon aria-hidden className={styles.icon} />
       <p className={styles.message}>{message}</p>
-      <IconButton
-        icon={CloseIcon}
-        label="閉じる"
-        size="small"
-        className={styles.closeButton}
-        onPress={onClose}
-      />
+      <div className={styles.closeButton}>
+        <IconButton icon={CloseIcon} label="閉じる" size="small" onPress={onClose} />
+      </div>
     </div>
   );
 };
