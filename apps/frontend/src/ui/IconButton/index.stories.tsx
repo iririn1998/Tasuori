@@ -1,0 +1,15 @@
+import { fn } from "storybook/test";
+import preview from "../../../.storybook/preview.tsx";
+import CloseIcon from "../../assets/close.svg?react";
+import { IconButton } from "./index.tsx";
+
+const meta = preview.meta({
+  component: IconButton,
+  args: { icon: CloseIcon, label: "閉じる", onPress: fn() },
+});
+
+export const Default = meta.story();
+
+export const Disabled = meta.story({
+  args: { isDisabled: true },
+});
