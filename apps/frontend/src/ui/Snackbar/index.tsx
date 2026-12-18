@@ -4,7 +4,6 @@ import {
   useRef,
   useState,
   type AnimationEvent,
-  type FocusEvent,
   type KeyboardEvent,
   type ReactNode,
 } from "react";
@@ -33,7 +32,7 @@ export type SnackbarProps = {
   children: ReactNode;
   title?: string;
   isOpen?: boolean;
-  duration?: number | null;
+  duration?: number;
   action?: SnackbarAction;
   onClose?: () => void;
   onExited?: () => void;
@@ -49,7 +48,7 @@ export const Snackbar = ({
   children,
   title,
   isOpen,
-  duration = null,
+  duration,
   action,
   onClose,
   onExited,
@@ -60,12 +59,7 @@ export const Snackbar = ({
 
   const [prevOpen, setPrevOpen] = useState(open);
   const [phase, setPhase] = useState<SnackbarPhase>(open ? "open" : "closed");
-  const [isHovered, setIsHovered] = useState(false);
-  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
 
-  const remainingRef = useRef(duration ?? 0);
-  const lastPhaseRef = useRef<SnackbarPhase | null>(null);
-  const lastDurationRef = useRef<number | null>(duration);
   const hasExitedRef = useRef(false);
 
   if (open !== prevOpen) {
@@ -73,12 +67,12 @@ export const Snackbar = ({
     setPhase(open ? "open" : "closing");
   }
 
-  const requestClose = useCallback(() => {
+  const requestClose = () => {
     if (isOpen === undefined) {
       setUncontrolledOpen(false);
     }
     onClose?.();
-  }, [isOpen, onClose]);
+  };
 
   const completeExit = useCallback(() => {
     if (hasExitedRef.current) {
@@ -89,49 +83,22 @@ export const Snackbar = ({
     onExited?.();
   }, [onExited]);
 
-  const isPaused = isHovered || isFocusedWithin;
-
   const snackbarRef = useCallback(
     (element: HTMLDivElement | null) => {
-      if (!element) {
+      if (!element || phase !== "closing") {
         return;
       }
 
-      if (lastPhaseRef.current !== phase || lastDurationRef.current !== duration) {
-        lastPhaseRef.current = phase;
-        lastDurationRef.current = duration;
-        remainingRef.current = duration ?? 0;
-      }
+      hasExitedRef.current = false;
+      const animationName = getComputedStyle(element).animationName;
+      const noAnimation = animationName === "" || animationName === "none";
+      const timer = window.setTimeout(completeExit, noAnimation ? 0 : EXIT_FALLBACK_MS);
 
-      if (phase === "closing") {
-        hasExitedRef.current = false;
-        const animationName = getComputedStyle(element).animationName;
-        const noAnimation = animationName === "" || animationName === "none";
-        const timer = window.setTimeout(completeExit, noAnimation ? 0 : EXIT_FALLBACK_MS);
-
-        return () => {
-          window.clearTimeout(timer);
-        };
-      }
-
-      if (phase === "open" && duration !== null && duration > 0 && !isPaused) {
-        const remaining = remainingRef.current;
-        if (remaining <= 0) {
-          return;
-        }
-        const startedAt = Date.now();
-        const timer = window.setTimeout(() => {
-          remainingRef.current = 0;
-          requestClose();
-        }, remaining);
-
-        return () => {
-          window.clearTimeout(timer);
-          remainingRef.current = Math.max(0, remaining - (Date.now() - startedAt));
-        };
-      }
+      return () => {
+        window.clearTimeout(timer);
+      };
     },
-    [phase, duration, isPaused, requestClose, completeExit],
+    [phase, completeExit],
   );
 
   if (phase === "closed") {
@@ -143,12 +110,6 @@ export const Snackbar = ({
       return;
     }
     completeExit();
-  };
-
-  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
-    if (!event.currentTarget.contains(event.relatedTarget)) {
-      setIsFocusedWithin(false);
-    }
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -169,10 +130,6 @@ export const Snackbar = ({
       data-state={phase}
       className={clsx(styles.snackbar, className)}
       onAnimationEnd={handleAnimationEnd}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onFocus={() => setIsFocusedWithin(true)}
-      onBlur={handleBlur}
       onKeyDown={handleKeyDown}
     >
       <StatusIcon aria-hidden className={styles.icon} />
@@ -190,6 +147,14 @@ export const Snackbar = ({
           <CloseIcon aria-hidden />
         </AriaButton>
       </div>
+      {phase === "open" && duration !== undefined && (
+        <div
+          aria-hidden
+          className={styles.autoCloseTimer}
+          style={{ animationDuration: `${duration}ms` }}
+          onAnimationEnd={requestClose}
+        />
+      )}
     </div>
   );
 };
