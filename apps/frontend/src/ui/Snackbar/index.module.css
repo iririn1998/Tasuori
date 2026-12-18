@@ -1,12 +1,12 @@
 .snackbar {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-12);
   width: 100%;
-  max-width: 440px;
-  padding: 12px 14px;
-  border: 1px solid var(--snackbar-border);
-  border-left: 4px solid var(--snackbar-accent);
+  max-width: var(--size-snackbar);
+  padding: var(--space-12) var(--space-14);
+  border: var(--border-width-thin) solid var(--snackbar-border);
+  border-left: var(--border-width-accent) solid var(--snackbar-accent);
   border-radius: var(--radius-md);
   background: var(--snackbar-surface);
   color: var(--snackbar-text);
@@ -23,7 +23,7 @@
 @keyframes snackbar-enter {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.97);
+    transform: translateY(var(--space-12)) scale(0.97);
   }
 }
 
@@ -50,7 +50,7 @@
 
 .icon {
   flex-shrink: 0;
-  margin-top: 1px;
+  margin-top: var(--space-1);
   color: var(--snackbar-accent);
 }
 
@@ -63,5 +63,5 @@
 
 .closeButton {
   display: flex;
-  margin: -2px -4px -2px 0;
+  margin: calc(-1 * var(--space-2)) calc(-1 * var(--space-4)) calc(-1 * var(--space-2)) 0;
 }
