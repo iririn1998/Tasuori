@@ -4,8 +4,12 @@ import Logo from "../../assets/logo.svg?react";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextLink } from "@/ui/TextLink/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
-import { useLogin } from "./hooks/useLogin.ts";
 import styles from "./index.module.css";
+
+type LoginPageProps = {
+  isPending?: boolean;
+  errorMessage?: string;
+};
 
 const emailErrorMessage = ({ validationDetails }: ValidationResult) => {
   return validationDetails.valueMissing
@@ -13,9 +17,8 @@ const emailErrorMessage = ({ validationDetails }: ValidationResult) => {
     : "メールアドレスの形式で入力してください。";
 };
 
-export const LoginPage = () => {
+export const LoginPage = ({ isPending = false, errorMessage }: LoginPageProps = {}) => {
   const headingId = useId();
-  const { isPending, errorMessage, handleSubmit } = useLogin();
 
   return (
     <div className={styles["login-page"]}>
@@ -30,7 +33,7 @@ export const LoginPage = () => {
               {errorMessage}
             </p>
           )}
-          <Form className={styles["login-form"]} onSubmit={handleSubmit}>
+          <Form className={styles["login-form"]} onSubmit={(event) => event.preventDefault()}>
             <TextField
               name="email"
               type="email"
