@@ -2,8 +2,6 @@ import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Snackbar } from "./index.tsx";
-import { SnackbarProvider } from "./SnackbarProvider.tsx";
-import { useSnackbar } from "./useSnackbar.ts";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -177,40 +175,5 @@ describe("Snackbar", () => {
       vi.advanceTimersByTime(1);
     });
     expect(onClose).toHaveBeenCalledTimes(1);
-  });
-
-  it("SnackbarProvider と useSnackbar で複数の通知を管理できる", async () => {
-    let api: ReturnType<typeof useSnackbar> | undefined;
-    const Probe = () => {
-      api = useSnackbar();
-      return null;
-    };
-
-    await render(
-      <SnackbarProvider maxVisible={2}>
-        <Probe />
-      </SnackbarProvider>,
-    );
-
-    await act(async () => {
-      api?.success("1件目");
-      api?.warning("2件目");
-    });
-
-    expect(document.body.querySelectorAll('[role="status"]')).toHaveLength(2);
-
-    await act(async () => {
-      api?.error("3件目");
-    });
-
-    const first = document.body.querySelector('[role="status"]');
-    expect(first?.getAttribute("data-state")).toBe("closing");
-
-    await act(async () => {
-      vi.advanceTimersByTime(0);
-    });
-
-    expect(document.body.querySelectorAll('[role="status"]')).toHaveLength(1);
-    expect(document.body.querySelectorAll('[role="alert"]')).toHaveLength(1);
   });
 });

@@ -1,8 +1,7 @@
+import { useState } from "react";
 import preview from "../../../.storybook/preview.tsx";
 import { Button } from "../Button/index.tsx";
-import { Snackbar } from "./index.tsx";
-import { SnackbarProvider } from "./SnackbarProvider.tsx";
-import { useSnackbar } from "./useSnackbar.ts";
+import { Snackbar, type SnackbarVariant } from "./index.tsx";
 
 const meta = preview.meta({
   component: Snackbar,
@@ -46,50 +45,37 @@ export const WithTitleAndAction = meta.story({
 });
 
 const InteractiveDemo = () => {
-  const snackbar = useSnackbar();
+  const [variant, setVariant] = useState<SnackbarVariant>("success");
+  const [isOpen, setIsOpen] = useState(true);
+
+  const show = (nextVariant: SnackbarVariant) => {
+    setVariant(nextVariant);
+    setIsOpen(true);
+  };
+
+  const messages: Record<SnackbarVariant, string> = {
+    success: "変更を保存しました。",
+    warning: "残り容量が少なくなっています。",
+    error: "サーバーとの通信に失敗しました。",
+  };
 
   return (
-    <div style={{ display: "flex", flexWrap: "wrap", gap: "12px" }}>
-      <Button
-        onPress={() =>
-          snackbar.success("プロフィールの更新を保存しました。", {
-            title: "保存完了",
-          })
-        }
-      >
-        成功を通知
-      </Button>
-      <Button
-        onPress={() =>
-          snackbar.warning("残り容量が少なくなっています。", {
-            title: "容量の警告",
-          })
-        }
-      >
-        警告を通知
-      </Button>
-      <Button
-        onPress={() =>
-          snackbar.error("サーバーとの通信に失敗しました。", {
-            title: "通信エラー",
-            action: {
-              label: "再試行",
-              onPress: () => {},
-            },
-          })
-        }
-      >
-        エラーを通知
-      </Button>
-      <Button onPress={() => snackbar.clear()}>すべて閉じる</Button>
+    <div
+      style={{ display: "flex", flexDirection: "column", gap: "16px", alignItems: "flex-start" }}
+    >
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px" }}>
+        <Button onPress={() => show("success")}>成功を表示</Button>
+        <Button onPress={() => show("warning")}>警告を表示</Button>
+        <Button onPress={() => show("error")}>エラーを表示</Button>
+        <Button onPress={() => setIsOpen(false)}>閉じる</Button>
+      </div>
+      <Snackbar variant={variant} isOpen={isOpen} duration={5000} onClose={() => setIsOpen(false)}>
+        {messages[variant]}
+      </Snackbar>
     </div>
   );
 };
 
 export const Interactive = meta.story({
-  render: () => (
-    <SnackbarProvider>
-      <InteractiveDemo />
-    </SnackbarProvider>
-  ),
+  render: () => <InteractiveDemo />,
 });
