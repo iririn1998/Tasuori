@@ -11,7 +11,7 @@ type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style"> & {
 export const IconButton = ({
   icon: Icon,
   size = "medium",
-  variant = "tertiary",
+  variant = "primary",
   ...props
 }: IconButtonProps) => {
   return (
