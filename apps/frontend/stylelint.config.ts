@@ -5,7 +5,9 @@ const colorMessage = (value: string) =>
 
 export default {
   extends: ["@elecdeer/stylelint-rscss/config"],
+  plugins: ["stylelint-use-nesting"],
   rules: {
+    "csstools/use-nesting": "always",
     "unit-disallowed-list": [
       ["px", "rem", "em"],
       {

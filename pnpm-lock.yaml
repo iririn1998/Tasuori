@@ -267,6 +267,9 @@ catalogs:
     stylelint:
       specifier: ^18.2.0
       version: 18.2.0
+    stylelint-use-nesting:
+      specifier: ^7.0.0
+      version: 7.0.0
     tsdown:
       specifier: ^0.23.10
       version: 0.23.10
@@ -399,6 +402,9 @@ importers:
       stylelint:
         specifier: 'catalog:'
         version: 18.2.0
+      stylelint-use-nesting:
+        specifier: 'catalog:'
+        version: 7.0.0(stylelint@18.2.0)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -2521,6 +2527,12 @@ packages:
     peerDependencies:
       stylelint: ^16.8.2 || ^17.0.0 || ^18.0.0
 
+  stylelint-use-nesting@7.0.0:
+    resolution: {integrity: sha512-q07hbOeELj8D8Lcp/SIsV4PUrpSRqA4a0O/A6qVPPD6ziZJS19M7b7HGMEP7UMA/vSeKq690SRZsH0wB7FvIQA==}
+    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
+    peerDependencies:
+      stylelint: '> 18'
+
   stylelint@18.2.0:
     resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -4470,6 +4482,11 @@ snapshots:
       postcss-resolve-nested-selector: 0.1.7
       postcss-selector-parser: 7.2.1
       postcss-value-parser: 4.2.0
+      stylelint: 18.2.0
+
+  stylelint-use-nesting@7.0.0(stylelint@18.2.0):
+    dependencies:
+      postcss-selector-parser: 7.2.1
       stylelint: 18.2.0
 
   stylelint@18.2.0:
