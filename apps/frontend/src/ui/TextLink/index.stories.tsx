@@ -3,15 +3,7 @@ import { TextLink } from "./index.tsx";
 
 const meta = preview.meta({
   component: TextLink,
-  args: { href: "#", children: "新規登録" },
+  args: { to: "/login", children: "ログイン画面へ" },
 });
 
 export const Default = meta.story();
-
-export const AsLink = meta.story({
-  render: () => (
-    <TextLink as="a" href="#">
-      ログイン画面へ
-    </TextLink>
-  ),
-});

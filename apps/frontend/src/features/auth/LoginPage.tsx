@@ -69,7 +69,7 @@ export const LoginPage = ({ onSubmit, isPending = false, errorMessage }: LoginPa
                 errorMessage="パスワードを入力してください。"
               />
               <div className={styles.forgot}>
-                <TextLink href="/password-reset">パスワードをお忘れの場合</TextLink>
+                <TextLink to="/password-reset">パスワードをお忘れの場合</TextLink>
               </div>
             </div>
             <Button type="submit" isPending={isPending} className={styles.submit}>
@@ -78,7 +78,7 @@ export const LoginPage = ({ onSubmit, isPending = false, errorMessage }: LoginPa
           </Form>
         </section>
         <p className={styles.signup}>
-          アカウントをお持ちでない場合は <TextLink href="/signup">新規登録</TextLink>
+          アカウントをお持ちでない場合は <TextLink to="/signup">新規登録</TextLink>
         </p>
       </main>
     </div>
