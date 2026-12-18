@@ -6,7 +6,7 @@ import styles from "./index.module.css";
 type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style" | "aria-label"> & {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   label: string;
-  size?: "small" | "medium";
+  size?: "small" | "medium" | "large";
   className?: string;
 };
 
