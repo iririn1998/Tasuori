@@ -2,54 +2,54 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-6);
-}
 
-.text-field > .label {
-  font: var(--font-label);
-}
+  & > .label {
+    font: var(--font-label);
+  }
 
-.text-field > .input {
-  min-height: var(--size-control-md);
-  padding: 0 var(--space-12);
-  border: var(--border-width-thin) solid var(--color-border-strong);
-  border-radius: var(--radius-md);
-  background: var(--color-surface);
-  font: var(--font-input);
-  transition:
-    border-color 120ms ease,
-    box-shadow 120ms ease;
-}
+  & > .input {
+    min-height: var(--size-control-md);
+    padding: 0 var(--space-12);
+    border: var(--border-width-thin) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: var(--font-input);
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
 
-.text-field > .input[data-hovered] {
-  border-color: var(--color-text-muted);
-}
+  & > .input[data-hovered] {
+    border-color: var(--color-text-muted);
+  }
 
-.text-field > .input[data-focused] {
-  border-color: var(--color-focus);
-  box-shadow: 0 0 0 var(--border-width-thin) var(--color-focus);
-  outline: none;
-}
+  & > .input[data-focused] {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 var(--border-width-thin) var(--color-focus);
+    outline: none;
+  }
 
-.text-field > .input[data-invalid] {
-  border-color: var(--color-danger);
-}
+  & > .input[data-invalid] {
+    border-color: var(--color-danger);
+  }
 
-.text-field > .input[data-invalid][data-focused] {
-  box-shadow: 0 0 0 var(--border-width-thin) var(--color-danger);
-}
+  & > .input[data-invalid][data-focused] {
+    box-shadow: 0 0 0 var(--border-width-thin) var(--color-danger);
+  }
 
-.text-field > .input[data-disabled] {
-  cursor: not-allowed;
-  background: var(--color-background);
-  opacity: 0.6;
-}
+  & > .input[data-disabled] {
+    cursor: not-allowed;
+    background: var(--color-background);
+    opacity: 0.6;
+  }
 
-.text-field > .description {
-  font: var(--font-caption);
-  color: var(--color-text-muted);
-}
+  & > .description {
+    font: var(--font-caption);
+    color: var(--color-text-muted);
+  }
 
-.text-field > .error {
-  font: var(--font-caption);
-  color: var(--color-danger);
+  & > .error {
+    font: var(--font-caption);
+    color: var(--color-danger);
+  }
 }
