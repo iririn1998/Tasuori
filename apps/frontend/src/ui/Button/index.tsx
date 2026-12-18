@@ -1,5 +1,5 @@
 import { clsx } from "clsx";
-import type { ElementType } from "react";
+import type { ComponentPropsWithRef, ElementType } from "react";
 import {
   Button as AriaButton,
   ProgressBar,
@@ -7,7 +7,6 @@ import {
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
 import Spinner from "../../assets/spinner.svg?react";
-import type { PolymorphicProps } from "../polymorphic.ts";
 import styles from "./index.module.css";
 
 const DefaultButton = ({ children, ...props }: AriaButtonProps) => {
@@ -27,7 +26,11 @@ const DefaultButton = ({ children, ...props }: AriaButtonProps) => {
   );
 };
 
-type ButtonProps<T extends ElementType> = PolymorphicProps<T> & {
+type ButtonProps<T extends ElementType> = Omit<
+  ComponentPropsWithRef<T>,
+  "as" | "className" | "style"
+> & {
+  as?: T;
   className?: string;
 };
 
