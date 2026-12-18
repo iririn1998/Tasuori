@@ -7,7 +7,7 @@
   min-height: 40px;
   padding: 0 16px;
   border-radius: var(--radius-md);
-  background: var(--color-brand);
+  background: var(--color-button);
   color: #ffffff;
   font-weight: 600;
   cursor: pointer;
@@ -16,12 +16,12 @@
 
 .button[data-hovered],
 .button:any-link:hover {
-  background: var(--color-brand-strong);
+  background: var(--color-button-hovered);
 }
 
 .button[data-pressed],
 .button:any-link:active {
-  background: var(--color-brand-deep);
+  background: var(--color-button-pressed);
   transition-duration: 0ms;
 }
 
