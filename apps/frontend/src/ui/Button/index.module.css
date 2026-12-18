@@ -9,7 +9,7 @@
   border-radius: var(--radius-md);
   background: var(--color-button);
   color: #ffffff;
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
   cursor: pointer;
   transition: background-color 120ms ease;
 }
