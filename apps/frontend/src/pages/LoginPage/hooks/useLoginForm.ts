@@ -1,5 +1,5 @@
 import { revalidateLogic, useForm } from "@tanstack/react-form";
-import { loginSchema, type LoginValues } from "../loginSchema.ts";
+import { loginSchema, type LoginValues } from "../schema/loginSchema.ts";
 
 const defaultValues: LoginValues = { email: "", password: "" };
 

@@ -5,7 +5,7 @@ import { Button } from "@/ui/Button/index.tsx";
 import { TextLink } from "@/ui/TextLink/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
 import { useLoginForm } from "./hooks/useLoginForm.ts";
-import type { LoginValues } from "./loginSchema.ts";
+import type { LoginValues } from "./schema/loginSchema.ts";
 import styles from "./index.module.css";
 
 type LoginPageProps = {
