@@ -18,7 +18,7 @@
     height: var(--size-control-lg);
   }
 
-  & > .icon {
+  > .icon {
     width: var(--size-icon-md);
     height: var(--size-icon-md);
   }
