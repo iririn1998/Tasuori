@@ -18,10 +18,10 @@ export const LoginPage = () => {
   const { isPending, errorMessage, handleSubmit } = useLogin();
 
   return (
-    <div className={styles.page}>
+    <div className={styles["login-page"]}>
       <main className={styles.main}>
         <Logo className={styles.logo} />
-        <section className={styles.card} aria-labelledby={headingId}>
+        <section className={styles["login-card"]} aria-labelledby={headingId}>
           <h1 id={headingId} className={styles.heading}>
             ログイン
           </h1>
@@ -30,7 +30,7 @@ export const LoginPage = () => {
               {errorMessage}
             </p>
           )}
-          <Form className={styles.form} onSubmit={handleSubmit}>
+          <Form className={styles["login-form"]} onSubmit={handleSubmit}>
             <TextField
               name="email"
               type="email"

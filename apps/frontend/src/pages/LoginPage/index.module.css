@@ -1,11 +1,11 @@
-.page {
+.login-page {
   display: grid;
   place-items: center;
   min-height: 100vh;
   padding: var(--space-48) var(--space-24);
 }
 
-.main {
+.login-page > .main {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -14,12 +14,12 @@
   max-width: var(--size-card);
 }
 
-.logo {
+.login-page > .main > .logo {
   width: auto;
   height: var(--size-logo);
 }
 
-.card {
+.login-card {
   width: 100%;
   padding: var(--space-32);
   border: var(--border-width-thin) solid var(--color-border);
@@ -28,12 +28,12 @@
   box-shadow: var(--shadow-card);
 }
 
-.heading {
+.login-card > .heading {
   margin-bottom: var(--space-24);
   font: var(--font-heading);
 }
 
-.alert {
+.login-card > .alert {
   margin-bottom: var(--space-20);
   padding: var(--space-12) var(--space-14);
   border-left: var(--border-width-accent) solid var(--color-danger);
@@ -43,28 +43,28 @@
   word-break: auto-phrase;
 }
 
-.form {
+.login-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
 }
 
-.password {
+.login-form > .password {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
 }
 
-.forgot {
+.login-form > .password > .forgot {
   font: var(--font-caption);
   text-align: right;
 }
 
-.submit {
+.login-form > .submit {
   width: 100%;
   margin-top: var(--space-4);
 }
 
-.signup {
+.login-page > .main > .signup {
   color: var(--color-text-muted);
 }
