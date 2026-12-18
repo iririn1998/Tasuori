@@ -10,7 +10,7 @@
     "format": "oxfmt",
     "lint": "oxlint",
     "typecheck": "tsc --runExternalCode",
-    "check": "oxfmt --check && oxlint && tsc --runExternalCode",
+    "check": "oxfmt --check && oxlint && stylelint \"src/**/*.css\" && tsc --runExternalCode",
     "test": "vitest run --passWithNoTests",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
