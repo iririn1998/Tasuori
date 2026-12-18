@@ -1,0 +1,190 @@
+import { clsx } from "clsx";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type AnimationEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactNode,
+} from "react";
+import { Button as AriaButton } from "react-aria-components";
+import { CloseIcon, StatusIcon } from "./icons.tsx";
+import styles from "./index.module.css";
+
+export type SnackbarVariant = "success" | "warning" | "error";
+
+export type SnackbarAction = {
+  label: string;
+  onPress: () => void;
+};
+
+export type SnackbarProps = {
+  variant: SnackbarVariant;
+  children: ReactNode;
+  title?: string;
+  isOpen?: boolean;
+  duration?: number | null;
+  action?: SnackbarAction;
+  onClose?: () => void;
+  onExited?: () => void;
+  className?: string;
+};
+
+type SnackbarPhase = "open" | "closing" | "closed";
+
+const EXIT_FALLBACK_MS = 240;
+
+export const Snackbar = ({
+  variant,
+  children,
+  title,
+  isOpen,
+  duration = null,
+  action,
+  onClose,
+  onExited,
+  className,
+}: SnackbarProps) => {
+  const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
+  const open = isOpen ?? uncontrolledOpen;
+
+  const [prevOpen, setPrevOpen] = useState(open);
+  const [phase, setPhase] = useState<SnackbarPhase>(open ? "open" : "closed");
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocusedWithin, setIsFocusedWithin] = useState(false);
+
+  const snackbarRef = useRef<HTMLDivElement>(null);
+  const remainingRef = useRef(duration ?? 0);
+  const hasExitedRef = useRef(false);
+  const onCloseRef = useRef(onClose);
+  const onExitedRef = useRef(onExited);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+    onExitedRef.current = onExited;
+  }, [onClose, onExited]);
+
+  if (open !== prevOpen) {
+    setPrevOpen(open);
+    setPhase(open ? "open" : "closing");
+  }
+
+  const requestClose = () => {
+    if (isOpen === undefined) {
+      setUncontrolledOpen(false);
+    }
+    onCloseRef.current?.();
+  };
+
+  const completeExit = useCallback(() => {
+    if (hasExitedRef.current) {
+      return;
+    }
+    hasExitedRef.current = true;
+    setPhase("closed");
+    onExitedRef.current?.();
+  }, []);
+
+  useEffect(() => {
+    remainingRef.current = duration ?? 0;
+  }, [phase, duration]);
+
+  const isPaused = isHovered || isFocusedWithin;
+
+  useEffect(() => {
+    if (phase !== "open" || duration === null || duration <= 0 || isPaused) {
+      return;
+    }
+    const remaining = remainingRef.current;
+    if (remaining <= 0) {
+      return;
+    }
+    const startedAt = Date.now();
+    const timer = window.setTimeout(() => {
+      remainingRef.current = 0;
+      if (isOpen === undefined) {
+        setUncontrolledOpen(false);
+      }
+      onCloseRef.current?.();
+    }, remaining);
+
+    return () => {
+      window.clearTimeout(timer);
+      remainingRef.current = Math.max(0, remaining - (Date.now() - startedAt));
+    };
+  }, [phase, duration, isPaused, isOpen]);
+
+  useEffect(() => {
+    if (phase !== "closing") {
+      return;
+    }
+    hasExitedRef.current = false;
+    const element = snackbarRef.current;
+    const animationName = element ? getComputedStyle(element).animationName : "";
+    const noAnimation = animationName === "" || animationName === "none";
+    const timer = window.setTimeout(completeExit, noAnimation ? 0 : EXIT_FALLBACK_MS);
+
+    return () => {
+      window.clearTimeout(timer);
+    };
+  }, [phase, completeExit]);
+
+  if (phase === "closed") {
+    return null;
+  }
+
+  const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
+    if (event.target !== event.currentTarget || phase !== "closing") {
+      return;
+    }
+    completeExit();
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) {
+      setIsFocusedWithin(false);
+    }
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.stopPropagation();
+      requestClose();
+    }
+  };
+
+  return (
+    <div
+      ref={snackbarRef}
+      role={variant === "error" ? "alert" : "status"}
+      aria-atomic="true"
+      data-variant={variant}
+      data-state={phase}
+      className={clsx(styles.snackbar, className)}
+      onAnimationEnd={handleAnimationEnd}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocusedWithin(true)}
+      onBlur={handleBlur}
+      onKeyDown={handleKeyDown}
+    >
+      <StatusIcon variant={variant} className={styles.icon} />
+      <div className={styles.content}>
+        {title && <p className={styles.title}>{title}</p>}
+        <div className={styles.message}>{children}</div>
+      </div>
+      <div className={styles.actions}>
+        {action && (
+          <AriaButton className={styles.actionButton} onPress={action.onPress}>
+            {action.label}
+          </AriaButton>
+        )}
+        <AriaButton aria-label="閉じる" className={styles.closeButton} onPress={requestClose}>
+          <CloseIcon />
+        </AriaButton>
+      </div>
+    </div>
+  );
+};
