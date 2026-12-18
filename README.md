@@ -17,7 +17,7 @@ apps/
 - 依存パッケージのバージョンは `pnpm-workspace.yaml` の catalog で一元管理する。
 - frontend は SPA で、ルーティングは TanStack Router のファイルベースルーティングで行う。`apps/frontend/src/routes/` に置いたファイルがそのまま画面のパスになる。ルート定義 `src/routeTree.gen.ts` は開発サーバーの起動時とビルド時に自動生成される。手で編集せず、生成されたものをコミットする。
 - frontend の共通 UI コンポーネントは `apps/frontend/src/ui/<コンポーネント名>/index.tsx`（スタイルは `index.module.css`、Story は `index.stories.tsx`）に置く。
-- frontend の CSS は Stylelint で検査する（設定は `apps/frontend/stylelint.config.ts`）。フォントは `src/styles/global.css` のトークンを使い、`font: var(--font-body)` のように `font` だけで指定する。`font-size`・`font-weight`・`line-height` などの個別指定はエラーになる。
+- frontend の CSS は Stylelint で検査する（設定は `apps/frontend/stylelint.config.ts`）。px・rem・em と色（hex・色名・`rgb()` など）は `src/styles/tokens.css` のデザイントークンにだけ書き、ほかでは `var(--space-8)` や `var(--color-text)` のようにトークンで指定する。フォントは `font: var(--font-body)` のように `font` だけで指定し、`font-size`・`font-weight`・`line-height` などの個別指定はエラーになる。必要な値がなければ、先に `tokens.css` へトークンを追加する。
 - frontend で複数の `className` を結合する場合は `clsx` を使う。
 - frontend の SVG は `?react` をつけて import すると React コンポーネントとして使える（vite-plugin-svgr）。例: `import Logo from "./assets/logo.svg?react"`
 - backend がローカルで使う PostgreSQL と Mailpit は `apps/backend/compose.yaml` で起動する。
