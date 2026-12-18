@@ -1,4 +1,4 @@
-import { Button } from "react-aria-components";
+import { IconButton } from "@/ui/IconButton/index.tsx";
 import CloseIcon from "../../assets/close.svg?react";
 import ErrorIcon from "../../assets/error.svg?react";
 import SuccessIcon from "../../assets/success.svg?react";
@@ -30,9 +30,12 @@ export const Snackbar = ({ status, message, onClose }: SnackbarProps) => {
     >
       <StatusIcon aria-hidden className={styles.icon} />
       <p className={styles.message}>{message}</p>
-      <Button aria-label="閉じる" className={styles.closeButton} onPress={onClose}>
-        <CloseIcon aria-hidden />
-      </Button>
+      <IconButton
+        icon={CloseIcon}
+        label="閉じる"
+        className={styles.closeButton}
+        onPress={onClose}
+      />
     </div>
   );
 };
