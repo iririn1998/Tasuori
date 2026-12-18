@@ -1,8 +1,6 @@
-import type { LinkComponent, LinkComponentProps } from "@tanstack/react-router";
 import { clsx } from "clsx";
 import {
   useState,
-  type ComponentPropsWithRef,
   type DOMAttributes,
   type ElementType,
   type FocusEvent,
@@ -15,6 +13,7 @@ import {
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
 import Spinner from "../../assets/spinner.svg?react";
+import type { PolymorphicProps } from "../polymorphic.ts";
 import styles from "./index.module.css";
 
 const DefaultButton = ({ children, ...props }: AriaButtonProps) => {
@@ -66,11 +65,7 @@ const PolymorphicButton = ({
   );
 };
 
-type PropsOf<T extends ElementType> =
-  T extends LinkComponent<infer TComp> ? LinkComponentProps<TComp> : ComponentPropsWithRef<T>;
-
-type ButtonProps<T extends ElementType> = Omit<PropsOf<T>, "as" | "className" | "style"> & {
-  as?: T;
+type ButtonProps<T extends ElementType> = PolymorphicProps<T> & {
   className?: string;
 };
 
