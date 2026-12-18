@@ -14,6 +14,10 @@ export const Small = meta.story({
   args: { size: "small" },
 });
 
+export const Large = meta.story({
+  args: { size: "large" },
+});
+
 export const Disabled = meta.story({
   args: { isDisabled: true },
 });
