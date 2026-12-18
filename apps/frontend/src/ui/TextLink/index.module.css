@@ -1,4 +1,4 @@
-.link {
+.text-link {
   border-radius: var(--radius-xs);
   color: var(--color-brand);
   font: var(--font-link);
@@ -7,12 +7,12 @@
   cursor: pointer;
 }
 
-.link:any-link:hover {
+.text-link:any-link:hover {
   color: var(--color-brand-strong);
   text-decoration-thickness: var(--border-width-thick);
 }
 
-.link:focus-visible {
+.text-link:focus-visible {
   outline: var(--border-width-thick) solid var(--color-focus);
   outline-offset: var(--space-2);
 }
