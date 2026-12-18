@@ -17,7 +17,7 @@ type TextFieldProps = Omit<AriaTextFieldProps, "children" | "className" | "style
 
 export const TextField = ({ label, description, errorMessage, ...props }: TextFieldProps) => {
   return (
-    <AriaTextField {...props} className={styles.field}>
+    <AriaTextField {...props} className={styles["text-field"]}>
       <Label className={styles.label}>{label}</Label>
       <Input className={styles.input} />
       {description && (
