@@ -1,6 +1,6 @@
 import { fn } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
-import CloseIcon from "../../assets/close.svg?react";
+import CloseIcon from "@/assets/close.svg?react";
 import { IconButton } from "./index.tsx";
 
 const meta = preview.meta({

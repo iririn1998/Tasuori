@@ -6,7 +6,7 @@ import {
   composeRenderProps,
   type ButtonProps as AriaButtonProps,
 } from "react-aria-components";
-import Spinner from "../../assets/spinner.svg?react";
+import Spinner from "@/assets/spinner.svg?react";
 import styles from "./index.module.css";
 
 const DefaultButton = ({ children, ...props }: AriaButtonProps) => {

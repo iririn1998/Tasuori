@@ -1,8 +1,8 @@
 import { IconButton } from "@/ui/IconButton/index.tsx";
-import CloseIcon from "../../assets/close.svg?react";
-import ErrorIcon from "../../assets/error.svg?react";
-import SuccessIcon from "../../assets/success.svg?react";
-import WarningIcon from "../../assets/warning.svg?react";
+import CloseIcon from "@/assets/close.svg?react";
+import ErrorIcon from "@/assets/error.svg?react";
+import SuccessIcon from "@/assets/success.svg?react";
+import WarningIcon from "@/assets/warning.svg?react";
 import styles from "./index.module.css";
 
 const statusIcons = {
