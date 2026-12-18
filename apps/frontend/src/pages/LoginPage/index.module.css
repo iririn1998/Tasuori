@@ -4,7 +4,7 @@
   min-height: 100vh;
   padding: var(--space-48) var(--space-24);
 
-  & > .main {
+  > .main {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -13,12 +13,12 @@
     max-width: var(--size-card);
   }
 
-  & > .main > .logo {
+  > .main > .logo {
     width: auto;
     height: var(--size-logo);
   }
 
-  & > .main > .signup {
+  > .main > .signup {
     color: var(--color-text-muted);
   }
 }
@@ -31,12 +31,12 @@
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 
-  & > .heading {
+  > .heading {
     margin-bottom: var(--space-24);
     font: var(--font-heading);
   }
 
-  & > .alert {
+  > .alert {
     margin-bottom: var(--space-20);
     padding: var(--space-12) var(--space-14);
     border-left: var(--border-width-accent) solid var(--color-danger);
@@ -52,18 +52,18 @@
   flex-direction: column;
   gap: var(--space-20);
 
-  & > .password {
+  > .password {
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
   }
 
-  & > .password > .forgot {
+  > .password > .forgot {
     font: var(--font-caption);
     text-align: right;
   }
 
-  & > .submit {
+  > .submit {
     width: 100%;
     margin-top: var(--space-4);
   }
