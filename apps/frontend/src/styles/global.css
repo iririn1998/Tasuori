@@ -18,6 +18,15 @@
   --color-danger: #c4283a;
   --color-danger-text: #9b1c2c;
   --color-danger-surface: #fdf1f2;
+  --color-danger-border: #f3c4c9;
+  --color-warning: #b45309;
+  --color-warning-text: #7c3e06;
+  --color-warning-surface: #fef7ec;
+  --color-warning-border: #f4d3a1;
+  --color-success: #0d7a61;
+  --color-success-text: #0c5c4a;
+  --color-success-surface: #eefaf6;
+  --color-success-border: #b3e5d6;
 
   --font-sans:
     "Noto Sans JP Variable", "Noto Sans JP", system-ui, -apple-system, BlinkMacSystemFont,
@@ -28,6 +37,7 @@
   --radius-lg: 12px;
 
   --shadow-card: 0 1px 2px rgb(22 28 53 / 0.04), 0 8px 24px rgb(22 28 53 / 0.06);
+  --shadow-snackbar: 0 4px 12px rgb(22 28 53 / 0.08), 0 12px 32px rgb(22 28 53 / 0.12);
 
   color-scheme: light;
 }
