@@ -23,7 +23,3 @@ export const AsLink = meta.story({
     </Button>
   ),
 });
-
-export const Render = meta.story({
-  render: () => <Button render={(props) => <a href="#" {...props} />}>ログイン画面へ</Button>,
-});
