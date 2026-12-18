@@ -7,64 +7,64 @@
   height: var(--size-control-md);
   border-radius: 50%;
   transition: background-color 120ms ease;
-}
 
-.icon-button[data-size="small"] {
-  width: var(--size-control-sm);
-  height: var(--size-control-sm);
-}
+  &[data-size="small"] {
+    width: var(--size-control-sm);
+    height: var(--size-control-sm);
+  }
 
-.icon-button[data-size="large"] {
-  width: var(--size-control-lg);
-  height: var(--size-control-lg);
-}
+  &[data-size="large"] {
+    width: var(--size-control-lg);
+    height: var(--size-control-lg);
+  }
 
-.icon-button > .icon {
-  width: var(--size-icon-md);
-  height: var(--size-icon-md);
-}
+  & > .icon {
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+  }
 
-.icon-button[data-size="small"] > .icon {
-  width: var(--size-icon-sm);
-  height: var(--size-icon-sm);
-}
+  &[data-size="small"] > .icon {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+  }
 
-.icon-button[data-size="large"] > .icon {
-  width: var(--size-icon-lg);
-  height: var(--size-icon-lg);
-}
+  &[data-size="large"] > .icon {
+    width: var(--size-icon-lg);
+    height: var(--size-icon-lg);
+  }
 
-.icon-button[data-variant="primary"] {
-  background: var(--color-button);
-  color: var(--color-button-text);
-}
+  &[data-variant="primary"] {
+    background: var(--color-button);
+    color: var(--color-button-text);
+  }
 
-.icon-button[data-variant="primary"][data-hovered] {
-  background: var(--color-button-hovered);
-}
+  &[data-variant="primary"][data-hovered] {
+    background: var(--color-button-hovered);
+  }
 
-.icon-button[data-variant="primary"][data-pressed] {
-  background: var(--color-button-pressed);
-}
+  &[data-variant="primary"][data-pressed] {
+    background: var(--color-button-pressed);
+  }
 
-.icon-button[data-variant="secondary"] {
-  border: var(--border-width-thin) solid var(--color-border-strong);
-}
+  &[data-variant="secondary"] {
+    border: var(--border-width-thin) solid var(--color-border-strong);
+  }
 
-.icon-button[data-hovered] {
-  background: var(--color-overlay-hovered);
-}
+  &[data-hovered] {
+    background: var(--color-overlay-hovered);
+  }
 
-.icon-button[data-pressed] {
-  background: var(--color-overlay-pressed);
-}
+  &[data-pressed] {
+    background: var(--color-overlay-pressed);
+  }
 
-.icon-button[data-focus-visible] {
-  outline: var(--border-width-thick) solid var(--color-focus);
-  outline-offset: var(--space-2);
-}
+  &[data-focus-visible] {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: var(--space-2);
+  }
 
-.icon-button[data-disabled] {
-  cursor: not-allowed;
-  opacity: 0.5;
+  &[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
 }
