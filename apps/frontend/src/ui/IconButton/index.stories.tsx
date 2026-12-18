@@ -18,8 +18,8 @@ export const Large = meta.story({
   args: { size: "large" },
 });
 
-export const Outlined = meta.story({
-  args: { variant: "outlined" },
+export const Secondary = meta.story({
+  args: { variant: "secondary" },
 });
 
 export const Disabled = meta.story({

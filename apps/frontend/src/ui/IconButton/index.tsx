@@ -5,13 +5,13 @@ import styles from "./index.module.css";
 type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style"> & {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   size?: "small" | "medium" | "large";
-  variant?: "plain" | "outlined";
+  variant?: "secondary" | "tertiary";
 };
 
 export const IconButton = ({
   icon: Icon,
   size = "medium",
-  variant = "plain",
+  variant = "tertiary",
   ...props
 }: IconButtonProps) => {
   return (
