@@ -3,40 +3,40 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 40px;
-  height: 40px;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
   border-radius: 50%;
   transition: background-color 120ms ease;
 }
 
 .iconButton[data-size="small"] {
-  width: 28px;
-  height: 28px;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
 }
 
 .iconButton[data-size="large"] {
-  width: 48px;
-  height: 48px;
+  width: var(--size-control-lg);
+  height: var(--size-control-lg);
 }
 
 .icon {
-  width: 20px;
-  height: 20px;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
 }
 
 .iconButton[data-size="small"] .icon {
-  width: 16px;
-  height: 16px;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
 }
 
 .iconButton[data-size="large"] .icon {
-  width: 24px;
-  height: 24px;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
 }
 
 .iconButton[data-variant="primary"] {
   background: var(--color-button);
-  color: #ffffff;
+  color: var(--color-button-text);
 }
 
 .iconButton[data-variant="primary"][data-hovered] {
@@ -48,20 +48,20 @@
 }
 
 .iconButton[data-variant="secondary"] {
-  border: 1px solid var(--color-border-strong);
+  border: var(--border-width-thin) solid var(--color-border-strong);
 }
 
 .iconButton[data-hovered] {
-  background: rgb(22 28 53 / 0.08);
+  background: var(--color-overlay-hovered);
 }
 
 .iconButton[data-pressed] {
-  background: rgb(22 28 53 / 0.14);
+  background: var(--color-overlay-pressed);
 }
 
 .iconButton[data-focus-visible] {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: var(--border-width-thick) solid var(--color-focus);
+  outline-offset: var(--space-2);
 }
 
 .iconButton[data-disabled] {
