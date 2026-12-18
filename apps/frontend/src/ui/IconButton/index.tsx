@@ -5,7 +5,7 @@ import styles from "./index.module.css";
 type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style"> & {
   icon: ComponentType<SVGProps<SVGSVGElement>>;
   size?: "small" | "medium" | "large";
-  variant?: "secondary" | "tertiary";
+  variant?: "primary" | "secondary" | "tertiary";
 };
 
 export const IconButton = ({

@@ -34,6 +34,19 @@
   height: 24px;
 }
 
+.iconButton[data-variant="primary"] {
+  background: var(--color-button);
+  color: #ffffff;
+}
+
+.iconButton[data-variant="primary"][data-hovered] {
+  background: var(--color-button-hovered);
+}
+
+.iconButton[data-variant="primary"][data-pressed] {
+  background: var(--color-button-pressed);
+}
+
 .iconButton[data-variant="secondary"] {
   border: 1px solid var(--color-border-strong);
 }
