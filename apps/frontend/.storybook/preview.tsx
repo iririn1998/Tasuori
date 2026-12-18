@@ -13,6 +13,15 @@ import { I18nProvider } from "react-aria-components";
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
+  beforeAll: () => {
+    const preventLinkNavigation = (e: MouseEvent) => {
+      if (e.target instanceof Element && e.target.closest("#storybook-root a[href]")) {
+        e.preventDefault();
+      }
+    };
+    document.addEventListener("click", preventLinkNavigation);
+    return () => document.removeEventListener("click", preventLinkNavigation);
+  },
   decorators: [
     (Story) => (
       <I18nProvider locale="ja-JP">
