@@ -1,12 +1,5 @@
 import { clsx } from "clsx";
-import {
-  useCallback,
-  useRef,
-  useState,
-  type AnimationEvent,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
+import { useState, type KeyboardEvent, type ReactNode } from "react";
 import { Button as AriaButton } from "react-aria-components";
 import CloseIcon from "../../assets/close.svg?react";
 import ErrorIcon from "../../assets/error.svg?react";
@@ -39,9 +32,19 @@ export type SnackbarProps = {
   className?: string;
 };
 
-type SnackbarPhase = "open" | "closing" | "closed";
-
-const EXIT_FALLBACK_MS = 240;
+const waitForAnimations = (element: Element, onFinish: () => void) => {
+  let isCancelled = false;
+  void Promise.allSettled(element.getAnimations().map((animation) => animation.finished)).then(
+    () => {
+      if (!isCancelled) {
+        onFinish();
+      }
+    },
+  );
+  return () => {
+    isCancelled = true;
+  };
+};
 
 export const Snackbar = ({
   variant,
@@ -56,66 +59,35 @@ export const Snackbar = ({
 }: SnackbarProps) => {
   const [uncontrolledOpen, setUncontrolledOpen] = useState(true);
   const open = isOpen ?? uncontrolledOpen;
+  const [isPresent, setIsPresent] = useState(open);
 
-  const [prevOpen, setPrevOpen] = useState(open);
-  const [phase, setPhase] = useState<SnackbarPhase>(open ? "open" : "closed");
-
-  const hasExitedRef = useRef(false);
-
-  if (open !== prevOpen) {
-    setPrevOpen(open);
-    setPhase(open ? "open" : "closing");
+  if (open && !isPresent) {
+    setIsPresent(true);
   }
 
-  const requestClose = () => {
-    if (isOpen === undefined) {
-      setUncontrolledOpen(false);
-    }
-    onClose?.();
-  };
-
-  const completeExit = useCallback(() => {
-    if (hasExitedRef.current) {
-      return;
-    }
-    hasExitedRef.current = true;
-    setPhase("closed");
-    onExited?.();
-  }, [onExited]);
-
-  const snackbarRef = useCallback(
-    (element: HTMLDivElement | null) => {
-      if (!element || phase !== "closing") {
-        return;
-      }
-
-      hasExitedRef.current = false;
-      const animationName = getComputedStyle(element).animationName;
-      const noAnimation = animationName === "" || animationName === "none";
-      const timer = window.setTimeout(completeExit, noAnimation ? 0 : EXIT_FALLBACK_MS);
-
-      return () => {
-        window.clearTimeout(timer);
-      };
-    },
-    [phase, completeExit],
-  );
-
-  if (phase === "closed") {
+  if (!isPresent) {
     return null;
   }
 
-  const handleAnimationEnd = (event: AnimationEvent<HTMLDivElement>) => {
-    if (event.target !== event.currentTarget || phase !== "closing") {
-      return;
-    }
-    completeExit();
+  const close = () => {
+    setUncontrolledOpen(false);
+    onClose?.();
   };
 
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const exitRef = (element: HTMLDivElement | null) => {
+    if (!element || open) {
+      return;
+    }
+    return waitForAnimations(element, () => {
+      setIsPresent(false);
+      onExited?.();
+    });
+  };
+
+  const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key === "Escape") {
       event.stopPropagation();
-      requestClose();
+      close();
     }
   };
 
@@ -123,13 +95,12 @@ export const Snackbar = ({
 
   return (
     <div
-      ref={snackbarRef}
+      ref={exitRef}
       role={variant === "error" ? "alert" : "status"}
       aria-atomic="true"
       data-variant={variant}
-      data-state={phase}
+      data-state={open ? "open" : "closing"}
       className={clsx(styles.snackbar, className)}
-      onAnimationEnd={handleAnimationEnd}
       onKeyDown={handleKeyDown}
     >
       <StatusIcon aria-hidden className={styles.icon} />
@@ -143,16 +114,16 @@ export const Snackbar = ({
             {action.label}
           </AriaButton>
         )}
-        <AriaButton aria-label="閉じる" className={styles.closeButton} onPress={requestClose}>
+        <AriaButton aria-label="閉じる" className={styles.closeButton} onPress={close}>
           <CloseIcon aria-hidden />
         </AriaButton>
       </div>
-      {phase === "open" && duration !== undefined && (
+      {open && duration !== undefined && (
         <div
           aria-hidden
           className={styles.autoCloseTimer}
           style={{ animationDuration: `${duration}ms` }}
-          onAnimationEnd={requestClose}
+          onAnimationEnd={close}
         />
       )}
     </div>
