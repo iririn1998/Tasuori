@@ -1,24 +1,22 @@
 import { useId } from "react";
-import { Form, type ValidationResult } from "react-aria-components";
+import { Form } from "react-aria-components";
 import Logo from "../../assets/logo.svg?react";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextLink } from "@/ui/TextLink/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
+import { useLoginForm } from "./hooks/useLoginForm.ts";
+import type { LoginValues } from "./loginSchema.ts";
 import styles from "./index.module.css";
 
 type LoginPageProps = {
   isPending?: boolean;
   errorMessage?: string;
+  onSubmit?: (values: LoginValues) => void | Promise<void>;
 };
 
-const emailErrorMessage = ({ validationDetails }: ValidationResult) => {
-  return validationDetails.valueMissing
-    ? "メールアドレスを入力してください。"
-    : "メールアドレスの形式で入力してください。";
-};
-
-export const LoginPage = ({ isPending = false, errorMessage }: LoginPageProps = {}) => {
+export const LoginPage = ({ isPending = false, errorMessage, onSubmit }: LoginPageProps = {}) => {
   const headingId = useId();
+  const form = useLoginForm(onSubmit);
 
   return (
     <div className={styles["login-page"]}>
@@ -33,25 +31,48 @@ export const LoginPage = ({ isPending = false, errorMessage }: LoginPageProps = 
               {errorMessage}
             </p>
           )}
-          <Form className={styles["login-form"]} onSubmit={(event) => event.preventDefault()}>
-            <TextField
-              name="email"
-              type="email"
-              label="メールアドレス"
-              autoComplete="email"
-              autoFocus
-              isRequired
-              errorMessage={emailErrorMessage}
-            />
+          <Form
+            className={styles["login-form"]}
+            validationBehavior="aria"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void form.handleSubmit();
+            }}
+          >
+            <form.Field name="email">
+              {(field) => (
+                <TextField
+                  name={field.name}
+                  type="email"
+                  label="メールアドレス"
+                  autoComplete="email"
+                  autoFocus
+                  isRequired
+                  value={field.state.value}
+                  onChange={field.handleChange}
+                  onBlur={field.handleBlur}
+                  isInvalid={!field.state.meta.isValid}
+                  errorMessage={field.state.meta.errors[0]?.message}
+                />
+              )}
+            </form.Field>
             <div className={styles.password}>
-              <TextField
-                name="password"
-                type="password"
-                label="パスワード"
-                autoComplete="current-password"
-                isRequired
-                errorMessage="パスワードを入力してください。"
-              />
+              <form.Field name="password">
+                {(field) => (
+                  <TextField
+                    name={field.name}
+                    type="password"
+                    label="パスワード"
+                    autoComplete="current-password"
+                    isRequired
+                    value={field.state.value}
+                    onChange={field.handleChange}
+                    onBlur={field.handleBlur}
+                    isInvalid={!field.state.meta.isValid}
+                    errorMessage={field.state.meta.errors[0]?.message}
+                  />
+                )}
+              </form.Field>
               <div className={styles.forgot}>
                 <TextLink to="/password-reset">パスワードをお忘れの場合</TextLink>
               </div>
