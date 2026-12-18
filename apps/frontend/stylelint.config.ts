@@ -8,6 +8,13 @@ export default {
   plugins: ["stylelint-use-nesting"],
   rules: {
     "csstools/use-nesting": "always",
+    "selector-nested-pattern": [
+      "^(?!&\\s*[>+~])",
+      {
+        splitList: true,
+        message: "結合子の前の & は省略し、> .element のように書いてください。",
+      },
+    ],
     "unit-disallowed-list": [
       ["px", "rem", "em"],
       {
