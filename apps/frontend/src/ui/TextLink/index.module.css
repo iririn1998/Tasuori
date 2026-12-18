@@ -1,7 +1,7 @@
 .link {
   border-radius: 2px;
   color: var(--color-brand);
-  font-weight: var(--font-weight-semibold);
+  font: var(--font-link);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
