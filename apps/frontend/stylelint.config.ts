@@ -1,7 +1,36 @@
 import type { Config } from "stylelint";
 
+const colorMessage = (value: string) =>
+  `${value} は使わず、var(--color-text) のように tokens.css の色のトークンで指定してください。`;
+
 export default {
   rules: {
+    "unit-disallowed-list": [
+      ["px", "rem", "em"],
+      {
+        message: (unit: string) =>
+          `${unit} は使わず、var(--space-8) のように tokens.css のトークンで指定してください。`,
+      },
+    ],
+    "color-no-hex": [true, { message: colorMessage }],
+    "color-named": ["never", { message: colorMessage }],
+    "function-disallowed-list": [
+      [
+        "rgb",
+        "rgba",
+        "hsl",
+        "hsla",
+        "hwb",
+        "lab",
+        "lch",
+        "oklab",
+        "oklch",
+        "color",
+        "color-mix",
+        "light-dark",
+      ],
+      { message: (name: string) => colorMessage(`${name}()`) },
+    ],
     "property-disallowed-list": [
       [
         "font-family",
@@ -26,4 +55,15 @@ export default {
       },
     ],
   },
+  overrides: [
+    {
+      files: ["src/styles/tokens.css"],
+      rules: {
+        "unit-disallowed-list": null,
+        "color-no-hex": null,
+        "color-named": null,
+        "function-disallowed-list": null,
+      },
+    },
+  ],
 } satisfies Config;
