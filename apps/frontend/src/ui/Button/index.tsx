@@ -3,10 +3,8 @@ import {
   useState,
   type DOMAttributes,
   type ElementType,
-  type FocusEventHandler,
-  type KeyboardEventHandler,
-  type ReactElement,
-  type ReactNode,
+  type FocusEvent,
+  type KeyboardEvent,
 } from "react";
 import {
   Button as AriaButton,
@@ -35,70 +33,50 @@ const DefaultButton = ({ children, ...props }: AriaButtonProps) => {
   );
 };
 
-type ButtonRenderProps = {
-  className: string;
-  children?: ReactNode;
-  "data-pressed"?: true;
-  onKeyDown: KeyboardEventHandler<HTMLElement>;
-  onKeyUp: KeyboardEventHandler<HTMLElement>;
-  onBlur: FocusEventHandler<HTMLElement>;
-};
-
 type PolymorphicButtonProps = DOMAttributes<HTMLElement> & {
-  className: string;
-  render: (props: ButtonRenderProps) => ReactElement;
+  as: ElementType;
 };
 
 const PolymorphicButton = ({
-  render,
+  as: Component,
   onKeyDown,
   onKeyUp,
   onBlur,
   ...props
 }: PolymorphicButtonProps) => {
   const [isKeyboardPressed, setIsKeyboardPressed] = useState(false);
-  return render({
-    ...props,
-    "data-pressed": isKeyboardPressed || undefined,
-    onKeyDown: (e) => {
-      onKeyDown?.(e);
-      if (e.key === "Enter") setIsKeyboardPressed(true);
-    },
-    onKeyUp: (e) => {
-      onKeyUp?.(e);
-      if (e.key === "Enter") setIsKeyboardPressed(false);
-    },
-    onBlur: (e) => {
-      onBlur?.(e);
-      setIsKeyboardPressed(false);
-    },
-  });
+  return (
+    <Component
+      {...props}
+      data-pressed={isKeyboardPressed || undefined}
+      onKeyDown={(e: KeyboardEvent<HTMLElement>) => {
+        onKeyDown?.(e);
+        if (e.key === "Enter") setIsKeyboardPressed(true);
+      }}
+      onKeyUp={(e: KeyboardEvent<HTMLElement>) => {
+        onKeyUp?.(e);
+        if (e.key === "Enter") setIsKeyboardPressed(false);
+      }}
+      onBlur={(e: FocusEvent<HTMLElement>) => {
+        onBlur?.(e);
+        setIsKeyboardPressed(false);
+      }}
+    />
+  );
 };
 
-type ButtonProps<T extends ElementType> = PolymorphicProps<T, ButtonRenderProps> & {
+type ButtonProps<T extends ElementType> = PolymorphicProps<T> & {
   className?: string;
 };
 
-type ButtonImplProps = DOMAttributes<HTMLElement> & {
-  as?: ElementType;
-  render?: (props: ButtonRenderProps) => ReactElement;
-  className?: string;
-};
-
-export const Button = <T extends ElementType = typeof DefaultButton>(props: ButtonProps<T>) => {
-  const { as: Component, render, className, ...rest } = props as ButtonImplProps;
+export const Button = <T extends ElementType = typeof DefaultButton>({
+  as,
+  className,
+  ...props
+}: ButtonProps<T>) => {
   const buttonClassName = clsx(styles.button, className);
-  if (render !== undefined) {
-    return <PolymorphicButton {...rest} className={buttonClassName} render={render} />;
+  if (as === undefined) {
+    return <DefaultButton {...props} className={buttonClassName} />;
   }
-  if (Component !== undefined) {
-    return (
-      <PolymorphicButton
-        {...rest}
-        className={buttonClassName}
-        render={(renderProps) => <Component {...renderProps} />}
-      />
-    );
-  }
-  return <DefaultButton {...(rest as AriaButtonProps)} className={buttonClassName} />;
+  return <PolymorphicButton {...props} as={as} className={buttonClassName} />;
 };
