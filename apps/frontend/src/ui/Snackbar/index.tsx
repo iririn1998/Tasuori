@@ -10,10 +10,19 @@ import {
   type ReactNode,
 } from "react";
 import { Button as AriaButton } from "react-aria-components";
-import { CloseIcon, StatusIcon } from "./icons.tsx";
+import CloseIcon from "../../assets/close.svg?react";
+import ErrorIcon from "../../assets/error.svg?react";
+import SuccessIcon from "../../assets/success.svg?react";
+import WarningIcon from "../../assets/warning.svg?react";
 import styles from "./index.module.css";
 
 export type SnackbarVariant = "success" | "warning" | "error";
+
+const statusIcons: Record<SnackbarVariant, typeof SuccessIcon> = {
+  success: SuccessIcon,
+  warning: WarningIcon,
+  error: ErrorIcon,
+};
 
 export type SnackbarAction = {
   label: string;
@@ -155,6 +164,8 @@ export const Snackbar = ({
     }
   };
 
+  const StatusIcon = statusIcons[variant];
+
   return (
     <div
       ref={snackbarRef}
@@ -170,7 +181,7 @@ export const Snackbar = ({
       onBlur={handleBlur}
       onKeyDown={handleKeyDown}
     >
-      <StatusIcon variant={variant} className={styles.icon} />
+      <StatusIcon aria-hidden className={styles.icon} />
       <div className={styles.content}>
         {title && <p className={styles.title}>{title}</p>}
         <div className={styles.message}>{children}</div>
@@ -182,7 +193,7 @@ export const Snackbar = ({
           </AriaButton>
         )}
         <AriaButton aria-label="閉じる" className={styles.closeButton} onPress={requestClose}>
-          <CloseIcon />
+          <CloseIcon aria-hidden />
         </AriaButton>
       </div>
     </div>
