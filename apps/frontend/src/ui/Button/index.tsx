@@ -40,5 +40,5 @@ export const Button = <T extends ElementType = typeof DefaultButton>({
   ...props
 }: ButtonProps<T>) => {
   const Component: ElementType = as ?? DefaultButton;
-  return <Component {...props} className={clsx(styles.button, className)} />;
+  return <Component {...props} className={clsx(styles["ui-button"], className)} />;
 };

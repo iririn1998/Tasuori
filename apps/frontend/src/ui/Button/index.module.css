@@ -1,4 +1,4 @@
-.button {
+.ui-button {
   position: relative;
   display: inline-flex;
   align-items: center;
@@ -14,44 +14,44 @@
   transition: background-color 120ms ease;
 }
 
-.button[data-hovered],
-.button:any-link:hover {
+.ui-button[data-hovered],
+.ui-button:any-link:hover {
   background: var(--color-button-hovered);
 }
 
-.button[data-pressed],
-.button:any-link:active {
+.ui-button[data-pressed],
+.ui-button:any-link:active {
   background: var(--color-button-pressed);
   transition-duration: 0ms;
 }
 
-.button[data-focus-visible],
-.button:any-link:focus-visible {
+.ui-button[data-focus-visible],
+.ui-button:any-link:focus-visible {
   outline: var(--border-width-thick) solid var(--color-focus);
   outline-offset: var(--space-2);
 }
 
-.button[data-pending] {
+.ui-button[data-pending] {
   cursor: progress;
 }
 
-.button[data-disabled],
-.button:is(a)[aria-disabled="true"] {
+.ui-button[data-disabled],
+.ui-button:is(a)[aria-disabled="true"] {
   cursor: not-allowed;
   opacity: 0.5;
 }
 
-.label {
+.ui-button > .label {
   display: inline-flex;
   align-items: center;
   gap: inherit;
 }
 
-.button[data-pending] .label {
+.ui-button[data-pending] > .label {
   opacity: 0;
 }
 
-.spinner {
+.ui-button > .spinner {
   position: absolute;
   inset: 0;
   display: flex;
