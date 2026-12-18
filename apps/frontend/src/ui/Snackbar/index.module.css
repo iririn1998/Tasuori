@@ -11,8 +11,6 @@
   background: var(--snackbar-surface);
   color: var(--snackbar-text);
   box-shadow: var(--shadow-snackbar);
-  pointer-events: auto;
-  will-change: transform, opacity;
   animation: snackbar-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
@@ -87,77 +85,6 @@
 }
 
 .closeButton[data-focus-visible] {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-}
-
-.snackbar[data-state="closing"] {
-  pointer-events: none;
-  animation: snackbar-exit 160ms cubic-bezier(0.4, 0, 1, 1) forwards;
-}
-
-@keyframes snackbar-exit {
-  to {
-    opacity: 0;
-    transform: translateY(8px) scale(0.97);
-  }
-}
-
-.autoCloseTimer {
-  position: absolute;
-  animation: snackbar-auto-close linear forwards;
-}
-
-.snackbar:is(:hover, :focus-within) .autoCloseTimer {
-  animation-play-state: paused;
-}
-
-@keyframes snackbar-auto-close {
-  to {
-    visibility: hidden;
-  }
-}
-
-.content {
-  flex: 1;
-  min-width: 0;
-  word-break: auto-phrase;
-}
-
-.title {
-  margin-bottom: 2px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  flex-shrink: 0;
-  margin: -2px -4px -2px 0;
-}
-
-.actionButton {
-  min-height: 28px;
-  padding: 0 8px;
-  border-radius: var(--radius-sm);
-  color: var(--snackbar-text);
-  font-size: 0.8125rem;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background-color 120ms ease;
-}
-
-.actionButton[data-hovered] {
-  background: rgb(22 28 53 / 0.08);
-}
-
-.actionButton[data-pressed] {
-  background: rgb(22 28 53 / 0.14);
-}
-
-.actionButton[data-focus-visible] {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
