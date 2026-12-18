@@ -21,6 +21,7 @@ catalog:
     "@vitejs/plugin-react": ^6.3.1
     babel-plugin-react-compiler: ^1.0.0
     clsx: ^2.1.1
+    css-modules-content-mapper: ^1.0.1
     destyle.css: ^4.0.1
     happy-dom: ^21.0.4
     hono: ^5.0.2
@@ -41,3 +42,6 @@ catalog:
 # - esbuild（Storybook 経由で導入）: postinstall はバイナリ配置の最適化のみで、実行しなくても動作するため許可しない
 allowBuilds:
   esbuild: false
+
+minimumReleaseAgeExclude:
+  - css-modules-content-mapper@1.0.1
