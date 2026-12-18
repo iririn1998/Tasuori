@@ -3,7 +3,6 @@
 :root {
   --color-brand: #3838a8;
   --color-brand-strong: #262778;
-  --color-brand-deep: #191a52;
   --color-button: #4f4bd6;
   --color-button-hovered: #4440c2;
   --color-button-pressed: var(--color-brand);
