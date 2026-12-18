@@ -1,7 +1,7 @@
 .field {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: var(--space-6);
 }
 
 .label {
@@ -9,9 +9,9 @@
 }
 
 .input {
-  min-height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--color-border-strong);
+  min-height: var(--size-control-md);
+  padding: 0 var(--space-12);
+  border: var(--border-width-thin) solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
   font: var(--font-input);
@@ -26,7 +26,7 @@
 
 .input[data-focused] {
   border-color: var(--color-focus);
-  box-shadow: 0 0 0 1px var(--color-focus);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--color-focus);
   outline: none;
 }
 
@@ -35,7 +35,7 @@
 }
 
 .input[data-invalid][data-focused] {
-  box-shadow: 0 0 0 1px var(--color-danger);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--color-danger);
 }
 
 .input[data-disabled] {
