@@ -1,7 +1,6 @@
 import { clsx } from "clsx";
 import {
   useCallback,
-  useEffect,
   useRef,
   useState,
   type AnimationEvent,
@@ -64,28 +63,22 @@ export const Snackbar = ({
   const [isHovered, setIsHovered] = useState(false);
   const [isFocusedWithin, setIsFocusedWithin] = useState(false);
 
-  const snackbarRef = useRef<HTMLDivElement>(null);
   const remainingRef = useRef(duration ?? 0);
+  const lastPhaseRef = useRef<SnackbarPhase | null>(null);
+  const lastDurationRef = useRef<number | null>(duration);
   const hasExitedRef = useRef(false);
-  const onCloseRef = useRef(onClose);
-  const onExitedRef = useRef(onExited);
-
-  useEffect(() => {
-    onCloseRef.current = onClose;
-    onExitedRef.current = onExited;
-  }, [onClose, onExited]);
 
   if (open !== prevOpen) {
     setPrevOpen(open);
     setPhase(open ? "open" : "closing");
   }
 
-  const requestClose = () => {
+  const requestClose = useCallback(() => {
     if (isOpen === undefined) {
       setUncontrolledOpen(false);
     }
-    onCloseRef.current?.();
-  };
+    onClose?.();
+  }, [isOpen, onClose]);
 
   const completeExit = useCallback(() => {
     if (hasExitedRef.current) {
@@ -93,52 +86,53 @@ export const Snackbar = ({
     }
     hasExitedRef.current = true;
     setPhase("closed");
-    onExitedRef.current?.();
-  }, []);
-
-  useEffect(() => {
-    remainingRef.current = duration ?? 0;
-  }, [phase, duration]);
+    onExited?.();
+  }, [onExited]);
 
   const isPaused = isHovered || isFocusedWithin;
 
-  useEffect(() => {
-    if (phase !== "open" || duration === null || duration <= 0 || isPaused) {
-      return;
-    }
-    const remaining = remainingRef.current;
-    if (remaining <= 0) {
-      return;
-    }
-    const startedAt = Date.now();
-    const timer = window.setTimeout(() => {
-      remainingRef.current = 0;
-      if (isOpen === undefined) {
-        setUncontrolledOpen(false);
+  const snackbarRef = useCallback(
+    (element: HTMLDivElement | null) => {
+      if (!element) {
+        return;
       }
-      onCloseRef.current?.();
-    }, remaining);
 
-    return () => {
-      window.clearTimeout(timer);
-      remainingRef.current = Math.max(0, remaining - (Date.now() - startedAt));
-    };
-  }, [phase, duration, isPaused, isOpen]);
+      if (lastPhaseRef.current !== phase || lastDurationRef.current !== duration) {
+        lastPhaseRef.current = phase;
+        lastDurationRef.current = duration;
+        remainingRef.current = duration ?? 0;
+      }
 
-  useEffect(() => {
-    if (phase !== "closing") {
-      return;
-    }
-    hasExitedRef.current = false;
-    const element = snackbarRef.current;
-    const animationName = element ? getComputedStyle(element).animationName : "";
-    const noAnimation = animationName === "" || animationName === "none";
-    const timer = window.setTimeout(completeExit, noAnimation ? 0 : EXIT_FALLBACK_MS);
+      if (phase === "closing") {
+        hasExitedRef.current = false;
+        const animationName = getComputedStyle(element).animationName;
+        const noAnimation = animationName === "" || animationName === "none";
+        const timer = window.setTimeout(completeExit, noAnimation ? 0 : EXIT_FALLBACK_MS);
 
-    return () => {
-      window.clearTimeout(timer);
-    };
-  }, [phase, completeExit]);
+        return () => {
+          window.clearTimeout(timer);
+        };
+      }
+
+      if (phase === "open" && duration !== null && duration > 0 && !isPaused) {
+        const remaining = remainingRef.current;
+        if (remaining <= 0) {
+          return;
+        }
+        const startedAt = Date.now();
+        const timer = window.setTimeout(() => {
+          remainingRef.current = 0;
+          requestClose();
+        }, remaining);
+
+        return () => {
+          window.clearTimeout(timer);
+          remainingRef.current = Math.max(0, remaining - (Date.now() - startedAt));
+        };
+      }
+    },
+    [phase, duration, isPaused, requestClose, completeExit],
+  );
 
   if (phase === "closed") {
     return null;
