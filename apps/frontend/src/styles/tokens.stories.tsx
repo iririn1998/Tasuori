@@ -72,24 +72,24 @@ const MULTILINE_SAMPLE =
 
 const TokenText = ({ token }: { token: Token }) => (
   <>
-    <code className={styles.tokenName}>{token.name}</code>
-    <code className={styles.tokenValue}>{token.value}</code>
+    <code className={styles["token-name"]}>{token.name}</code>
+    <code className={styles["token-value"]}>{token.value}</code>
     {token.resolvedValue && (
-      <code className={styles.tokenValue}>resolved: {token.resolvedValue}</code>
+      <code className={styles["token-value"]}>resolved: {token.resolvedValue}</code>
     )}
   </>
 );
 
 const ColorsSection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Colors</h2>
-    <div className={styles.colorGrid}>
+    <div className={styles["color-grid"]}>
       {colorTokens.map((token) => (
-        <div key={token.name} className={styles.colorCard}>
-          <div className={styles.swatchChecker}>
-            <div className={styles.swatchColor} style={{ backgroundColor: `var(${token.name})` }} />
+        <div key={token.name} className={styles["color-card"]}>
+          <div className={styles.checker}>
+            <div className={styles.swatch} style={{ backgroundColor: `var(${token.name})` }} />
           </div>
-          <div className={styles.tokenMeta}>
+          <div className={styles.meta}>
             <TokenText token={token} />
           </div>
         </div>
@@ -99,17 +99,17 @@ const ColorsSection = () => (
 );
 
 const TypographySection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Typography</h2>
 
     <h3 className={styles.subheading}>Font Shorthand</h3>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {fontShorthandTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
-          <p className={styles.typeSample} style={{ font: `var(${token.name})` }}>
+          <p className={styles.sample} style={{ font: `var(${token.name})` }}>
             {SAMPLE_TEXT}
           </p>
         </div>
@@ -117,14 +117,14 @@ const TypographySection = () => (
     </div>
 
     <h3 className={styles.subheading}>Font Family</h3>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {fontFamilyTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
           <p
-            className={styles.typeSample}
+            className={styles.sample}
             style={{
               fontFamily: `var(${token.name})`,
               fontSize: "var(--font-size-md)",
@@ -138,14 +138,14 @@ const TypographySection = () => (
     </div>
 
     <h3 className={styles.subheading}>Font Size</h3>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {fontSizeTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
           <p
-            className={styles.typeSample}
+            className={styles.sample}
             style={{
               fontFamily: "var(--font-family-sans)",
               fontSize: `var(${token.name})`,
@@ -159,14 +159,14 @@ const TypographySection = () => (
     </div>
 
     <h3 className={styles.subheading}>Font Weight</h3>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {fontWeightTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
           <p
-            className={styles.typeSample}
+            className={styles.sample}
             style={{
               fontFamily: "var(--font-family-sans)",
               fontSize: "var(--font-size-md)",
@@ -181,14 +181,14 @@ const TypographySection = () => (
     </div>
 
     <h3 className={styles.subheading}>Line Height</h3>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {lineHeightTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
           <p
-            className={styles.typeSample}
+            className={styles.sample}
             style={{
               fontFamily: "var(--font-family-sans)",
               fontSize: "var(--font-size-sm)",
@@ -205,16 +205,16 @@ const TypographySection = () => (
 );
 
 const SpacingSection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Spacing</h2>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {spaceTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
-          <div className={styles.barTrack}>
-            <div className={styles.spaceBar} style={{ width: `var(${token.name})` }} />
+          <div className={styles.track}>
+            <div className={styles["space-bar"]} style={{ width: `var(${token.name})` }} />
           </div>
         </div>
       ))}
@@ -223,16 +223,16 @@ const SpacingSection = () => (
 );
 
 const SizesSection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Sizes</h2>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {sizeTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
-          <div className={styles.barTrack}>
-            <div className={styles.sizeBar} style={{ width: `var(${token.name})` }} />
+          <div className={styles.track}>
+            <div className={styles["size-bar"]} style={{ width: `var(${token.name})` }} />
           </div>
         </div>
       ))}
@@ -241,15 +241,15 @@ const SizesSection = () => (
 );
 
 const BorderWidthSection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Border Width</h2>
-    <div className={styles.list}>
+    <div className={styles["token-list"]}>
       {borderWidthTokens.map((token) => (
-        <div key={token.name} className={styles.listRow}>
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles.row}>
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
-          <div className={styles.borderSample} style={{ borderTopWidth: `var(${token.name})` }} />
+          <div className={styles.border} style={{ borderTopWidth: `var(${token.name})` }} />
         </div>
       ))}
     </div>
@@ -257,13 +257,13 @@ const BorderWidthSection = () => (
 );
 
 const RadiusSection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Radius</h2>
-    <div className={styles.visualGrid}>
+    <div className={styles["visual-grid"]}>
       {radiusTokens.map((token) => (
-        <div key={token.name} className={styles.radiusCard}>
-          <div className={styles.radiusBox} style={{ borderRadius: `var(${token.name})` }} />
-          <div className={styles.typeInfo}>
+        <div key={token.name} className={styles["radius-card"]}>
+          <div className={styles.box} style={{ borderRadius: `var(${token.name})` }} />
+          <div className={styles["token-info"]}>
             <TokenText token={token} />
           </div>
         </div>
@@ -273,13 +273,13 @@ const RadiusSection = () => (
 );
 
 const ShadowSection = () => (
-  <section className={styles.section}>
+  <section className={styles["token-section"]}>
     <h2 className={styles.heading}>Shadow</h2>
-    <div className={styles.shadowGrid}>
+    <div className={styles["shadow-grid"]}>
       {shadowTokens.map((token) => (
         <div
           key={token.name}
-          className={styles.shadowCard}
+          className={styles["shadow-card"]}
           style={{ boxShadow: `var(${token.name})` }}
         >
           <TokenText token={token} />
@@ -296,7 +296,7 @@ const meta = preview.meta({
 
 export const All = meta.story({
   render: () => (
-    <div className={styles.page}>
+    <div className={styles["tokens-page"]}>
       <ColorsSection />
       <TypographySection />
       <SpacingSection />
