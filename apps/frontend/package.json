@@ -42,6 +42,7 @@
     "oxlint": "catalog:",
     "oxlint-tsgolint": "catalog:",
     "storybook": "catalog:",
+    "stylelint": "catalog:",
     "typescript": "catalog:",
     "vite": "catalog:",
     "vite-plugin-svgr": "catalog:",
