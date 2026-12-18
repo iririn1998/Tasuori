@@ -5,7 +5,7 @@
 }
 
 .label {
-  font-weight: 600;
+  font-weight: var(--font-weight-semibold);
 }
 
 .input {
@@ -14,7 +14,7 @@
   border: 1px solid var(--color-border-strong);
   border-radius: var(--radius-md);
   background: var(--color-surface);
-  font-size: 0.9375rem;
+  font-size: var(--font-size-md);
   transition:
     border-color 120ms ease,
     box-shadow 120ms ease;
@@ -45,11 +45,11 @@
 }
 
 .description {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-xs);
   color: var(--color-text-muted);
 }
 
 .error {
-  font-size: 0.8125rem;
+  font-size: var(--font-size-xs);
   color: var(--color-danger);
 }
