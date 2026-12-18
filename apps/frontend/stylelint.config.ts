@@ -4,6 +4,7 @@ const colorMessage = (value: string) =>
   `${value} は使わず、var(--color-text) のように tokens.css の色のトークンで指定してください。`;
 
 export default {
+  extends: ["@elecdeer/stylelint-rscss/config"],
   rules: {
     "unit-disallowed-list": [
       ["px", "rem", "em"],
