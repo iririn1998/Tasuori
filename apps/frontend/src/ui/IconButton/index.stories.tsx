@@ -10,6 +10,10 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 
+export const Small = meta.story({
+  args: { size: "small" },
+});
+
 export const Disabled = meta.story({
   args: { isDisabled: true },
 });
