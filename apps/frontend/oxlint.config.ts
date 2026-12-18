@@ -23,6 +23,10 @@ export default defineConfig({
             regex: "^\\.{1,2}/(?:.*/)?ui/",
             message: "ui は相対パスではなく @/ui から import してください。",
           },
+          {
+            regex: "^\\.{1,2}/(?:.*/)?assets/",
+            message: "assets は相対パスではなく @/assets から import してください。",
+          },
         ],
       },
     ],
