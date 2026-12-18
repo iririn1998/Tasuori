@@ -2,7 +2,7 @@ import { useId, type FormEvent } from "react";
 import { Form, type ValidationResult } from "react-aria-components";
 import Logo from "../../assets/logo.svg?react";
 import { Button } from "../../ui/Button/index.tsx";
-import { Link } from "../../ui/Link/index.tsx";
+import { TextLink } from "../../ui/TextLink/index.tsx";
 import { TextField } from "../../ui/TextField/index.tsx";
 import type { Credentials } from "./login.ts";
 import styles from "./LoginPage.module.css";
@@ -69,7 +69,7 @@ export const LoginPage = ({ onSubmit, isPending = false, errorMessage }: LoginPa
                 errorMessage="パスワードを入力してください。"
               />
               <div className={styles.forgot}>
-                <Link href="/password-reset">パスワードをお忘れの場合</Link>
+                <TextLink href="/password-reset">パスワードをお忘れの場合</TextLink>
               </div>
             </div>
             <Button type="submit" isPending={isPending} className={styles.submit}>
@@ -78,7 +78,7 @@ export const LoginPage = ({ onSubmit, isPending = false, errorMessage }: LoginPa
           </Form>
         </section>
         <p className={styles.signup}>
-          アカウントをお持ちでない場合は <Link href="/signup">新規登録</Link>
+          アカウントをお持ちでない場合は <TextLink href="/signup">新規登録</TextLink>
         </p>
       </main>
     </div>

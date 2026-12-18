@@ -1,8 +1,8 @@
 import preview from "../../../.storybook/preview.tsx";
-import { Link } from "./index.tsx";
+import { TextLink } from "./index.tsx";
 
 const meta = preview.meta({
-  component: Link,
+  component: TextLink,
   args: { href: "#", children: "新規登録" },
 });
 
