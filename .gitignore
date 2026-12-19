@@ -35,3 +35,7 @@ storybook-static
 
 # TanStack Router
 .tanstack
+
+# Stryker
+.stryker-tmp
+**/reports/mutation

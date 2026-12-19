@@ -12,6 +12,7 @@
     "typecheck": "tsc --runExternalCode",
     "check": "oxfmt --check && oxlint && stylelint \"src/**/*.css\" && tsc --runExternalCode",
     "test": "vitest run --passWithNoTests",
+    "test:mutation": "stryker run",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build"
   },
