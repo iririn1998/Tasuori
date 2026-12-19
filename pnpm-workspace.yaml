@@ -13,6 +13,7 @@ catalog:
     "@rolldown/plugin-babel": ^0.3.2
     "@storybook/addon-a11y": ^11.0.7
     "@storybook/addon-docs": ^11.0.7
+    "@storybook/addon-vitest": ^11.0.7
     "@storybook/react-vite": ^11.0.7
     "@tanstack/react-form": ^1.33.6
     "@tanstack/react-router": ^1.171.0
@@ -21,6 +22,7 @@ catalog:
     "@types/react": ^19.3.3
     "@types/react-dom": ^19.3.0
     "@vitejs/plugin-react": ^6.3.1
+    "@vitest/browser-playwright": ^5.1.2
     babel-plugin-react-compiler: ^1.0.0
     clsx: ^2.1.1
     css-modules-content-mapper: ^1.0.1
@@ -30,6 +32,7 @@ catalog:
     oxfmt: ^0.83.0
     oxlint: ^1.98.0
     oxlint-tsgolint: ^7.0.2009
+    playwright: ^1.66.1
     react: ^19.3.1
     react-aria-components: ^1.23.0
     react-dom: ^19.3.1
