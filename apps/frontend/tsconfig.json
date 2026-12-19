@@ -39,6 +39,7 @@
     "src",
     ".storybook/main.ts",
     ".storybook/preview.tsx",
+    "stryker/ignoreClassName.ts",
     "vite.config.ts",
     "oxlint.config.ts",
     "oxfmt.config.ts",
