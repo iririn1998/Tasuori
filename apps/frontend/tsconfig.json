@@ -3,7 +3,12 @@
     "target": "es2023",
     "lib": ["ES2023", "DOM"],
     "module": "esnext",
-    "types": ["vite/client", "vite-plugin-svgr/client", "vitest/globals"],
+    "types": [
+      "vite/client",
+      "vite-plugin-svgr/client",
+      "vitest/globals",
+      "@vitest/browser-playwright"
+    ],
     "skipLibCheck": true,
     "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.tsbuildinfo",
 
@@ -34,6 +39,7 @@
     "src",
     ".storybook/main.ts",
     ".storybook/preview.tsx",
+    "stryker/ignoreClassName.ts",
     "vite.config.ts",
     "oxlint.config.ts",
     "oxfmt.config.ts",

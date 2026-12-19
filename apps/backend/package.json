@@ -12,6 +12,7 @@
     "typecheck": "tsc",
     "check": "oxfmt --check && oxlint && tsc",
     "test": "vitest run --passWithNoTests",
+    "test:mutation": "stryker run",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down"
   },
@@ -20,6 +21,8 @@
     "hono": "catalog:"
   },
   "devDependencies": {
+    "@stryker-mutator/core": "catalog:",
+    "@stryker-mutator/vitest-runner": "catalog:",
     "@types/node": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
