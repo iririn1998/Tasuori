@@ -1,0 +1,9 @@
+.snackbar-container {
+  position: fixed;
+  z-index: 1000;
+  bottom: var(--space-24);
+  inset-inline: var(--space-16);
+  max-width: var(--size-snackbar);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
