@@ -1,0 +1,40 @@
+.snackbar-container {
+  position: fixed;
+  z-index: 1000;
+  bottom: var(--space-24);
+  inset-inline: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: var(--size-snackbar);
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+
+  > .entry {
+    position: relative;
+    z-index: 1;
+
+    &[data-closing="true"] {
+      position: absolute;
+      z-index: 0;
+      inset-inline: 0;
+      pointer-events: none;
+
+      > .content {
+        animation: snackbar-exit 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+
+        @media (prefers-reduced-motion: reduce) {
+          animation: none;
+          opacity: 0;
+        }
+      }
+    }
+  }
+}
+
+@keyframes snackbar-exit {
+  to {
+    opacity: 0;
+    transform: translateY(var(--space-8)) scale(0.96);
+  }
+}
