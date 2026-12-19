@@ -11,9 +11,9 @@ catalog:
     "@fontsource-variable/noto-sans-jp": ^5.3.2
     "@hono/node-server": ^2.1.11
     "@rolldown/plugin-babel": ^0.3.2
-    "@storybook/addon-a11y": ^11.0.3
-    "@storybook/addon-docs": ^11.0.3
-    "@storybook/react-vite": ^11.0.3
+    "@storybook/addon-a11y": ^11.0.7
+    "@storybook/addon-docs": ^11.0.7
+    "@storybook/react-vite": ^11.0.7
     "@tanstack/react-form": ^1.33.6
     "@tanstack/react-router": ^1.171.0
     "@tanstack/router-plugin": ^1.170.1
@@ -33,7 +33,7 @@ catalog:
     react: ^19.3.1
     react-aria-components: ^1.23.0
     react-dom: ^19.3.1
-    storybook: ^11.0.3
+    storybook: ^11.0.7
     stylelint: ^18.2.0
     stylelint-use-nesting: ^7.0.0
     tsdown: ^0.23.10
