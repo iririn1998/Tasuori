@@ -10,6 +10,7 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { I18nProvider } from "react-aria-components";
+import { SnackBarProvider } from "@/ui/Snackbar/Provider.tsx";
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
@@ -25,7 +26,9 @@ export default definePreview({
   decorators: [
     (Story) => (
       <I18nProvider locale="ja-JP">
-        <Story />
+        <SnackBarProvider>
+          <Story />
+        </SnackBarProvider>
       </I18nProvider>
     ),
     (Story) => {
