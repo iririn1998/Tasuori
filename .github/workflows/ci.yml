@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Install Playwright browsers
+        run: pnpm -F @tasuori/frontend exec playwright install --with-deps chromium
+
       - parallel:
           - name: Check
             run: pnpm -r check
