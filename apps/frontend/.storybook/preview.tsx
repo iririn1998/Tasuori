@@ -36,7 +36,7 @@ export default definePreview({
     ),
     (Story) => {
       const router = createRouter({
-        routeTree: createRootRoute({ component: () => <Story /> }),
+        routeTree: createRootRoute({ component: () => <Story />, notFoundComponent: () => null }),
         history: createMemoryHistory(),
       });
       return <RouterProvider router={router} />;
