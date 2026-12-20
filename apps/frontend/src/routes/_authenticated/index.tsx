@@ -1,9 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-const IndexPage = () => {
-  return <div></div>;
-};
+import { HomePage } from "@/pages/HomePage/index.tsx";
 
 export const Route = createFileRoute("/_authenticated/")({
-  component: IndexPage,
+  component: HomePage,
 });
