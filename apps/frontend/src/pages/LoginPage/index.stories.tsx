@@ -1,7 +1,7 @@
 import { useSignIn } from "@clerk/react";
 import { ClerkAPIResponseError } from "@clerk/react/errors";
 import type { StoryContext } from "@storybook/react-vite";
-import { expect, fn, mocked, waitFor } from "storybook/test";
+import { expect, fn, mocked, spyOn, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { LoginPage } from "./index.tsx";
 
@@ -70,6 +70,22 @@ export const WithError = meta.story({
     await fillCredentials(context);
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
       "メールアドレスまたはパスワードが正しくありません。",
+    );
+  },
+});
+
+export const UnsupportedStatus = meta.story({
+  beforeEach: () => {
+    spyOn(console, "error").mockImplementation(() => {});
+    mockSignIn({ status: "needs_second_factor" });
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
+      "ログインできませんでした。時間をおいて再度お試しください。",
+    );
+    await expect(console.error).toHaveBeenCalledWith(
+      new Error("未対応のログイン状態です: needs_second_factor"),
     );
   },
 });
