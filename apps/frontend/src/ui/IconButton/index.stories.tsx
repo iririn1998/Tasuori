@@ -26,6 +26,10 @@ export const Tertiary = meta.story({
   args: { variant: "tertiary" },
 });
 
+export const Pending = meta.story({
+  args: { isPending: true },
+});
+
 export const Disabled = meta.story({
   args: { isDisabled: true },
 });
