@@ -1,6 +1,6 @@
 import { useUser } from "@clerk/react";
+import { LogOutIcon } from "lucide-react";
 import Logo from "@/assets/logo.svg?react";
-import LogoutIcon from "@/assets/logout.svg?react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import { useLogout } from "../../hooks/useLogout.ts";
 import styles from "./index.module.css";
@@ -21,7 +21,7 @@ export const Sidebar = () => {
           {email && <p className={styles.email}>{email}</p>}
         </div>
         <IconButton
-          icon={LogoutIcon}
+          icon={LogOutIcon}
           aria-label="ログアウト"
           variant="tertiary"
           isPending={isSigningOut}
