@@ -6,6 +6,7 @@ import {
   type ToOptions,
 } from "@tanstack/react-router";
 import { I18nProvider, RouterProvider } from "react-aria-components";
+import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 
 declare module "react-aria-components" {
   // oxlint-disable-next-line typescript/consistent-type-definitions -- ライブラリ側の型に宣言をマージするため、type ではなく interface にする必要がある
@@ -30,7 +31,9 @@ const RootLayout = () => {
         }}
         useHref={(href) => (isExternalHref(href) ? href : router.buildLocation({ to: href }).href)}
       >
-        <Outlet />
+        <SnackbarProvider>
+          <Outlet />
+        </SnackbarProvider>
       </RouterProvider>
     </I18nProvider>
   );
