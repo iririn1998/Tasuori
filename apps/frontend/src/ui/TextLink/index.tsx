@@ -1,12 +1,5 @@
 import { createLink, type LinkComponent } from "@tanstack/react-router";
-import type { ComponentPropsWithRef } from "react";
-import styles from "./index.module.css";
-
-type AnchorProps = Omit<ComponentPropsWithRef<"a">, "className" | "style">;
-
-const Anchor = (props: AnchorProps) => {
-  return <a {...props} className={styles["text-link"]} />;
-};
+import { Anchor } from "./Anchor/index.tsx";
 
 const AnchorLink = createLink(Anchor);
 
