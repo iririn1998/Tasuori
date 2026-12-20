@@ -9,6 +9,10 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 
+export const Pending = meta.story({
+  args: { isPending: true },
+});
+
 export const Disabled = meta.story({
   args: { isDisabled: true },
 });
