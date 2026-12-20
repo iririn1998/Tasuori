@@ -40,5 +40,12 @@ export default defineConfig({
         "react/only-export-components": "off",
       },
     },
+    {
+      files: ["src/**/*.stories.tsx"],
+      rules: {
+        "max-lines": "off",
+        "react/no-multi-comp": "off",
+      },
+    },
   ],
 });
