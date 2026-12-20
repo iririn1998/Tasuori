@@ -4,6 +4,7 @@ import { Button } from "@/ui/Button/index.tsx";
 import { CodeField } from "@/ui/CodeField/index.tsx";
 import { TextButton } from "@/ui/TextButton/index.tsx";
 import { useVerificationCodeForm } from "../../hooks/useVerificationCodeForm.ts";
+import { VERIFICATION_CODE_LENGTH } from "../../schema/verificationCodeSchema.ts";
 import styles from "./index.module.css";
 
 type VerificationStepProps = {
@@ -23,7 +24,7 @@ export const VerificationStep = ({ onRestart }: VerificationStepProps) => {
       </h1>
       <p id={descriptionId} className={styles.description}>
         新しい端末からのログインのため、{email ?? "登録済みのメールアドレス"}{" "}
-        に確認コードを送信しました。メールに記載された 6
+        に確認コードを送信しました。メールに記載された {VERIFICATION_CODE_LENGTH}{" "}
         桁のコードを入力してください。入力すると自動で確認します。
       </p>
       <Form
@@ -39,7 +40,7 @@ export const VerificationStep = ({ onRestart }: VerificationStepProps) => {
             <CodeField
               ref={codeFieldRef}
               label="確認コード"
-              length={6}
+              length={VERIFICATION_CODE_LENGTH}
               aria-describedby={descriptionId}
               autoFocus
               value={field.state.value}
