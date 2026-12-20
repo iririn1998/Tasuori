@@ -7,7 +7,11 @@ import { signInErrorMessage } from "../signInErrorMessage.ts";
 
 const defaultValues: LoginValues = { email: "", password: "" };
 
-export const useLoginForm = () => {
+type UseLoginFormOptions = {
+  onVerificationRequired: () => void;
+};
+
+export const useLoginForm = ({ onVerificationRequired }: UseLoginFormOptions) => {
   const { signIn } = useSignIn();
   const { showSnackbar } = useSnackbar();
 
@@ -18,6 +22,16 @@ export const useLoginForm = () => {
     }
     if (signIn.status === "complete") {
       return (await finalizeSignIn(signIn)).error;
+    }
+    const canVerifyByEmail = signIn.supportedSecondFactors.some(
+      (factor) => factor.strategy === "email_code",
+    );
+    if (signIn.status === "needs_client_trust" && canVerifyByEmail) {
+      const { error } = await signIn.mfa.sendEmailCode();
+      if (!error) {
+        onVerificationRequired();
+      }
+      return error;
     }
     return new Error(`未対応のログイン状態です: ${signIn.status}`);
   };

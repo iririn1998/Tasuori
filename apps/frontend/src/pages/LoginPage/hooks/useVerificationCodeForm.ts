@@ -1,0 +1,74 @@
+import { useState } from "react";
+import { useSignIn } from "@clerk/react";
+import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
+import { useSnackbar } from "@/hooks/useSnackbar.ts";
+import { finalizeSignIn } from "../finalizeSignIn.ts";
+import {
+  verificationCodeSchema,
+  type VerificationCodeValues,
+} from "../schema/verificationCodeSchema.ts";
+import { signInErrorMessage } from "../signInErrorMessage.ts";
+
+const defaultValues: VerificationCodeValues = { code: "" };
+
+type UseVerificationCodeFormOptions = {
+  onRestart: () => void;
+};
+
+export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOptions) => {
+  const { signIn } = useSignIn();
+  const { showSnackbar } = useSnackbar();
+  const [isResending, setIsResending] = useState(false);
+
+  const verify = async ({ code }: VerificationCodeValues) => {
+    const { error } = await signIn.mfa.verifyEmailCode({ code });
+    if (error) {
+      return error;
+    }
+    if (signIn.status === "complete") {
+      return (await finalizeSignIn(signIn)).error;
+    }
+    return new Error(`未対応のログイン状態です: ${signIn.status}`);
+  };
+
+  const onSubmit = async (values: VerificationCodeValues) => {
+    const error = await verify(values);
+    if (error) {
+      showSnackbar({ status: "error", message: signInErrorMessage(error) });
+    }
+  };
+
+  const resend = async () => {
+    setIsResending(true);
+    const { error } = await signIn.mfa.sendEmailCode();
+    setIsResending(false);
+    if (error) {
+      showSnackbar({ status: "error", message: signInErrorMessage(error) });
+      return;
+    }
+    showSnackbar({ status: "success", message: "確認コードを再送しました。" });
+  };
+
+  const restart = async () => {
+    await signIn.reset();
+    onRestart();
+  };
+
+  const form = useForm({
+    defaultValues,
+    validationLogic: revalidateLogic(),
+    validators: { onDynamic: verificationCodeSchema },
+    onSubmit: ({ value }) => onSubmit(value),
+  });
+
+  const isPending = useStore(form.store, (state) => state.isSubmitting);
+
+  return {
+    form,
+    isPending,
+    email: signIn.identifier,
+    resend,
+    isResending,
+    restart,
+  };
+};

@@ -21,6 +21,7 @@ const mockSignIn = (signIn: Record<string, unknown>) => {
   mocked(useSignIn).mockReturnValue({
     signIn: {
       status: "needs_identifier",
+      supportedSecondFactors: [],
       password: fn(ok),
       finalize: fn(ok),
       ...signIn,
@@ -77,5 +78,56 @@ export const ValidationError = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "ログイン" }));
     await expect(canvas.getByText("メールアドレスの形式で入力してください。")).toBeVisible();
     await expect(canvas.getByText("パスワードを入力してください。")).toBeVisible();
+  },
+});
+
+const needsVerification = (mfa: Record<string, unknown>) => {
+  mockSignIn({
+    status: "needs_client_trust",
+    supportedSecondFactors: [{ strategy: "email_code" }],
+    identifier: "user@example.com",
+    reset: fn(ok),
+    mfa: { sendEmailCode: fn(ok), verifyEmailCode: fn(ok), ...mfa },
+  });
+};
+
+export const VerificationCode = meta.story({
+  beforeEach: () => {
+    needsVerification({});
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await expect(
+      await context.canvas.findByRole("heading", { name: "確認コードの入力" }),
+    ).toBeVisible();
+  },
+});
+
+export const VerificationCodeError = meta.story({
+  beforeEach: () => {
+    needsVerification({ verifyEmailCode: fn(() => apiError("form_code_incorrect")) });
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123456");
+    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
+      "確認コードが正しくありません。",
+    );
+  },
+});
+
+export const VerificationCodeResent = meta.story({
+  beforeEach: () => {
+    needsVerification({});
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.click(
+      await context.canvas.findByRole("button", { name: "コードを再送する" }),
+    );
+    await expect(await context.canvas.findByRole("status")).toHaveTextContent(
+      "確認コードを再送しました。",
+    );
   },
 });
