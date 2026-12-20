@@ -7,9 +7,11 @@ import { LoginPage } from "./index.tsx";
 
 type SignInValue = ReturnType<typeof useSignIn>;
 
-const ok = () => Promise.resolve({ error: null });
+type SignInResult = Promise<{ error: ClerkAPIResponseError | null }>;
 
-const apiError = (code: string) => {
+const ok = (): SignInResult => Promise.resolve({ error: null });
+
+const apiError = (code: string): SignInResult => {
   const error = new ClerkAPIResponseError("error", {
     data: [{ code, message: code }],
     status: 422,
@@ -160,6 +162,23 @@ export const VerificationCodeResent = meta.story({
     );
     await expect(await context.canvas.findByRole("status")).toHaveTextContent(
       "確認コードを再送しました。",
+    );
+  },
+});
+
+export const VerificationCodeResendError = meta.story({
+  beforeEach: () => {
+    needsVerification({
+      sendEmailCode: fn(() => apiError("unknown_code")).mockImplementationOnce(ok),
+    });
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.click(
+      await context.canvas.findByRole("button", { name: "コードを再送する" }),
+    );
+    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
+      "確認コードを再送できませんでした。時間をおいて再度お試しください。",
     );
   },
 });

@@ -12,6 +12,8 @@ import { signInErrorMessage } from "../signInErrorMessage.ts";
 
 const defaultValues: VerificationCodeValues = { code: "" };
 
+const resendErrorMessage = "確認コードを再送できませんでした。時間をおいて再度お試しください。";
+
 type UseVerificationCodeFormOptions = {
   onRestart: () => void;
 };
@@ -43,7 +45,7 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
     setIsResending(true);
     const { error } = await signIn.mfa.sendEmailCode().finally(() => setIsResending(false));
     if (error) {
-      showSnackbar({ status: "error", message: signInErrorMessage(error) });
+      showSnackbar({ status: "error", message: signInErrorMessage(error, resendErrorMessage) });
       return;
     }
     showSnackbar({ status: "success", message: "確認コードを再送しました。" });
