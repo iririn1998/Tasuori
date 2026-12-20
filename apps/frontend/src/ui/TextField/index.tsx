@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 import {
   FieldError,
   Input,
@@ -9,8 +10,6 @@ import {
   type ValidationResult,
 } from "react-aria-components";
 import { IconButton } from "@/ui/IconButton/index.tsx";
-import EyeIcon from "@/assets/eye.svg?react";
-import EyeOffIcon from "@/assets/eye-off.svg?react";
 import styles from "./index.module.css";
 
 type TextFieldProps = Omit<AriaTextFieldProps, "children" | "className" | "style"> & {
