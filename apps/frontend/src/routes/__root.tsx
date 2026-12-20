@@ -19,6 +19,7 @@ declare module "react-aria-components" {
 
 export type RouterContext = {
   isSignedIn: boolean;
+  isAuthFailed: boolean;
 };
 
 const isExternalHref = (href: string): boolean => {
@@ -46,5 +47,10 @@ const RootLayout = () => {
 };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
+  beforeLoad: ({ context }) => {
+    if (context.isAuthFailed) {
+      throw new Error("Clerk の読み込みに失敗しました。");
+    }
+  },
   component: RootLayout,
 });

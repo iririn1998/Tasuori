@@ -1,10 +1,12 @@
 import { useEffect } from "react";
-import { useAuth } from "@clerk/react";
+import { useAuth, useClerk } from "@clerk/react";
 import { RouterProvider } from "@tanstack/react-router";
 import { router } from "./router.ts";
 
 export const App = () => {
+  const { status } = useClerk();
   const { isLoaded, isSignedIn } = useAuth();
+  const isAuthFailed = status === "error";
 
   useEffect(() => {
     if (isLoaded) {
@@ -12,9 +14,11 @@ export const App = () => {
     }
   }, [isLoaded, isSignedIn]);
 
-  if (!isLoaded) {
+  if (!isLoaded && !isAuthFailed) {
     return null;
   }
 
-  return <RouterProvider router={router} context={{ isSignedIn }} />;
+  return (
+    <RouterProvider router={router} context={{ isSignedIn: isSignedIn ?? false, isAuthFailed }} />
+  );
 };
