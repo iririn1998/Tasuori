@@ -12,6 +12,12 @@ describe("signInErrorMessage", () => {
     );
   });
 
+  it("確認コードが違うときは、コードの誤りを伝える", () => {
+    expect(signInErrorMessage(apiError("form_code_incorrect"))).toBe(
+      "確認コードが正しくありません。",
+    );
+  });
+
   it("知らないエラーコードなら、既定の文言にする", () => {
     expect(signInErrorMessage(apiError("unknown_code"))).toBe(defaultSignInErrorMessage);
   });
