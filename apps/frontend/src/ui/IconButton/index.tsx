@@ -1,10 +1,10 @@
-import type { ComponentType, SVGProps } from "react";
+import type { LucideIcon } from "lucide-react";
 import { Button, ProgressBar, type ButtonProps } from "react-aria-components";
 import Spinner from "@/assets/spinner.svg?react";
 import styles from "./index.module.css";
 
 type IconButtonProps = Omit<ButtonProps, "children" | "className" | "style"> & {
-  icon: ComponentType<SVGProps<SVGSVGElement>>;
+  icon: LucideIcon;
   size?: "small" | "medium" | "large";
   variant?: "primary" | "secondary" | "tertiary";
 };

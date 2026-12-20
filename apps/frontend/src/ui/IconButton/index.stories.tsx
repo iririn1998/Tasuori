@@ -1,11 +1,11 @@
+import { XIcon } from "lucide-react";
 import { fn } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
-import CloseIcon from "@/assets/close.svg?react";
 import { IconButton } from "./index.tsx";
 
 const meta = preview.meta({
   component: IconButton,
-  args: { icon: CloseIcon, "aria-label": "閉じる", onPress: fn() },
+  args: { icon: XIcon, "aria-label": "閉じる", onPress: fn() },
 });
 
 export const Default = meta.story();
