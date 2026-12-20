@@ -20,9 +20,6 @@ export const useLoginForm = ({ onVerificationRequired }: UseLoginFormOptions) =>
     if (error) {
       return error;
     }
-    if (signIn.status === "complete") {
-      return (await finalizeSignIn(signIn)).error;
-    }
     const canVerifyByEmail = signIn.supportedSecondFactors.some(
       (factor) => factor.strategy === "email_code",
     );
@@ -33,9 +30,7 @@ export const useLoginForm = ({ onVerificationRequired }: UseLoginFormOptions) =>
       }
       return sendError;
     }
-    const unsupportedError = new Error(`未対応のログイン状態です: ${signIn.status}`);
-    console.error(unsupportedError);
-    return unsupportedError;
+    return finalizeSignIn(signIn);
   };
 
   const onSubmit = async (values: LoginValues) => {
