@@ -1,6 +1,7 @@
 import {
   Outlet,
   createRootRouteWithContext,
+  useLocation,
   useRouter,
   type NavigateOptions,
   type ToOptions,
@@ -26,6 +27,7 @@ const isExternalHref = (href: string): boolean => {
 
 const RootLayout = () => {
   const router = useRouter();
+  const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
     <I18nProvider locale="ja-JP">
@@ -35,7 +37,7 @@ const RootLayout = () => {
         }}
         useHref={(href) => (isExternalHref(href) ? href : router.buildLocation({ to: href }).href)}
       >
-        <SnackbarProvider>
+        <SnackbarProvider resetKey={pathname}>
           <Outlet />
         </SnackbarProvider>
       </RouterProvider>
