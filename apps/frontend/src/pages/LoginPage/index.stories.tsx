@@ -103,6 +103,20 @@ export const VerificationCode = meta.story({
   },
 });
 
+export const VerificationCodeVerifying = meta.story({
+  beforeEach: () => {
+    needsVerification({ verifyEmailCode: fn(() => new Promise(() => {})) });
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123456");
+    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await expect(await context.canvas.findByRole("progressbar", { name: "処理中" })).toBeVisible();
+    await expect(context.canvas.getByRole("button", { name: "コードを再送する" })).toBeDisabled();
+    await expect(context.canvas.getByRole("button", { name: "最初からやり直す" })).toBeDisabled();
+  },
+});
+
 export const VerificationCodeError = meta.story({
   beforeEach: () => {
     needsVerification({ verifyEmailCode: fn(() => apiError("form_code_incorrect")) });

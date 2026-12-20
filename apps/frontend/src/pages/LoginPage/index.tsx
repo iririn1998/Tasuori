@@ -130,10 +130,12 @@ const VerificationStep = ({ onRestart }: VerificationStepProps) => {
           確認する
         </Button>
         <div className={styles.actions}>
-          <TextButton isPending={isResending} onPress={() => void resend()}>
+          <TextButton isPending={isResending} isDisabled={isPending} onPress={() => void resend()}>
             コードを再送する
           </TextButton>
-          <TextButton onPress={() => void restart()}>最初からやり直す</TextButton>
+          <TextButton isDisabled={isPending || isResending} onPress={() => void restart()}>
+            最初からやり直す
+          </TextButton>
         </div>
       </Form>
     </section>
