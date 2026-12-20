@@ -8,6 +8,7 @@ export default defineConfig({
   rules: {
     "prefer-arrow-callback": "error",
     "func-style": ["error", "expression", { allowArrowFunctions: true }],
+    "max-lines": ["error", { max: 100 }],
     "typescript/consistent-type-definitions": ["error", "type"],
     "react/function-component-definition": [
       "error",
