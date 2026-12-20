@@ -1,30 +1,7 @@
 import { clsx } from "clsx";
 import type { ComponentPropsWithRef, ElementType } from "react";
-import {
-  Button as AriaButton,
-  ProgressBar,
-  composeRenderProps,
-  type ButtonProps as AriaButtonProps,
-} from "react-aria-components";
-import Spinner from "@/assets/spinner.svg?react";
+import { DefaultButton } from "./DefaultButton/index.tsx";
 import styles from "./index.module.css";
-
-const DefaultButton = ({ children, ...props }: AriaButtonProps) => {
-  return (
-    <AriaButton {...props}>
-      {composeRenderProps(children, (children, { isPending }) => (
-        <>
-          <span className={styles.label}>{children}</span>
-          {isPending && (
-            <ProgressBar isIndeterminate aria-label="処理中" className={styles.spinner}>
-              <Spinner aria-hidden />
-            </ProgressBar>
-          )}
-        </>
-      ))}
-    </AriaButton>
-  );
-};
 
 type ButtonProps<T extends ElementType> = Omit<
   ComponentPropsWithRef<T>,
