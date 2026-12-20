@@ -33,8 +33,13 @@
   }
 
   > .description {
+    margin-bottom: var(--space-24);
     color: var(--color-text-muted);
     word-break: auto-phrase;
     overflow-wrap: anywhere;
+  }
+
+  > .logout {
+    width: 100%;
   }
 }
