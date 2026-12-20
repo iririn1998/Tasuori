@@ -18,10 +18,22 @@
 
   &[data-pending] {
     cursor: progress;
+    animation: text-button-pending 800ms ease-in-out infinite alternate;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+      opacity: 0.5;
+    }
   }
 
   &[data-disabled] {
     cursor: not-allowed;
     opacity: 0.5;
+  }
+}
+
+@keyframes text-button-pending {
+  to {
+    opacity: 0.4;
   }
 }
