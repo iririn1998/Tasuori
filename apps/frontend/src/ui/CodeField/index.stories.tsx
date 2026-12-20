@@ -29,7 +29,14 @@ const digit = (canvas: StoryContext["canvas"], position: number) =>
 
 const meta = preview.meta({
   component: CodeField,
-  args: { label: "確認コード", length: 6, value: "", onChange: fn(), onComplete: fn() },
+  args: {
+    label: "確認コード",
+    length: 6,
+    value: "",
+    onChange: fn(),
+    onComplete: fn(),
+    onBlur: fn(),
+  },
   render: (args) => <ControlledCodeField {...args} />,
 });
 
@@ -168,5 +175,15 @@ export const TabStopsOnce = meta.story({
     await expect(digit(canvas, 3)).toHaveFocus();
     await userEvent.tab();
     await expect(canvas.getAllByRole("textbox")).not.toContain(document.activeElement);
+  },
+});
+
+export const BlurOnlyWhenLeaving = meta.story({
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.type(digit(canvas, 1), "12");
+    await expect(digit(canvas, 3)).toHaveFocus();
+    await expect(args.onBlur).not.toHaveBeenCalled();
+    await userEvent.tab();
+    await expect(args.onBlur).toHaveBeenCalledOnce();
   },
 });

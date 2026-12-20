@@ -46,7 +46,16 @@ export const CodeField = ({
       <span id={labelId} className={styles.label}>
         {label}
       </span>
-      <div role="group" aria-labelledby={labelId} className={styles.inputs}>
+      <div
+        role="group"
+        aria-labelledby={labelId}
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            onBlur?.();
+          }
+        }}
+        className={styles.inputs}
+      >
         {Array.from({ length }, (_, index) => (
           <Input
             key={index}
@@ -57,7 +66,6 @@ export const CodeField = ({
             inputMode="numeric"
             autoComplete="one-time-code"
             autoFocus={autoFocus && index === 0}
-            onBlur={onBlur}
             className={styles.input}
           />
         ))}
