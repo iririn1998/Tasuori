@@ -6,10 +6,17 @@ import "./styles/global.css";
 import { App } from "./App.tsx";
 import { router } from "./router.ts";
 
+const publishableKey = import.meta.env.VITE_CLERK_PUBLISHABLE_KEY;
+if (!publishableKey) {
+  throw new Error(
+    "VITE_CLERK_PUBLISHABLE_KEY が設定されていません。apps/frontend/.env.local を確認してください。",
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <ClerkProvider
-      publishableKey={import.meta.env.VITE_CLERK_PUBLISHABLE_KEY}
+      publishableKey={publishableKey}
       signInUrl="/login"
       signUpUrl="/signup"
       afterSignOutUrl="/login"
