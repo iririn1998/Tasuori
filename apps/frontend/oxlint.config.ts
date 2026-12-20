@@ -15,6 +15,7 @@ export default defineConfig({
     ],
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { allowConstantExport: true }],
+    "react/no-multi-comp": "error",
     "no-restricted-imports": [
       "error",
       {
