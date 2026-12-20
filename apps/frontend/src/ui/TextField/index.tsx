@@ -19,7 +19,9 @@ export const TextField = ({ label, description, errorMessage, ...props }: TextFi
   return (
     <AriaTextField {...props} className={styles["text-field"]}>
       <Label className={styles.label}>{label}</Label>
-      <Input className={styles.input} />
+      <div className={styles.control}>
+        <Input className={styles.input} />
+      </div>
       {description && (
         <Text slot="description" className={styles.description}>
           {description}
