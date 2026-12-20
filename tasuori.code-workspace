@@ -1,0 +1,19 @@
+{
+  "folders": [
+    {
+      "name": "root",
+      "path": "."
+    },
+    {
+      "name": "frontend",
+      "path": "apps/frontend"
+    },
+    {
+      "name": "backend",
+      "path": "apps/backend"
+    }
+  ],
+  "settings": {
+    "oxc.disableNestedConfig": true
+  }
+}
