@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useSignIn } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import * as v from "valibot";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
+import type { CodeFieldHandle } from "@/ui/CodeField/index.tsx";
 import { finalizeSignIn } from "../finalizeSignIn.ts";
 import {
   verificationCodeSchema,
@@ -22,6 +23,7 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
   const { signIn } = useSignIn();
   const { showSnackbar } = useSnackbar();
   const [isResending, setIsResending] = useState(false);
+  const codeFieldRef = useRef<CodeFieldHandle>(null);
 
   const verify = async ({ code }: VerificationCodeValues) => {
     const { error } = await signIn.mfa.verifyEmailCode({ code });
@@ -36,10 +38,12 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
     return unsupportedError;
   };
 
-  const onSubmit = async (values: VerificationCodeValues) => {
+  const onSubmit = async (values: VerificationCodeValues, resetForm: () => void) => {
     const error = await verify(values);
     if (error) {
       showSnackbar({ status: "error", message: signInErrorMessage(error) });
+      resetForm();
+      codeFieldRef.current?.focus();
     }
   };
 
@@ -62,14 +66,23 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: verificationCodeSchema },
-    onSubmit: ({ value }) => onSubmit(v.parse(verificationCodeSchema, value)),
+    onSubmit: ({ value, formApi }) =>
+      onSubmit(v.parse(verificationCodeSchema, value), () => formApi.reset()),
   });
 
   const isPending = useStore(form.store, (state) => state.isSubmitting);
 
+  const autoSubmit = () => {
+    if (!form.state.isSubmitting) {
+      void form.handleSubmit();
+    }
+  };
+
   return {
     form,
     isPending,
+    codeFieldRef,
+    autoSubmit,
     email: signIn.identifier,
     resend,
     isResending,

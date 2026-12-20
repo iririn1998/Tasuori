@@ -42,6 +42,13 @@ const fillCredentials = async ({
   await userEvent.click(canvas.getByRole("button", { name: "ログイン" }));
 };
 
+const typeCode = async (
+  { canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">,
+  code: string,
+) => {
+  await userEvent.type(await canvas.findByRole("textbox", { name: "1 桁目" }), code);
+};
+
 const meta = preview.meta({
   component: LoginPage,
   parameters: { layout: "fullscreen" },
@@ -118,24 +125,66 @@ export const VerificationCode = meta.story({
     await expect(
       await context.canvas.findByRole("heading", { name: "確認コードの入力" }),
     ).toBeVisible();
-    await expect(context.canvas.getByLabelText("確認コード")).toHaveAccessibleDescription(
+    await expect(context.canvas.getByRole("group", { name: "確認コード" })).toBeVisible();
+    const firstDigit = context.canvas.getByRole("textbox", { name: "1 桁目" });
+    await expect(firstDigit).toHaveFocus();
+    await expect(firstDigit).toHaveAccessibleDescription(
       /user@example\.com に確認コードを送信しました/,
     );
   },
 });
 
-export const VerificationCodeNormalized = meta.story({
+export const VerificationCodeAutoSubmit = meta.story({
   beforeEach: () => {
     spyOn(console, "error").mockImplementation(() => {});
     needsVerification({});
   },
   play: async (context) => {
     await fillCredentials(context);
-    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123-456");
-    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await typeCode(context, "123456");
     const { signIn } = mocked(useSignIn)();
     await waitFor(() =>
-      expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledWith({ code: "123456" }),
+      expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledExactlyOnceWith({ code: "123456" }),
+    );
+  },
+});
+
+export const VerificationCodePasted = meta.story({
+  beforeEach: () => {
+    spyOn(console, "error").mockImplementation(() => {});
+    needsVerification({});
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.click(await context.canvas.findByRole("textbox", { name: "1 桁目" }));
+    await context.userEvent.paste("１２３-４５６");
+    const { signIn } = mocked(useSignIn)();
+    await waitFor(() =>
+      expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledExactlyOnceWith({ code: "123456" }),
+    );
+  },
+});
+
+export const VerificationCodeIncomplete = meta.story({
+  beforeEach: () => {
+    spyOn(console, "error").mockImplementation(() => {});
+    needsVerification({});
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await typeCode(context, "123");
+    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await expect(
+      context.canvas.getByText("確認コードは 6 桁の数字で入力してください。"),
+    ).toBeVisible();
+    const { signIn } = mocked(useSignIn)();
+    await expect(signIn.mfa.verifyEmailCode).not.toHaveBeenCalled();
+    await context.userEvent.type(context.canvas.getByRole("textbox", { name: "4 桁目" }), "456");
+    await expect(
+      context.canvas.queryByText("確認コードは 6 桁の数字で入力してください。"),
+    ).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledExactlyOnceWith({ code: "123456" }),
     );
   },
 });
@@ -146,11 +195,13 @@ export const VerificationCodeVerifying = meta.story({
   },
   play: async (context) => {
     await fillCredentials(context);
-    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123456");
-    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await typeCode(context, "123456");
     await expect(await context.canvas.findByRole("progressbar", { name: "処理中" })).toBeVisible();
     await expect(context.canvas.getByRole("button", { name: "コードを再送する" })).toBeDisabled();
     await expect(context.canvas.getByRole("button", { name: "最初からやり直す" })).toBeDisabled();
+    await context.userEvent.keyboard("{Backspace}7");
+    const { signIn } = mocked(useSignIn)();
+    await expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledOnce();
   },
 });
 
@@ -160,11 +211,13 @@ export const VerificationCodeError = meta.story({
   },
   play: async (context) => {
     await fillCredentials(context);
-    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123456");
-    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await typeCode(context, "123456");
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
       "確認コードが正しくありません。",
     );
+    const digits = context.canvas.getAllByRole<HTMLInputElement>("textbox");
+    await expect(digits.map((input) => input.value).join("")).toBe("");
+    await expect(context.canvas.getByRole("textbox", { name: "1 桁目" })).toHaveFocus();
   },
 });
 
@@ -175,8 +228,7 @@ export const VerificationCodeUnsupportedStatus = meta.story({
   },
   play: async (context) => {
     await fillCredentials(context);
-    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123456");
-    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await typeCode(context, "123456");
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
       "ログインできませんでした。時間をおいて再度お試しください。",
     );
