@@ -29,4 +29,16 @@ describe("signInErrorMessage", () => {
   it.each([null, undefined, ""])("エラーが %o なら、既定の文言にする", (error) => {
     expect(signInErrorMessage(error)).toBe(defaultSignInErrorMessage);
   });
+
+  it("既定の文言を渡したら、知らないエラーではその文言にする", () => {
+    expect(signInErrorMessage(apiError("unknown_code"), "既定")).toBe("既定");
+    expect(signInErrorMessage(new Error("network"), "既定")).toBe("既定");
+    expect(signInErrorMessage(null, "既定")).toBe("既定");
+  });
+
+  it("既定の文言を渡しても、知っているエラーコードならそのコードの文言にする", () => {
+    expect(signInErrorMessage(apiError("too_many_requests"), "既定")).toBe(
+      "リクエストが多すぎます。しばらくしてから再度お試しください。",
+    );
+  });
 });

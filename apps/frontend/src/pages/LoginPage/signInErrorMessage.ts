@@ -23,10 +23,13 @@ const messages = new Map([
 export const defaultSignInErrorMessage =
   "ログインできませんでした。時間をおいて再度お試しください。";
 
-export const signInErrorMessage = (error: unknown): string => {
+export const signInErrorMessage = (
+  error: unknown,
+  fallback: string = defaultSignInErrorMessage,
+): string => {
   if (!error) {
-    return defaultSignInErrorMessage;
+    return fallback;
   }
   const code = isClerkAPIResponseError(error) ? error.errors[0]?.code : undefined;
-  return (code && messages.get(code)) || defaultSignInErrorMessage;
+  return (code && messages.get(code)) || fallback;
 };
