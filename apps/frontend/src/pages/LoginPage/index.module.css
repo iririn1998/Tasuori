@@ -35,16 +35,6 @@
     margin-bottom: var(--space-24);
     font: var(--font-heading);
   }
-
-  > .alert {
-    margin-bottom: var(--space-20);
-    padding: var(--space-12) var(--space-14);
-    border-left: var(--border-width-accent) solid var(--color-danger);
-    border-radius: var(--radius-sm);
-    background: var(--color-danger-surface);
-    color: var(--color-danger-text);
-    word-break: auto-phrase;
-  }
 }
 
 .login-form {
