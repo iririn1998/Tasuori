@@ -10,7 +10,10 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { I18nProvider } from "react-aria-components";
+import { sb } from "storybook/test";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
+
+sb.mock(import("@clerk/react"));
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
