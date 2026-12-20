@@ -31,7 +31,9 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
     if (signIn.status === "complete") {
       return (await finalizeSignIn(signIn)).error;
     }
-    return new Error(`未対応のログイン状態です: ${signIn.status}`);
+    const unsupportedError = new Error(`未対応のログイン状態です: ${signIn.status}`);
+    console.error(unsupportedError);
+    return unsupportedError;
   };
 
   const onSubmit = async (values: VerificationCodeValues) => {

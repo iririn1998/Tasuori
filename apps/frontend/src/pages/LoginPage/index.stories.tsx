@@ -126,6 +126,7 @@ export const VerificationCode = meta.story({
 
 export const VerificationCodeNormalized = meta.story({
   beforeEach: () => {
+    spyOn(console, "error").mockImplementation(() => {});
     needsVerification({});
   },
   play: async (context) => {
@@ -163,6 +164,24 @@ export const VerificationCodeError = meta.story({
     await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
       "確認コードが正しくありません。",
+    );
+  },
+});
+
+export const VerificationCodeUnsupportedStatus = meta.story({
+  beforeEach: () => {
+    spyOn(console, "error").mockImplementation(() => {});
+    needsVerification({});
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123456");
+    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
+      "ログインできませんでした。時間をおいて再度お試しください。",
+    );
+    await expect(console.error).toHaveBeenCalledWith(
+      new Error("未対応のログイン状態です: needs_client_trust"),
     );
   },
 });
