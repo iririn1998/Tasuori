@@ -6,7 +6,6 @@
   max-width: var(--size-snackbar);
   padding: var(--space-12) var(--space-14);
   border: var(--border-width-thin) solid var(--snackbar-border);
-  border-left: var(--border-width-accent) solid var(--snackbar-accent);
   border-radius: var(--radius-md);
   background: var(--snackbar-surface);
   color: var(--snackbar-text);
