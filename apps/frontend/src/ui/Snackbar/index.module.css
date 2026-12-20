@@ -34,6 +34,8 @@
 
   > .icon {
     flex-shrink: 0;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
     margin-top: var(--space-1);
     color: var(--snackbar-accent);
   }

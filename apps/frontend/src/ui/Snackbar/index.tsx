@@ -1,14 +1,11 @@
+import { CircleAlertIcon, CircleCheckIcon, TriangleAlertIcon, XIcon } from "lucide-react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
-import CloseIcon from "@/assets/close.svg?react";
-import ErrorIcon from "@/assets/error.svg?react";
-import SuccessIcon from "@/assets/success.svg?react";
-import WarningIcon from "@/assets/warning.svg?react";
 import styles from "./index.module.css";
 
 const statusIcons = {
-  success: SuccessIcon,
-  warning: WarningIcon,
-  error: ErrorIcon,
+  success: CircleCheckIcon,
+  warning: TriangleAlertIcon,
+  error: CircleAlertIcon,
 };
 
 export type SnackbarStatus = keyof typeof statusIcons;
@@ -32,7 +29,7 @@ export const Snackbar = ({ status, message, onClose }: SnackbarProps) => {
       <p className={styles.message}>{message}</p>
       <div className={styles.close}>
         <IconButton
-          icon={CloseIcon}
+          icon={XIcon}
           aria-label="閉じる"
           variant="tertiary"
           size="small"
