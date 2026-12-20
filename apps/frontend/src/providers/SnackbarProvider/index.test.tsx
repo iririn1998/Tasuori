@@ -16,14 +16,18 @@ const ShowButton = ({ status }: { status: SnackbarStatus }) => {
 let container: HTMLDivElement;
 let root: Root;
 
-const show = (status: SnackbarStatus) => {
+const renderProvider = (status: SnackbarStatus, resetKey?: string) => {
   act(() =>
     root.render(
-      <SnackbarProvider>
+      <SnackbarProvider resetKey={resetKey}>
         <ShowButton status={status} />
       </SnackbarProvider>,
     ),
   );
+};
+
+const show = (status: SnackbarStatus, resetKey?: string) => {
+  renderProvider(status, resetKey);
   act(() => container.querySelector("button")?.click());
 };
 
@@ -63,6 +67,18 @@ describe("SnackbarProvider", () => {
     act(() => {
       vi.advanceTimersByTime(60_000);
     });
+    expect(countSnackbars()).toBe(1);
+  });
+
+  it("resetKey が変わると、表示中のものをすべて閉じる", () => {
+    show("error", "/login");
+    renderProvider("error", "/");
+    expect(countSnackbars()).toBe(0);
+  });
+
+  it("resetKey が同じなら、表示中のものを残す", () => {
+    show("error", "/login");
+    renderProvider("error", "/login");
     expect(countSnackbars()).toBe(1);
   });
 });

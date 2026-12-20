@@ -10,10 +10,17 @@ type SnackbarItem = SnackbarOptions & { id: string };
 
 type SnackbarProviderProps = {
   children: ReactNode;
+  resetKey?: string;
 };
 
-export const SnackbarProvider = ({ children }: SnackbarProviderProps) => {
+export const SnackbarProvider = ({ children, resetKey }: SnackbarProviderProps) => {
   const [snackbars, setSnackbars] = useState<SnackbarItem[]>([]);
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
+
+  if (resetKey !== prevResetKey) {
+    setPrevResetKey(resetKey);
+    setSnackbars([]);
+  }
 
   const closeSnackbar = (id: string) => {
     startTransition(() => {
