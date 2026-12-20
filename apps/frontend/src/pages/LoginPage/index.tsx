@@ -115,7 +115,6 @@ const VerificationStep = ({ onRestart }: VerificationStepProps) => {
               label="確認コード"
               inputMode="numeric"
               autoComplete="one-time-code"
-              maxLength={6}
               autoFocus
               isRequired
               value={field.state.value}

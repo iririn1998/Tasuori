@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSignIn } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
+import * as v from "valibot";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { finalizeSignIn } from "../finalizeSignIn.ts";
 import {
@@ -57,7 +58,7 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: verificationCodeSchema },
-    onSubmit: ({ value }) => onSubmit(value),
+    onSubmit: ({ value }) => onSubmit(v.parse(verificationCodeSchema, value)),
   });
 
   const isPending = useStore(form.store, (state) => state.isSubmitting);

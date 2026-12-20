@@ -1,7 +1,7 @@
 import { useSignIn } from "@clerk/react";
 import { ClerkAPIResponseError } from "@clerk/react/errors";
 import type { StoryContext } from "@storybook/react-vite";
-import { expect, fn, mocked } from "storybook/test";
+import { expect, fn, mocked, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { LoginPage } from "./index.tsx";
 
@@ -100,6 +100,21 @@ export const VerificationCode = meta.story({
     await expect(
       await context.canvas.findByRole("heading", { name: "確認コードの入力" }),
     ).toBeVisible();
+  },
+});
+
+export const VerificationCodeNormalized = meta.story({
+  beforeEach: () => {
+    needsVerification({});
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await context.userEvent.type(await context.canvas.findByLabelText("確認コード"), "123-456");
+    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    const { signIn } = mocked(useSignIn)();
+    await waitFor(() =>
+      expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledWith({ code: "123456" }),
+    );
   },
 });
 
