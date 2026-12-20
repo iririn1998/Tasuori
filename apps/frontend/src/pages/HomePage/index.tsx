@@ -16,7 +16,7 @@ export const HomePage = () => {
   const logout = async () => {
     setIsSigningOut(true);
     try {
-      await signOut();
+      await signOut({ redirectUrl: "/login" });
     } catch {
       showSnackbar({
         status: "error",

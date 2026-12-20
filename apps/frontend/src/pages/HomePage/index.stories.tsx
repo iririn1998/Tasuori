@@ -55,7 +55,8 @@ export const SignOut = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "ログアウト" }));
     const { signOut } = mocked(useAuth)();
-    await waitFor(() => expect(signOut).toHaveBeenCalledOnce());
+    await waitFor(() => expect(signOut).toHaveBeenCalledWith({ redirectUrl: "/login" }));
+    await expect(signOut).toHaveBeenCalledOnce();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
   },
 });
