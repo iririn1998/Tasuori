@@ -27,11 +27,11 @@ export const useLoginForm = ({ onVerificationRequired }: UseLoginFormOptions) =>
       (factor) => factor.strategy === "email_code",
     );
     if (signIn.status === "needs_client_trust" && canVerifyByEmail) {
-      const { error } = await signIn.mfa.sendEmailCode();
-      if (!error) {
+      const { error: sendError } = await signIn.mfa.sendEmailCode();
+      if (!sendError) {
         onVerificationRequired();
       }
-      return error;
+      return sendError;
     }
     return new Error(`未対応のログイン状態です: ${signIn.status}`);
   };
