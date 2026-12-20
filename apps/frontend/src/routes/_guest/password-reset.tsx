@@ -4,6 +4,6 @@ const PasswordResetPage = () => {
   return <div></div>;
 };
 
-export const Route = createFileRoute("/password-reset")({
+export const Route = createFileRoute("/_guest/password-reset")({
   component: PasswordResetPage,
 });

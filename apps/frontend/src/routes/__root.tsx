@@ -1,6 +1,6 @@
 import {
   Outlet,
-  createRootRoute,
+  createRootRouteWithContext,
   useRouter,
   type NavigateOptions,
   type ToOptions,
@@ -15,6 +15,10 @@ declare module "react-aria-components" {
     routerOptions: Omit<NavigateOptions, keyof ToOptions>;
   }
 }
+
+export type RouterContext = {
+  isSignedIn: boolean;
+};
 
 const isExternalHref = (href: string): boolean => {
   return href === "" || /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(href) || href.startsWith("//");
@@ -39,6 +43,6 @@ const RootLayout = () => {
   );
 };
 
-export const Route = createRootRoute({
+export const Route = createRootRouteWithContext<RouterContext>()({
   component: RootLayout,
 });
