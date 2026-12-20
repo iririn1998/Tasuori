@@ -17,6 +17,7 @@
     "db:down": "docker compose down"
   },
   "dependencies": {
+    "@clerk/hono": "catalog:",
     "@hono/node-server": "catalog:",
     "hono": "catalog:"
   },
