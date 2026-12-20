@@ -1,8 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-const SignupPage = () => {
-  return <div></div>;
-};
+import { SignupPage } from "@/pages/SignupPage/index.tsx";
 
 export const Route = createFileRoute("/_guest/signup")({
   component: SignupPage,
