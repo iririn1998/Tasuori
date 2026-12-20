@@ -1,0 +1,51 @@
+.snackbar-provider {
+  position: fixed;
+  z-index: 1000;
+  top: var(--space-24);
+  inset-inline: var(--space-16);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+  max-width: var(--size-snackbar);
+  margin-inline: auto;
+  pointer-events: none;
+
+  > .item {
+    pointer-events: auto;
+  }
+}
+
+::view-transition-new(.snackbar-enter) {
+  animation: snackbar-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+::view-transition-old(.snackbar-exit) {
+  animation: snackbar-exit 160ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+::view-transition-group(.snackbar-move) {
+  animation-duration: 220ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-new(.snackbar-enter),
+  ::view-transition-old(.snackbar-exit),
+  ::view-transition-group(.snackbar-move) {
+    animation: none;
+  }
+}
+
+@keyframes snackbar-enter {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-12))) scale(0.97);
+  }
+}
+
+@keyframes snackbar-exit {
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--space-8))) scale(0.96);
+  }
+}
