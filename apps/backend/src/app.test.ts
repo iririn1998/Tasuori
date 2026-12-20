@@ -1,5 +1,11 @@
+import { getAuth } from "@clerk/hono";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "./app.ts";
+
+vi.mock("@clerk/hono", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@clerk/hono")>();
+  return { ...actual, getAuth: vi.fn(actual.getAuth) };
+});
 
 describe("GET /api/health", () => {
   it("returns ok", async () => {
@@ -25,5 +31,14 @@ describe("GET /api/me", () => {
 
     expect(res.status).toBe(401);
     expect(await res.json()).toEqual({ error: "Unauthorized" });
+  });
+
+  it("returns the user id with a session", async () => {
+    vi.mocked(getAuth).mockReturnValueOnce({ userId: "user_123" } as ReturnType<typeof getAuth>);
+
+    const res = await app.request("/api/me");
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ userId: "user_123" });
   });
 });
