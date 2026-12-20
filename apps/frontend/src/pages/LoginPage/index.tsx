@@ -87,6 +87,7 @@ type VerificationStepProps = {
 
 const VerificationStep = ({ onRestart }: VerificationStepProps) => {
   const headingId = useId();
+  const descriptionId = useId();
   const { form, isPending, email, resend, isResending, restart } = useVerificationCodeForm({
     onRestart,
   });
@@ -96,7 +97,7 @@ const VerificationStep = ({ onRestart }: VerificationStepProps) => {
       <h1 id={headingId} className={styles.heading}>
         確認コードの入力
       </h1>
-      <p className={styles.description}>
+      <p id={descriptionId} className={styles.description}>
         新しい端末からのログインのため、{email ?? "登録済みのメールアドレス"}{" "}
         に確認コードを送信しました。メールに記載された 6 桁のコードを入力してください。
       </p>
@@ -115,6 +116,7 @@ const VerificationStep = ({ onRestart }: VerificationStepProps) => {
               label="確認コード"
               inputMode="numeric"
               autoComplete="one-time-code"
+              aria-describedby={descriptionId}
               autoFocus
               isRequired
               value={field.state.value}

@@ -100,6 +100,9 @@ export const VerificationCode = meta.story({
     await expect(
       await context.canvas.findByRole("heading", { name: "確認コードの入力" }),
     ).toBeVisible();
+    await expect(context.canvas.getByLabelText("確認コード")).toHaveAccessibleDescription(
+      /user@example\.com に確認コードを送信しました/,
+    );
   },
 });
 
