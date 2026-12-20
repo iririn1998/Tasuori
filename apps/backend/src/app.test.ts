@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { app } from "./app.ts";
 
 describe("GET /api/health", () => {
@@ -7,5 +7,18 @@ describe("GET /api/health", () => {
 
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ status: "ok" });
+  });
+});
+
+describe("GET /api/me", () => {
+  beforeEach(() => {
+    vi.stubEnv("CLERK_SECRET_KEY", "sk_test_dummy");
+    vi.stubEnv("CLERK_PUBLISHABLE_KEY", `pk_test_${btoa("example.clerk.accounts.dev$")}`);
+  });
+
+  it("returns 401 without a session", async () => {
+    const res = await app.request("/api/me");
+
+    expect(res.status).toBe(401);
   });
 });
