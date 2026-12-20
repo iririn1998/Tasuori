@@ -29,6 +29,10 @@ export default defineConfig({
             regex: "^\\.{1,2}/(?:.*/)?assets/",
             message: "assets は相対パスではなく @/assets から import してください。",
           },
+          {
+            regex: "^(?:\\.\\./|\\./[^/]+/|@/).*\\.module\\.css$",
+            message: "CSS Modules は同じ階層のファイルだけ import してください。",
+          },
         ],
       },
     ],
