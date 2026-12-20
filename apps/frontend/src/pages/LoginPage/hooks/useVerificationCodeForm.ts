@@ -40,8 +40,7 @@ export const useVerificationCodeForm = ({ onRestart }: UseVerificationCodeFormOp
 
   const resend = async () => {
     setIsResending(true);
-    const { error } = await signIn.mfa.sendEmailCode();
-    setIsResending(false);
+    const { error } = await signIn.mfa.sendEmailCode().finally(() => setIsResending(false));
     if (error) {
       showSnackbar({ status: "error", message: signInErrorMessage(error) });
       return;
