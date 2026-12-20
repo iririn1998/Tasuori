@@ -19,6 +19,11 @@ const apiError = (code: string): SignInResult => {
   return Promise.resolve({ error });
 };
 
+const complete = (): SignInResult => {
+  Object.assign(mocked(useSignIn)().signIn, { status: "complete" });
+  return ok();
+};
+
 const mockSignIn = (signIn: Record<string, unknown>) => {
   mocked(useSignIn).mockReturnValue({
     signIn: {
@@ -58,6 +63,21 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story();
+
+export const SignInComplete = meta.story({
+  beforeEach: () => {
+    mockSignIn({ password: fn(complete) });
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    const { signIn } = mocked(useSignIn)();
+    await waitFor(() => expect(signIn.finalize).toHaveBeenCalledOnce());
+    await expect(signIn.password).toHaveBeenCalledExactlyOnceWith({
+      emailAddress: "user@example.com",
+      password: "password123",
+    });
+  },
+});
 
 export const Pending = meta.story({
   beforeEach: () => {
@@ -131,6 +151,19 @@ export const VerificationCode = meta.story({
     await expect(firstDigit).toHaveAccessibleDescription(
       /user@example\.com に確認コードを送信しました/,
     );
+  },
+});
+
+export const VerificationCodeComplete = meta.story({
+  beforeEach: () => {
+    needsVerification({ verifyEmailCode: fn(complete) });
+  },
+  play: async (context) => {
+    await fillCredentials(context);
+    await typeCode(context, "123456");
+    const { signIn } = mocked(useSignIn)();
+    await waitFor(() => expect(signIn.finalize).toHaveBeenCalledOnce());
+    await expect(signIn.mfa.verifyEmailCode).toHaveBeenCalledExactlyOnceWith({ code: "123456" });
   },
 });
 
