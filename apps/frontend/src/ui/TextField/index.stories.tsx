@@ -1,3 +1,4 @@
+import { expect } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { TextField } from "./index.tsx";
 
@@ -18,4 +19,23 @@ export const Invalid = meta.story({
 
 export const Disabled = meta.story({
   args: { isDisabled: true, defaultValue: "田中" },
+});
+
+export const Password = meta.story({
+  args: { label: "パスワード", type: "password", defaultValue: "password123" },
+  play: async ({ canvas, userEvent }) => {
+    const input = canvas.getByLabelText("パスワード");
+    await expect(input).toHaveAttribute("type", "password");
+    await userEvent.click(canvas.getByRole("button", { name: "パスワードを表示する" }));
+    await expect(input).toHaveAttribute("type", "text");
+    await userEvent.click(canvas.getByRole("button", { name: "パスワードを隠す" }));
+    await expect(input).toHaveAttribute("type", "password");
+  },
+});
+
+export const PasswordDisabled = meta.story({
+  args: { label: "パスワード", type: "password", isDisabled: true, defaultValue: "password123" },
+  play: async ({ canvas }) => {
+    await expect(canvas.getByRole("button", { name: "パスワードを表示する" })).toBeDisabled();
+  },
 });
