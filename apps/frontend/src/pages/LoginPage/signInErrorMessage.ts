@@ -24,6 +24,9 @@ export const defaultSignInErrorMessage =
   "ログインできませんでした。時間をおいて再度お試しください。";
 
 export const signInErrorMessage = (error: unknown): string => {
+  if (!error) {
+    return defaultSignInErrorMessage;
+  }
   const code = isClerkAPIResponseError(error) ? error.errors[0]?.code : undefined;
   return (code && messages.get(code)) || defaultSignInErrorMessage;
 };

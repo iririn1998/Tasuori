@@ -25,4 +25,8 @@ describe("signInErrorMessage", () => {
   it("Clerk の API エラーでなければ、既定の文言にする", () => {
     expect(signInErrorMessage(new Error("network"))).toBe(defaultSignInErrorMessage);
   });
+
+  it.each([null, undefined, ""])("エラーが %o なら、既定の文言にする", (error) => {
+    expect(signInErrorMessage(error)).toBe(defaultSignInErrorMessage);
+  });
 });
