@@ -10,3 +10,22 @@
 
 - コミットは可能な限り細かく行うこと
 - コミットメッセージは、適切な prefix をつけること
+
+## 実装について
+
+- 勝手な憶測で実装を行うのではなく、他と同じような実装を行うようにすること。
+
+### コマンドについて
+
+- 実装完了後には、以下のコマンドを実行してテスト・Linter・型チェックなどを行うようにし、エラーになっている場合は適切に修正すること。
+
+```
+<!-- frontend を変更した場合 -->
+pnpm -F frontend build
+pnpm -F frontend check
+pnpm -F frontend typecheck
+pnpm -F frontend test
+
+<!-- backend を変更した場合 -->
+pnpm -F backend build
+```
