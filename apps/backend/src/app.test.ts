@@ -24,5 +24,6 @@ describe("GET /api/me", () => {
     const res = await app.request("/api/me");
 
     expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "Unauthorized" });
   });
 });
