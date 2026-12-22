@@ -1,0 +1,24 @@
+.password-reset-card {
+  width: 100%;
+  padding: var(--space-32);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+
+  > .heading {
+    margin-bottom: var(--space-24);
+    font: var(--font-heading);
+  }
+}
+
+.password-reset-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+
+  > .submit {
+    width: 100%;
+    margin-top: var(--space-4);
+  }
+}
