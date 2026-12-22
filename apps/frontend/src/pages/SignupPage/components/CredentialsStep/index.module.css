@@ -1,0 +1,27 @@
+.signup-card {
+  width: 100%;
+  padding: var(--space-32);
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-card);
+
+  > .heading {
+    margin-bottom: var(--space-24);
+    font: var(--font-heading);
+  }
+}
+
+.signup-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-20);
+
+  > .actions {
+    margin-top: var(--space-4);
+  }
+
+  > .actions > .submit {
+    width: 100%;
+  }
+}
