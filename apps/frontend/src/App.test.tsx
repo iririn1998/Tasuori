@@ -27,12 +27,19 @@ const mockSession = (user: { firstName: string | null } | null) => {
 const expectPage = async (pathname: string, heading: string) => {
   await vi.waitFor(() => {
     expect(container.querySelector("h1")?.textContent).toBe(heading);
+    expect(window.location.pathname).toBe(pathname);
   });
-  expect(window.location.pathname).toBe(pathname);
 };
 
 let container: HTMLDivElement;
 let root: Root;
+
+// 画面の読み込み時間で waitFor がタイムアウトしないよう、先に読み込んでおく
+beforeAll(async () => {
+  await Promise.all(
+    Object.values(router.routesById).map(async (route) => router.loadRouteChunk(route)),
+  );
+});
 
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
