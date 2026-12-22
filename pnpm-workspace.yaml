@@ -6,7 +6,7 @@ catalogMode: strict
 catalog:
   unused: prune
   entries:
-    "@babel/core": ^8.1.5
+    "@babel/core": ^8.1.9
     "@clerk/hono": ^1.0.8
     "@clerk/react": ^6.22.3
     "@elecdeer/stylelint-rscss": ^2.0.0
