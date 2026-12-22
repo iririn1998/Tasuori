@@ -16,7 +16,7 @@ export const App = () => {
     }
   }, [isLoaded, isSignedIn, hasNickname]);
 
-  if (!isLoaded && !isAuthFailed) {
+  if (status === "loading") {
     return null;
   }
 

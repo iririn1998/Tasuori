@@ -87,6 +87,22 @@ describe("App", () => {
     await expectPage("/", "ホーム");
   });
 
+  it("ログアウトしたら、ログイン画面を表示する", async () => {
+    mockSession({ firstName: "たすおり" });
+    router.history.push("/");
+    await act(async () => root.render(<App />));
+    await expectPage("/", "ホーム");
+
+    // ログアウト中は、Clerk が読み込み済みのまま認証状態だけが一時的に未確定になる
+    mockClerk("ready");
+    await act(async () => root.render(<App />));
+    await act(async () => router.navigate({ href: "/login" }));
+
+    mockSession(null);
+    await act(async () => root.render(<App />));
+    await expectPage("/login", "ログイン");
+  });
+
   it("ログインしていなければ、設定画面を開いてもログイン画面を表示する", async () => {
     mockSession(null);
     router.history.push("/account-setup");
