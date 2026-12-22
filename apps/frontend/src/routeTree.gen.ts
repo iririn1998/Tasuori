@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as GuestRouteImport } from './routes/_guest'
+import { Route as AccountSetupRouteImport } from './routes/account-setup'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as GuestPasswordResetRouteImport } from './routes/_guest/password-reset'
@@ -22,6 +23,11 @@ const AuthenticatedRoute = AuthenticatedRouteImport.update({
 } as any)
 const GuestRoute = GuestRouteImport.update({
   id: '/_guest',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSetupRoute = AccountSetupRouteImport.update({
+  id: '/account-setup',
+  path: '/account-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -47,12 +53,14 @@ const GuestSignupRoute = GuestSignupRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
+  '/account-setup': typeof AccountSetupRoute
   '/login': typeof GuestLoginRoute
   '/password-reset': typeof GuestPasswordResetRoute
   '/signup': typeof GuestSignupRoute
 }
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
+  '/account-setup': typeof AccountSetupRoute
   '/login': typeof GuestLoginRoute
   '/password-reset': typeof GuestPasswordResetRoute
   '/signup': typeof GuestSignupRoute
@@ -61,6 +69,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
+  '/account-setup': typeof AccountSetupRoute
   '/_guest/login': typeof GuestLoginRoute
   '/_guest/password-reset': typeof GuestPasswordResetRoute
   '/_guest/signup': typeof GuestSignupRoute
@@ -68,13 +77,14 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/password-reset' | '/signup'
+  fullPaths: '/' | '/account-setup' | '/login' | '/password-reset' | '/signup'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/password-reset' | '/signup'
+  to: '/' | '/account-setup' | '/login' | '/password-reset' | '/signup'
   id:
     | '__root__'
     | '/_authenticated'
     | '/_guest'
+    | '/account-setup'
     | '/_guest/login'
     | '/_guest/password-reset'
     | '/_guest/signup'
@@ -84,6 +94,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthenticatedRoute: typeof AuthenticatedRouteWithChildren
   GuestRoute: typeof GuestRouteWithChildren
+  AccountSetupRoute: typeof AccountSetupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -100,6 +111,13 @@ declare module '@tanstack/react-router' {
       path: ''
       fullPath: '/'
       preLoaderRoute: typeof GuestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account-setup': {
+      id: '/account-setup'
+      path: '/account-setup'
+      fullPath: '/account-setup'
+      preLoaderRoute: typeof AccountSetupRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -162,6 +180,7 @@ const GuestRouteWithChildren = GuestRoute._addFileChildren(GuestRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRoute: AuthenticatedRouteWithChildren,
   GuestRoute: GuestRouteWithChildren,
+  AccountSetupRoute: AccountSetupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

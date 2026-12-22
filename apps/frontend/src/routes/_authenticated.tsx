@@ -6,6 +6,9 @@ export const Route = createFileRoute("/_authenticated")({
     if (!context.isSignedIn) {
       throw redirect({ to: "/login" });
     }
+    if (!context.hasNickname) {
+      throw redirect({ to: "/account-setup" });
+    }
   },
   component: AppLayout,
 });

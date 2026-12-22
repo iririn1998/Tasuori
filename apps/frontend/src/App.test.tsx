@@ -1,13 +1,34 @@
 import { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { useAuth, useClerk } from "@clerk/react";
+import { useAuth, useClerk, useUser } from "@clerk/react";
 import { App } from "./App.tsx";
+import { router } from "./router.ts";
 
-vi.mock("@clerk/react", () => ({ useAuth: vi.fn(), useClerk: vi.fn() }));
+vi.mock("@clerk/react", () => ({
+  useAuth: vi.fn(),
+  useClerk: vi.fn(),
+  useSignIn: () => ({ signIn: {} }),
+  useUser: vi.fn(),
+}));
 
 const mockClerk = (status: ReturnType<typeof useClerk>["status"]) => {
   vi.mocked(useClerk).mockReturnValue({ status } as ReturnType<typeof useClerk>);
   vi.mocked(useAuth).mockReturnValue({ isLoaded: false } as ReturnType<typeof useAuth>);
+  vi.mocked(useUser).mockReturnValue({ isLoaded: false } as ReturnType<typeof useUser>);
+};
+
+const mockSession = (user: { firstName: string | null } | null) => {
+  mockClerk("ready");
+  const session = { isLoaded: true, isSignedIn: user !== null };
+  vi.mocked(useAuth).mockReturnValue(session as ReturnType<typeof useAuth>);
+  vi.mocked(useUser).mockReturnValue({ ...session, user } as ReturnType<typeof useUser>);
+};
+
+const expectPage = async (pathname: string, heading: string) => {
+  await vi.waitFor(() => {
+    expect(container.querySelector("h1")?.textContent).toBe(heading);
+  });
+  expect(window.location.pathname).toBe(pathname);
 };
 
 let container: HTMLDivElement;
@@ -39,5 +60,30 @@ describe("App", () => {
     await vi.waitFor(() => {
       expect(container.querySelector("h1")?.textContent).toBe("エラーが発生しました");
     });
+  });
+
+  it("ユーザー名が未設定なら設定画面を表示し、設定したらホームへ移る", async () => {
+    mockSession({ firstName: null });
+    router.history.push("/");
+    await act(async () => root.render(<App />));
+    await expectPage("/account-setup", "ユーザー名の設定");
+
+    mockSession({ firstName: "たすおり" });
+    await act(async () => root.render(<App />));
+    await expectPage("/", "ホーム");
+  });
+
+  it("ユーザー名が設定済みなら、設定画面を開いてもホームを表示する", async () => {
+    mockSession({ firstName: "たすおり" });
+    router.history.push("/account-setup");
+    await act(async () => root.render(<App />));
+    await expectPage("/", "ホーム");
+  });
+
+  it("ログインしていなければ、設定画面を開いてもログイン画面を表示する", async () => {
+    mockSession(null);
+    router.history.push("/account-setup");
+    await act(async () => root.render(<App />));
+    await expectPage("/login", "ログイン");
   });
 });

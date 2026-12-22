@@ -4,7 +4,7 @@ import { routeTree } from "./routeTree.gen.ts";
 
 export const router = createRouter({
   routeTree,
-  context: { isSignedIn: false, isAuthFailed: false },
+  context: { isSignedIn: false, hasNickname: false, isAuthFailed: false },
   defaultErrorComponent: InternalServerErrorPage,
 });
 

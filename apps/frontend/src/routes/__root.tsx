@@ -19,6 +19,7 @@ declare module "react-aria-components" {
 
 export type RouterContext = {
   isSignedIn: boolean;
+  hasNickname: boolean;
   isAuthFailed: boolean;
 };
 
