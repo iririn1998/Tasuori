@@ -1,7 +1,7 @@
 import { useSignIn } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
-import { finalizeSignIn } from "../finalizeSignIn.ts";
+import { finalizeSignIn } from "@/utils/finalizeSignIn.ts";
 import { loginSchema, type LoginValues } from "../schema/loginSchema.ts";
 import { signInErrorMessage } from "../signInErrorMessage.ts";
 

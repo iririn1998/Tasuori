@@ -7,7 +7,7 @@ import {
   type VerificationCodeValues,
 } from "@/schema/verificationCodeSchema.ts";
 import type { CodeFieldHandle } from "@/ui/CodeField/index.tsx";
-import { finalizeSignIn } from "../finalizeSignIn.ts";
+import { finalizeSignIn } from "@/utils/finalizeSignIn.ts";
 import { signInErrorMessage } from "../signInErrorMessage.ts";
 
 const defaultValues: VerificationCodeValues = { code: "" };
