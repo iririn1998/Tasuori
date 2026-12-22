@@ -56,3 +56,8 @@ catalog:
 # - esbuild（Storybook 経由で導入）: postinstall はバイナリ配置の最適化のみで、実行しなくても動作するため許可しない
 allowBuilds:
   esbuild: false
+
+# 脆弱性対応のための間接依存パッケージのバージョン上書き
+# - minimatch（Stryker 経由で導入）: @stryker-mutator/core 10.2.0 が修正版のない 10.2 系に固定しているため、修正版の 11 系に上書きする
+overrides:
+  "@stryker-mutator/core>minimatch": ^11.0.8
