@@ -33,7 +33,7 @@ catalog:
     css-modules-content-mapper: ^1.0.1
     destyle.css: ^4.0.1
     happy-dom: ^21.0.4
-    hono: ^5.0.2
+    hono: ^5.0.4
     lucide-react: ^1.94.0
     oxfmt: ^0.83.0
     oxlint: ^1.98.0
