@@ -51,5 +51,11 @@ export default defineConfig({
         "react/no-multi-comp": "off",
       },
     },
+    {
+      files: ["src/**/*.test.{ts,tsx}"],
+      rules: {
+        "max-lines": "off",
+      },
+    },
   ],
 });
