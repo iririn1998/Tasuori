@@ -1,9 +1,9 @@
 import { useId } from "react";
 import { Form } from "react-aria-components";
+import { PASSWORD_MIN_LENGTH } from "@/schema/newPasswordSchema.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
 import { useSignupForm } from "../../hooks/useSignupForm.ts";
-import { PASSWORD_MIN_LENGTH } from "../../schema/signupSchema.ts";
 import styles from "./index.module.css";
 
 type CredentialsStepProps = {

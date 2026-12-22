@@ -1,11 +1,8 @@
 import * as v from "valibot";
+import { emailSchema } from "@/schema/emailSchema.ts";
 
 export const loginSchema = v.object({
-  email: v.pipe(
-    v.string(),
-    v.nonEmpty("メールアドレスを入力してください。"),
-    v.email("メールアドレスの形式で入力してください。"),
-  ),
+  ...emailSchema.entries,
   password: v.pipe(v.string(), v.nonEmpty("パスワードを入力してください。")),
 });
 
