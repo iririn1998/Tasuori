@@ -53,12 +53,11 @@ const mockSignUp = (signUp: Record<string, unknown>) => {
   } as unknown as SignUpValue);
 };
 
-const fillCredentials = async (
-  { canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">,
-  nickname = "たすおり",
-) => {
-  await userEvent.type(await canvas.findByLabelText("ユーザー名"), nickname);
-  await userEvent.type(canvas.getByLabelText("メールアドレス"), "user@example.com");
+const fillCredentials = async ({
+  canvas,
+  userEvent,
+}: Pick<StoryContext, "canvas" | "userEvent">) => {
+  await userEvent.type(await canvas.findByLabelText("メールアドレス"), "user@example.com");
   await userEvent.type(canvas.getByLabelText("パスワード"), "password123");
   await userEvent.click(canvas.getByRole("button", { name: "登録する" }));
 };
@@ -89,25 +88,9 @@ export const SignUpComplete = meta.story({
     const { signUp } = mocked(useSignUp)();
     await waitFor(() => expect(signUp.finalize).toHaveBeenCalledOnce());
     await expect(signUp.password).toHaveBeenCalledExactlyOnceWith({
-      firstName: "たすおり",
       emailAddress: "user@example.com",
       password: "password123",
     });
-  },
-});
-
-export const NicknameWithSpaces = meta.story({
-  beforeEach: () => {
-    mockSignUp({ password: fn(complete) });
-  },
-  play: async (context) => {
-    await fillCredentials(context, " たす おり ");
-    const { signUp } = mocked(useSignUp)();
-    await waitFor(() =>
-      expect(signUp.password).toHaveBeenCalledExactlyOnceWith(
-        expect.objectContaining({ firstName: "たす おり" }),
-      ),
-    );
   },
 });
 
@@ -153,7 +136,6 @@ export const ValidationError = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(await canvas.findByLabelText("メールアドレス"), "user");
     await userEvent.click(canvas.getByRole("button", { name: "登録する" }));
-    await expect(canvas.getByText("ユーザー名を入力してください。")).toBeVisible();
     await expect(canvas.getByText("メールアドレスの形式で入力してください。")).toBeVisible();
     await expect(canvas.getByText("パスワードを入力してください。")).toBeVisible();
     await userEvent.type(canvas.getByLabelText("パスワード"), "1234567");
