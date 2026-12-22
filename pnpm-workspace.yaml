@@ -56,33 +56,3 @@ catalog:
 # - esbuild（Storybook 経由で導入）: postinstall はバイナリ配置の最適化のみで、実行しなくても動作するため許可しない
 allowBuilds:
   esbuild: false
-
-minimumReleaseAgeExclude:
-  - css-modules-content-mapper@1.0.1
-  - "@typescript/typescript-aix-ppc64@7.1.2"
-  - "@typescript/typescript-android-arm64@7.1.2"
-  - "@typescript/typescript-darwin-arm64@7.1.2"
-  - "@typescript/typescript-darwin-x64@7.1.2"
-  - "@typescript/typescript-freebsd-arm64@7.1.2"
-  - "@typescript/typescript-freebsd-x64@7.1.2"
-  - "@typescript/typescript-linux-arm64@7.1.2"
-  - "@typescript/typescript-linux-arm@7.1.2"
-  - "@typescript/typescript-linux-loong64@7.1.2"
-  - "@typescript/typescript-linux-mips64el@7.1.2"
-  - "@typescript/typescript-linux-ppc64@7.1.2"
-  - "@typescript/typescript-linux-riscv64@7.1.2"
-  - "@typescript/typescript-linux-s390x@7.1.2"
-  - "@typescript/typescript-linux-x64@7.1.2"
-  - "@typescript/typescript-netbsd-arm64@7.1.2"
-  - "@typescript/typescript-netbsd-x64@7.1.2"
-  - "@typescript/typescript-openbsd-arm64@7.1.2"
-  - "@typescript/typescript-openbsd-x64@7.1.2"
-  - "@typescript/typescript-sunos-x64@7.1.2"
-  - "@typescript/typescript-win32-arm64@7.1.2"
-  - "@typescript/typescript-win32-x64@7.1.2"
-  - typescript@7.1.2
-  - "@stryker-mutator/api@10.2.0"
-  - "@stryker-mutator/core@10.2.0"
-  - "@stryker-mutator/instrumenter@10.2.0"
-  - "@stryker-mutator/util@10.2.0"
-  - "@stryker-mutator/vitest-runner@10.2.0"
