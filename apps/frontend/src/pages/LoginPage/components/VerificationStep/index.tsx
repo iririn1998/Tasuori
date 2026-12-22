@@ -1,10 +1,10 @@
 import { useId } from "react";
 import { Form } from "react-aria-components";
+import { VERIFICATION_CODE_LENGTH } from "@/schema/verificationCodeSchema.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import { CodeField } from "@/ui/CodeField/index.tsx";
 import { TextButton } from "@/ui/TextButton/index.tsx";
 import { useVerificationCodeForm } from "../../hooks/useVerificationCodeForm.ts";
-import { VERIFICATION_CODE_LENGTH } from "../../schema/verificationCodeSchema.ts";
 import styles from "./index.module.css";
 
 type VerificationStepProps = {

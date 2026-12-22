@@ -2,12 +2,12 @@ import { useRef, useState } from "react";
 import { useSignIn } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
-import type { CodeFieldHandle } from "@/ui/CodeField/index.tsx";
-import { finalizeSignIn } from "../finalizeSignIn.ts";
 import {
   verificationCodeSchema,
   type VerificationCodeValues,
-} from "../schema/verificationCodeSchema.ts";
+} from "@/schema/verificationCodeSchema.ts";
+import type { CodeFieldHandle } from "@/ui/CodeField/index.tsx";
+import { finalizeSignIn } from "../finalizeSignIn.ts";
 import { signInErrorMessage } from "../signInErrorMessage.ts";
 
 const defaultValues: VerificationCodeValues = { code: "" };
