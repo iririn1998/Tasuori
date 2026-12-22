@@ -8,7 +8,7 @@ catalog:
   entries:
     "@babel/core": ^8.1.9
     "@clerk/hono": ^1.0.9
-    "@clerk/react": ^6.22.3
+    "@clerk/react": ^6.22.4
     "@elecdeer/stylelint-rscss": ^2.0.0
     "@fontsource-variable/noto-sans-jp": ^5.3.2
     "@hono/node-server": ^2.1.11
