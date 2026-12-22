@@ -1,11 +1,12 @@
 import { useSignUp } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
+import * as v from "valibot";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { finalizeSignUp } from "../finalizeSignUp.ts";
 import { signupSchema, type SignupValues } from "../schema/signupSchema.ts";
 import { signUpErrorMessage } from "../signUpErrorMessage.ts";
 
-const defaultValues: SignupValues = { email: "", password: "" };
+const defaultValues: SignupValues = { nickname: "", email: "", password: "" };
 
 type UseSignupFormOptions = {
   onVerificationRequired: () => void;
@@ -15,8 +16,8 @@ export const useSignupForm = ({ onVerificationRequired }: UseSignupFormOptions) 
   const { signUp } = useSignUp();
   const { showSnackbar } = useSnackbar();
 
-  const signUpWithPassword = async ({ email, password }: SignupValues) => {
-    const { error } = await signUp.password({ emailAddress: email, password });
+  const signUpWithPassword = async ({ nickname, email, password }: SignupValues) => {
+    const { error } = await signUp.password({ firstName: nickname, emailAddress: email, password });
     if (error) {
       return error;
     }
@@ -43,7 +44,7 @@ export const useSignupForm = ({ onVerificationRequired }: UseSignupFormOptions) 
     defaultValues,
     validationLogic: revalidateLogic(),
     validators: { onDynamic: signupSchema },
-    onSubmit: ({ value }) => onSubmit(value),
+    onSubmit: ({ value }) => onSubmit(v.parse(signupSchema, value)),
   });
 
   const isPending = useStore(form.store, (state) => state.isSubmitting);

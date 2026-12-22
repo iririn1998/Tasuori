@@ -27,6 +27,22 @@ export const CredentialsStep = ({ onVerificationRequired }: CredentialsStepProps
           void form.handleSubmit();
         }}
       >
+        <form.Field name="nickname">
+          {(field) => (
+            <TextField
+              name={field.name}
+              label="ユーザー名"
+              autoComplete="nickname"
+              autoFocus
+              isRequired
+              value={field.state.value}
+              onChange={field.handleChange}
+              onBlur={field.handleBlur}
+              isInvalid={!field.state.meta.isValid}
+              errorMessage={field.state.meta.errors[0]?.message}
+            />
+          )}
+        </form.Field>
         <form.Field name="email">
           {(field) => (
             <TextField
@@ -34,7 +50,6 @@ export const CredentialsStep = ({ onVerificationRequired }: CredentialsStepProps
               type="email"
               label="メールアドレス"
               autoComplete="email"
-              autoFocus
               isRequired
               value={field.state.value}
               onChange={field.handleChange}
