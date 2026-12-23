@@ -57,7 +57,19 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  name: "新規登録とパスワードの再設定へのリンクを表示する",
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("link", { name: "新規登録" })).toHaveAttribute(
+      "href",
+      "/signup",
+    );
+    await expect(canvas.getByRole("link", { name: "パスワードをお忘れの場合" })).toHaveAttribute(
+      "href",
+      "/password-reset",
+    );
+  },
+});
 
 export const Pending = meta.story({
   name: "ログイン中は、処理中と表示する",

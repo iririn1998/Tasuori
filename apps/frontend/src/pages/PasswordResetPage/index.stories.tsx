@@ -80,7 +80,15 @@ const meta = preview.meta({
   },
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  name: "ログイン画面に戻るリンクを表示する",
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("link", { name: "ログイン画面に戻る" })).toHaveAttribute(
+      "href",
+      "/login",
+    );
+  },
+});
 
 export const Pending = meta.story({
   name: "確認コードの送信中は、処理中と表示する",

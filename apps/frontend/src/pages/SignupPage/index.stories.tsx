@@ -73,11 +73,12 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  name: "パスワードに必要な文字数を案内する",
+  name: "パスワードに必要な文字数と、ログイン画面へのリンクを表示する",
   play: async ({ canvas }) => {
     await expect(await canvas.findByLabelText("パスワード")).toHaveAccessibleDescription(
       "8 文字以上で入力してください。",
     );
+    await expect(canvas.getByRole("link", { name: "ログイン" })).toHaveAttribute("href", "/login");
   },
 });
 
