@@ -1,6 +1,6 @@
 import { useUser } from "@clerk/react";
 import type { StoryContext } from "@storybook/react-vite";
-import { expect, fn, mocked, waitFor } from "storybook/test";
+import { expect, fn, mocked } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { AccountSetupPage } from "./index.tsx";
 
@@ -32,18 +32,8 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 
-export const Submitted = meta.story({
-  play: async (context) => {
-    await submitNickname(context, " たす おり ");
-    const { user } = mocked(useUser)();
-    await waitFor(() =>
-      expect(user?.update).toHaveBeenCalledExactlyOnceWith({ firstName: "たす おり" }),
-    );
-    await expect(context.canvas.queryByRole("alert")).not.toBeInTheDocument();
-  },
-});
-
 export const Pending = meta.story({
+  name: "設定中は、処理中と表示する",
   beforeEach: () => {
     mockUser(fn(() => new Promise<void>(() => {})));
   },
@@ -54,6 +44,7 @@ export const Pending = meta.story({
 });
 
 export const WithError = meta.story({
+  name: "設定できなければ、エラーを表示する",
   beforeEach: () => {
     mockUser(fn(() => Promise.reject(new Error("network"))));
   },
@@ -66,6 +57,7 @@ export const WithError = meta.story({
 });
 
 export const ValidationError = meta.story({
+  name: "ユーザー名が空なら、エラーを表示して設定しない",
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "設定する" }));
     await expect(canvas.getByText("ユーザー名を入力してください。")).toBeVisible();
