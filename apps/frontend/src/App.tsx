@@ -1,21 +1,13 @@
-import { useEffect } from "react";
-import { useAuth, useClerk, useUser } from "@clerk/react";
+import { useClerk } from "@clerk/react";
 import { RouterProvider } from "@tanstack/react-router";
+import { useRouterAuthContext } from "./hooks/useRouterAuthContext.ts";
 import { InternalServerErrorPage } from "./pages/InternalServerErrorPage/index.tsx";
 import { LoadingPage } from "./pages/LoadingPage/index.tsx";
 import { router } from "./router.ts";
 
 export const App = () => {
   const { status } = useClerk();
-  const { isLoaded, isSignedIn } = useAuth();
-  const { user } = useUser();
-  const hasNickname = Boolean(user?.firstName);
-
-  useEffect(() => {
-    if (isLoaded) {
-      void router.invalidate();
-    }
-  }, [isLoaded, isSignedIn, hasNickname]);
+  const context = useRouterAuthContext();
 
   if (status === "loading") {
     return <LoadingPage />;
@@ -25,7 +17,5 @@ export const App = () => {
     return <InternalServerErrorPage />;
   }
 
-  return (
-    <RouterProvider router={router} context={{ isSignedIn: isSignedIn ?? false, hasNickname }} />
-  );
+  return <RouterProvider router={router} context={context} />;
 };
