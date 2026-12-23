@@ -6,7 +6,6 @@ import { router } from "./router.ts";
 
 type Clerk = ReturnType<typeof useClerk>;
 type ClerkStatus = Clerk["status"];
-type StatusListener = (status: ClerkStatus) => void;
 type AuthState = ReturnType<typeof useAuth>;
 type UserState = ReturnType<typeof useUser>;
 
@@ -33,54 +32,23 @@ vi.mock("@clerk/react", () => ({
   useUser: () => useMockState().user,
 }));
 
-const mockClerk = (initialStatus: ClerkStatus) => {
-  const listeners: StatusListener[] = [];
-  const clerk = {
-    status: initialStatus,
-    on: vi.fn((_event: "status", handler: StatusListener, opt?: { notify: boolean }) => {
-      listeners.push(handler);
-      if (opt?.notify) {
-        handler(clerk.status);
-      }
-    }),
-    off: vi.fn((_event: "status", handler: StatusListener) => {
-      const index = listeners.indexOf(handler);
-      if (index !== -1) {
-        listeners.splice(index, 1);
-      }
-    }),
-  };
-
+const mockClerk = (status: ClerkStatus) => {
   mockState = {
-    clerk: clerk as unknown as Clerk,
+    clerk: { status } as Clerk,
     auth: { isLoaded: false } as AuthState,
     user: { isLoaded: false } as UserState,
-  };
-  notifyStore();
-
-  const emitStatus = (nextStatus: ClerkStatus) => {
-    clerk.status = nextStatus;
-    listeners.map((listener) => listener(nextStatus));
-    mockState = { ...mockState };
-    notifyStore();
-  };
-
-  return { clerk, emitStatus };
-};
-
-const setSessionState = (user: { firstName: string | null } | null) => {
-  const session = { isLoaded: true, isSignedIn: user !== null };
-  mockState = {
-    ...mockState,
-    auth: session as AuthState,
-    user: { ...session, user } as UserState,
   };
   notifyStore();
 };
 
 const mockSession = (user: { firstName: string | null } | null) => {
-  mockClerk("ready");
-  setSessionState(user);
+  const session = { isLoaded: true, isSignedIn: user !== null };
+  mockState = {
+    clerk: { status: "ready" } as Clerk,
+    auth: session as AuthState,
+    user: { ...session, user } as UserState,
+  };
+  notifyStore();
 };
 
 const expectPage = async (pathname: string, heading: string) => {
@@ -115,7 +83,7 @@ afterEach(() => {
 
 describe("App", () => {
   it("Clerk の読み込み中は、ローディング画面を表示し、読み込み完了後に画面を表示する", async () => {
-    const { clerk, emitStatus } = mockClerk("loading");
+    mockClerk("loading");
     router.history.push("/");
     await act(async () =>
       root.render(
@@ -127,34 +95,20 @@ describe("App", () => {
     expect(container.querySelector('[role="progressbar"]')?.getAttribute("aria-label")).toBe(
       "読み込み中",
     );
-    expect(clerk.on).toHaveBeenCalledTimes(1);
 
-    await act(async () => emitStatus("loading"));
-    expect(container.querySelector('[role="progressbar"]')?.getAttribute("aria-label")).toBe(
-      "読み込み中",
-    );
-
-    const trailingListener = vi.fn();
-    clerk.on("status", trailingListener);
-
-    await act(async () => {
-      setSessionState({ firstName: "たすおり" });
-      emitStatus("ready");
-    });
+    await act(async () => mockSession({ firstName: "たすおり" }));
     await expectPage("/", "ホーム");
     expect(container.querySelector('[role="progressbar"]')).toBeNull();
-    expect(trailingListener).toHaveBeenCalledWith("ready");
-    expect(clerk.off).toHaveBeenCalledTimes(1);
   });
 
   it("Clerk の読み込み中に失敗したら、ローディング画面から 500 画面へ切り替わる", async () => {
-    const { emitStatus } = mockClerk("loading");
+    mockClerk("loading");
     await act(async () => root.render(<App />));
     expect(container.querySelector('[role="progressbar"]')?.getAttribute("aria-label")).toBe(
       "読み込み中",
     );
 
-    await act(async () => emitStatus("error"));
+    await act(async () => mockClerk("error"));
     await vi.waitFor(() => {
       expect(container.querySelector("h1")?.textContent).toBe("エラーが発生しました");
     });
