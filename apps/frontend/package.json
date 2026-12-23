@@ -28,6 +28,7 @@
     "react": "catalog:",
     "react-aria-components": "catalog:",
     "react-dom": "catalog:",
+    "react-error-boundary": "catalog:",
     "valibot": "catalog:"
   },
   "devDependencies": {
