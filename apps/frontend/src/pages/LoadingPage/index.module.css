@@ -1,0 +1,9 @@
+.loading-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+
+  > .indicator > .mark {
+    display: block;
+  }
+}
