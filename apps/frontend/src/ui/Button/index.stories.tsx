@@ -9,6 +9,10 @@ const meta = preview.meta({
 
 export const Default = meta.story();
 
+export const Secondary = meta.story({
+  args: { variant: "secondary" },
+});
+
 export const Pending = meta.story({
   args: { isPending: true },
 });

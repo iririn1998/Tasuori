@@ -24,6 +24,22 @@
     transition-duration: 0ms;
   }
 
+  &[data-variant="secondary"] {
+    border: var(--border-width-thin) solid var(--color-border-strong);
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  &[data-variant="secondary"][data-hovered],
+  &[data-variant="secondary"]:any-link:hover {
+    background: var(--color-overlay-hovered);
+  }
+
+  &[data-variant="secondary"][data-pressed],
+  &[data-variant="secondary"]:any-link:active {
+    background: var(--color-overlay-pressed);
+  }
+
   &[data-focus-visible],
   &:any-link:focus-visible {
     outline: var(--border-width-thick) solid var(--color-focus);
