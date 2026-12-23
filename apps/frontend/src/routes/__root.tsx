@@ -21,7 +21,6 @@ declare module "react-aria-components" {
 export type RouterContext = {
   isSignedIn: boolean;
   hasNickname: boolean;
-  isAuthFailed: boolean;
 };
 
 const isExternalHref = (href: string): boolean => {
@@ -49,11 +48,8 @@ const RootLayout = () => {
 };
 
 export const Route = createRootRouteWithContext<RouterContext>()({
-  beforeLoad: ({ context }) => {
-    if (context.isAuthFailed) {
-      throw new Error("Clerk の読み込みに失敗しました。");
-    }
-  },
+  // beforeLoad がないと読み込み不要なルートとみなされ、初回の読み込み中に pendingComponent が表示されない
+  beforeLoad: () => {},
   component: RootLayout,
   pendingComponent: LoadingPage,
   pendingMs: 0,
