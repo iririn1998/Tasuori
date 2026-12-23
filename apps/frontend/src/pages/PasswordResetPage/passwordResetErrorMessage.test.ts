@@ -44,8 +44,8 @@ describe("passwordResetErrorMessage", () => {
     ["知らないエラーコード", apiError("unknown_code")],
     ["エラーコードのない API エラー", apiError()],
     ["API エラー以外のエラー", new Error("network")],
-    ["null", null],
-  ])("%s なら、既定の文言にする", (_, error) => {
+    ["空のエラー", null],
+  ])("%sなら、既定の文言にする", (_, error) => {
     expect(passwordResetErrorMessage(error)).toBe(
       "パスワードを再設定できませんでした。時間をおいて再度お試しください。",
     );
