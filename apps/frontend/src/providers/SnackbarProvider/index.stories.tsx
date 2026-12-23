@@ -82,7 +82,7 @@ export const MaxTen = meta.story({
 });
 
 export const CloseOnNavigate = meta.story({
-  name: "別の画面へ移動すると、表示中の通知をすべて閉じる",
+  name: "別の画面へ移動すると、表示中の通知を閉じ、移動後の通知は表示する",
   args: { status: "error", message: "通信エラーが発生しました。" },
   render: (args) => <ShowAndNavigateButtons {...args} />,
   play: async ({ canvas, userEvent }) => {
@@ -91,5 +91,8 @@ export const CloseOnNavigate = meta.story({
 
     await userEvent.click(canvas.getByRole("button", { name: "移動" }));
     await waitFor(() => expect(canvas.queryByRole("alert")).not.toBeInTheDocument());
+
+    await userEvent.click(canvas.getByRole("button", { name: "表示" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("通信エラーが発生しました。");
   },
 });
