@@ -1,0 +1,199 @@
+import { StrictMode, useSyncExternalStore } from "react";
+import { useAuth, useClerk, useSignIn, useUser } from "@clerk/react";
+import type { StoryContext } from "@storybook/react-vite";
+import { createMemoryHistory } from "@tanstack/react-router";
+import { expect, fn, mocked, waitFor } from "storybook/test";
+import preview from "../.storybook/preview.tsx";
+import { App } from "./App.tsx";
+import { router } from "./router.ts";
+
+type ClerkValue = ReturnType<typeof useClerk>;
+type AuthValue = ReturnType<typeof useAuth>;
+type UserValue = ReturnType<typeof useUser>;
+type SignInValue = ReturnType<typeof useSignIn>;
+type MockState = { clerk: ClerkValue; auth: AuthValue; user: UserValue };
+
+const storeListeners = new Set<() => void>();
+let mockState: MockState;
+
+const subscribeStore = (listener: () => void) => {
+  storeListeners.add(listener);
+  return () => storeListeners.delete(listener);
+};
+
+const setMockState = (state: MockState) => {
+  mockState = state;
+  for (const listener of storeListeners) {
+    listener();
+  }
+};
+
+const useMockState = () => useSyncExternalStore(subscribeStore, () => mockState);
+const useMockClerk = () => useMockState().clerk;
+const useMockAuth = () => useMockState().auth;
+const useMockUser = () => useMockState().user;
+
+const mockClerk = (status: ClerkValue["status"]) => {
+  setMockState({
+    clerk: { status } as ClerkValue,
+    auth: { isLoaded: false } as AuthValue,
+    user: { isLoaded: false } as UserValue,
+  });
+};
+
+const mockSession = (user: { firstName: string | null } | null) => {
+  const session = { isLoaded: true, isSignedIn: user !== null };
+  setMockState({
+    clerk: { status: "ready" } as ClerkValue,
+    auth: session as AuthValue,
+    user: { ...session, user } as UserValue,
+  });
+};
+
+const openPath = (path: string) => {
+  router.update({
+    ...router.options,
+    history: createMemoryHistory({ initialEntries: [path] }),
+  });
+};
+
+const expectPage = async (
+  canvas: StoryContext["canvas"],
+  { path, heading }: { path: string; heading: string },
+) => {
+  await waitFor(() => expect(router.state.location.pathname).toBe(path));
+  await expect(await canvas.findByRole("heading", { level: 1, name: heading })).toBeVisible();
+};
+
+const expectLoading = async (canvas: StoryContext["canvas"]) => {
+  await expect(await canvas.findByRole("progressbar", { name: "読み込み中" })).toBeVisible();
+};
+
+const meta = preview.meta({
+  component: App,
+  parameters: { layout: "fullscreen" },
+  beforeEach: async () => {
+    mocked(useClerk).mockImplementation(useMockClerk);
+    mocked(useAuth).mockImplementation(useMockAuth);
+    mocked(useUser).mockImplementation(useMockUser);
+    mocked(useSignIn).mockReturnValue({ signIn: {} } as SignInValue);
+    openPath("/");
+    // 画面の読み込み時間で待機がタイムアウトしないよう、先に読み込んでおく
+    await Promise.all(
+      Object.values(router.routesById).map(async (route) => router.loadRouteChunk(route)),
+    );
+  },
+});
+
+export const LoadingToHome = meta.story({
+  render: () => (
+    <StrictMode>
+      <App />
+    </StrictMode>
+  ),
+  beforeEach: () => {
+    mockClerk("loading");
+  },
+  play: async ({ canvas, canvasElement }) => {
+    await expectLoading(canvas);
+
+    const handleBlank = fn();
+    const observer = new MutationObserver(() => {
+      if (canvasElement.textContent === "") {
+        handleBlank();
+      }
+    });
+    observer.observe(canvasElement, { childList: true, subtree: true });
+
+    mockSession({ firstName: "たすおり" });
+    await expectPage(canvas, { path: "/", heading: "ホーム" });
+    observer.disconnect();
+    await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
+    await expect(handleBlank).not.toHaveBeenCalled();
+  },
+});
+
+export const LoadingToError = meta.story({
+  beforeEach: () => {
+    mockClerk("loading");
+  },
+  play: async ({ canvas }) => {
+    await expectLoading(canvas);
+
+    mockClerk("error");
+    await expect(
+      await canvas.findByRole("heading", { name: "エラーが発生しました" }),
+    ).toBeVisible();
+  },
+});
+
+export const LoadError = meta.story({
+  beforeEach: () => {
+    mockClerk("error");
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("heading", { name: "エラーが発生しました" }),
+    ).toBeVisible();
+  },
+});
+
+export const SignIn = meta.story({
+  beforeEach: () => {
+    mockSession(null);
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/login", heading: "ログイン" });
+
+    mockSession({ firstName: null });
+    await expectPage(canvas, { path: "/account-setup", heading: "ユーザー名の設定" });
+  },
+});
+
+export const SetNickname = meta.story({
+  beforeEach: () => {
+    mockSession({ firstName: null });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/account-setup", heading: "ユーザー名の設定" });
+
+    mockSession({ firstName: "たすおり" });
+    await expectPage(canvas, { path: "/", heading: "ホーム" });
+  },
+});
+
+export const SignOut = meta.story({
+  beforeEach: () => {
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/", heading: "ホーム" });
+
+    // ログアウト中は、Clerk が読み込み済みのまま認証状態だけが一時的に未確定になる
+    mockClerk("ready");
+    await router.navigate({ href: "/login" });
+
+    mockSession(null);
+    await expectPage(canvas, { path: "/login", heading: "ログイン" });
+  },
+});
+
+export const AccountSetupWithNickname = meta.story({
+  beforeEach: () => {
+    openPath("/account-setup");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/", heading: "ホーム" });
+  },
+});
+
+export const AccountSetupSignedOut = meta.story({
+  beforeEach: () => {
+    openPath("/account-setup");
+    mockSession(null);
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/login", heading: "ログイン" });
+  },
+});
