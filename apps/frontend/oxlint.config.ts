@@ -18,6 +18,15 @@ export default defineConfig({
     "react/rules-of-hooks": "error",
     "react/only-export-components": ["warn", { allowConstantExport: true }],
     "react/no-multi-comp": "error",
+    "react/no-unstable-nested-components": "error",
+    "react/no-array-index-key": "error",
+    "react/no-danger": "error",
+    "react/button-has-type": "error",
+    "react/hook-use-state": "error",
+    "react/jsx-boolean-value": "error",
+    "react/jsx-curly-brace-presence": "error",
+    "react/jsx-no-useless-fragment": "error",
+    "react/self-closing-comp": "error",
     "no-restricted-imports": [
       "error",
       {
