@@ -7,7 +7,13 @@ const meta = preview.meta({
   args: { label: "表示名" },
 });
 
-export const Default = meta.story();
+export const Default = meta.story({
+  name: "パスワード以外では、表示を切り替えるボタンを出さない",
+  play: async ({ canvas }) => {
+    await expect(canvas.getByLabelText("表示名")).toBeVisible();
+    await expect(canvas.queryByRole("button")).not.toBeInTheDocument();
+  },
+});
 
 export const WithDescription = meta.story({
   args: { description: "チームのメンバーに表示されます。" },
