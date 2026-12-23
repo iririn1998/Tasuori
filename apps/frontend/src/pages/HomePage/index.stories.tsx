@@ -7,6 +7,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  name: "見出しを表示する",
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("heading", { name: "ホーム" })).toBeVisible();
   },
