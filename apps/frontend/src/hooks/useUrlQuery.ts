@@ -1,4 +1,5 @@
 import { useNavigate, useSearch, type NavigateOptions } from "@tanstack/react-router";
+import { omitBy } from "es-toolkit";
 import * as v from "valibot";
 
 type QueryEntries = Record<string, v.OptionalSchema<v.GenericSchema, unknown>>;
@@ -17,8 +18,8 @@ const parseQuery = <TSchema extends QuerySchema>(
   }
   // URL は自由に書き換えられるため、不正な値はエラーにせず未指定として扱う
   const invalidKeys = new Set(result.issues.map((issue) => issue.path?.[0].key));
-  const validEntries = Object.entries(search).filter(([key]) => !invalidKeys.has(key));
-  return v.parse(schema, Object.fromEntries(validEntries));
+  const validSearch = omitBy(search, (_, key) => invalidKeys.has(key));
+  return v.parse(schema, validSearch);
 };
 
 export const useUrlQuery = <TSchema extends QuerySchema>(schema: TSchema) => {
