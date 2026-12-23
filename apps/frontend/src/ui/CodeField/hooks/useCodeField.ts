@@ -6,6 +6,7 @@ import {
   type KeyboardEvent,
   type MouseEvent,
 } from "react";
+import { clamp } from "es-toolkit";
 
 const toDigits = (text: string) => text.normalize("NFKC").replace(/\D/g, "");
 
@@ -21,7 +22,7 @@ export const useCodeField = ({ length, value, onChange, onComplete }: UseCodeFie
   const activeIndex = Math.min(value.length, length - 1);
 
   const focusAt = (index: number) => {
-    inputRefs.current[Math.min(Math.max(index, 0), length - 1)]?.focus();
+    inputRefs.current[clamp(index, 0, length - 1)]?.focus();
   };
 
   const commit = (next: string, focusIndex: number) => {
