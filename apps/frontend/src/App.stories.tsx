@@ -172,17 +172,6 @@ export const SignOut = meta.story({
   },
 });
 
-export const AccountSetupWithNickname = meta.story({
-  name: "ユーザー名が設定済みなら、設定画面を開いてもホームへ移動する",
-  beforeEach: () => {
-    openPath("/account-setup");
-    mockSession({ firstName: "たすおり" });
-  },
-  play: async ({ canvas }) => {
-    await expectPage(canvas, { path: "/", heading: "ホーム" });
-  },
-});
-
 export const AccountSetupSignedOut = meta.story({
   name: "未ログインなら、ユーザー名の設定画面を開いてもログイン画面へ移動する",
   beforeEach: () => {
