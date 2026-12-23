@@ -9,6 +9,8 @@ const meta = preview.meta({
 
 export const Default = meta.story({
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("progressbar", { name: "読み込み中" })).toBeVisible();
+    const indicator = await canvas.findByRole("progressbar", { name: "読み込み中" });
+    await expect(indicator).toBeVisible();
+    await expect(indicator).toHaveTextContent("読み込み中...");
   },
 });
