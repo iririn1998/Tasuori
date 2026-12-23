@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240"
+     role="img" aria-labelledby="human-404-title" xml:lang="ja" fill="none"
+     stroke="#000" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">
+  <title id="human-404-title">虫眼鏡を手に、身を乗り出して探す人</title>
+  <style>
+    @keyframes human-404-peek {
+      0%, 10%, 92%, 100% { transform: rotate(0); }
+      32%, 50% { transform: rotate(6deg); }
+      69%, 78% { transform: rotate(-3deg); }
+    }
+    @keyframes human-404-scan {
+      0%, 16%, 90%, 100% { transform: rotate(0); }
+      37%, 53% { transform: rotate(12deg); }
+      71% { transform: rotate(-3deg); }
+    }
+    @keyframes human-404-wonder {
+      0%, 22%, 100% { transform: translateY(0); }
+      45% { transform: translateY(7px) rotate(9deg); }
+      70% { transform: translateY(-5px) rotate(-8deg); }
+    }
+    @keyframes human-404-blink {
+      0%, 55%, 61%, 100% { transform: scaleY(1); }
+      58% { transform: scaleY(.26); }
+    }
+    .human-404-search { transform-origin: 115px 174px; animation: human-404-peek 3.6s ease-in-out infinite; }
+    .human-404-lens { transform-origin: 196.5px 153px; animation: human-404-scan 3.6s ease-in-out infinite; }
+    .human-404-question { transform-origin: 219px 37px; animation: human-404-wonder 3.6s ease-in-out infinite; }
+    .human-404-eyes { transform-origin: 11px -29px; animation: human-404-blink 3.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .human-404-motion { animation: none; }
+    }
+  </style>
+  <path d="M115 174Q111 192 121 211Q130 206 140 209"/>
+  <g class="human-404-motion human-404-search">
+    <path d="M81 159.1Q60 186 32 173Q37 163 33 156"/>
+    <path d="M76.5 120Q53 125 33 108M150 146Q176 161 202.5 153"/>
+    <path d="M111 111Q96 108 79 110L74 131L88 133L69 152Q96 169 128 178L133 148L143 155L158 136L143 125"/>
+    <path d="M106 137L111 146L127 138"/>
+    <g transform="translate(124 119) rotate(23)">
+      <path d="M0 0Q-28 0 -39 -20C-58 -16 -63 -42 -47 -41C-59 -69 -34 -91 -12 -88C-2 -104 24 -104 34 -90C56 -90 68 -65 51 -48C57 -21 37 0 0 0Z"/>
+      <path d="M-47 -41Q-39 -41 -37 -33Q-22 -39 -18 -62Q-11 -52 10 -54Q6 -61 7 -68Q23 -51 51 -48"/>
+      <path d="M9 -15H16"/>
+      <path class="human-404-motion human-404-eyes" stroke-width="6.3" d="M-7 -31v4M29 -31v4"/>
+    </g>
+    <g transform="translate(6 0)">
+      <g class="human-404-motion human-404-lens">
+        <circle cx="247" cy="110" r="33"/>
+        <path d="M220.6 129.8L185 164Q180 169 185 173Q189 176 194 171L228.5 137.4"/>
+        <path d="M226 107Q227 96 239 91" stroke-width="3.5"/>
+      </g>
+    </g>
+  </g>
+  <g transform="translate(20 3) rotate(15 219 37)">
+    <g class="human-404-motion human-404-question">
+      <path d="M209 27C209 10 234 11 230 28C228 36 219 33 219 42M219 53V54"/>
+    </g>
+  </g>
+</svg>

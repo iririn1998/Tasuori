@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="240" viewBox="0 0 320 240"
+     role="img" aria-labelledby="human-500-title" xml:lang="ja" fill="none"
+     stroke="#000" stroke-width="3.7" stroke-linecap="round" stroke-linejoin="round">
+  <title id="human-500-title">抜けたプラグを見て頭をかく人</title>
+  <style>
+    @keyframes human-500-tilt {
+      0%, 12%, 85%, 100% { transform: skewX(0deg); }
+      32%, 67% { transform: skewX(-4deg); }
+    }
+    @keyframes human-500-scratch {
+      0%, 30%, 47%, 64%, 100% { transform: rotate(0); }
+      38%, 55% { transform: rotate(17deg); }
+    }
+    @keyframes human-500-blink {
+      0%, 20%, 26%, 100% { transform: scaleY(1); }
+      23% { transform: scaleY(.26); }
+    }
+    @keyframes human-500-tip {
+      0%, 10%, 87%, 100% { transform: rotate(0); }
+      30%, 60% { transform: rotate(10deg); }
+      75% { transform: rotate(-4deg); }
+    }
+    @keyframes human-500-flash {
+      0%, 8%, 70%, 100% { transform: scale(1); }
+      17%, 63% { transform: scale(0); }
+    }
+    .human-500-body { transform-origin: 229px 140px; animation: human-500-tilt 3.6s ease-in-out infinite; }
+    .human-500-hand { transform-origin: 79px 133px; animation: human-500-scratch 3.6s ease-in-out infinite; }
+    .human-500-eyes { transform-origin: 11px -29px; animation: human-500-blink 3.6s ease-in-out infinite; }
+    .human-500-plug { transform-origin: 229px 140px; animation: human-500-tip 3.6s ease-in-out infinite; }
+    .human-500-lines { transform-origin: 256px 64px; animation: human-500-flash 3.6s ease-out infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .human-500-motion { animation: none; }
+    }
+  </style>
+  <path d="M102 169Q91 187 93 207Q83 204 74 210M136 169Q149 186 148 208Q159 204 168 209"/>
+  <g class="human-500-motion human-500-body">
+    <path d="M105 116Q86 118 75 123L83 143L94 139Q92 154 87 168Q120 172 153 168Q151 150 147 139L162 147L170 128L139 121"/>
+    <path d="M116 142L123 149L135 135"/>
+    <path class="human-500-motion human-500-hand" d="M79 133C39 130 22 92 58 69"/>
+    <path d="M166 137.5Q193 166 229 140"/>
+    <g transform="translate(120 120) rotate(9)">
+      <path d="M0 0Q-28 0 -39 -20C-58 -16 -63 -42 -47 -41C-59 -69 -34 -91 -12 -88C-2 -104 24 -104 34 -90C56 -90 68 -65 51 -48C57 -21 37 0 0 0Z"/>
+      <path d="M-47 -41Q-39 -41 -37 -33Q-22 -39 -18 -62Q-11 -52 10 -54Q6 -61 7 -68Q23 -51 51 -48"/>
+      <path d="M-14 -39Q-8 -39 -4 -44M23 -42Q27 -38 33 -38" stroke-width="3.4"/>
+      <path d="M5 -13Q11 -18 17 -13"/>
+      <path class="human-500-motion human-500-eyes" stroke-width="6.3" d="M-7 -31v4M29 -31v4"/>
+    </g>
+  </g>
+  <path d="M229 140C210 186 236 215 258 199C278 185 254 169 245 184C237 199 266 210 292 205"/>
+  <g class="human-500-motion human-500-plug">
+    <g transform="translate(229 140) rotate(27)">
+      <path d="M0 0V-10M-6 -11V-18H6V-11Z"/>
+      <path d="M-17 -42H17L16 -30Q15 -18 4 -18H-4Q-15 -18 -16 -30Z"/>
+      <path d="M-8 -42V-56M8 -42V-56"/>
+    </g>
+    <g class="human-500-motion human-500-lines">
+      <path d="M236 66L232 53M255 64L261 45M273 76L287 67"/>
+    </g>
+  </g>
+</svg>
