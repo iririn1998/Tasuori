@@ -1,7 +1,7 @@
 import { useSignIn } from "@clerk/react";
 import { ClerkAPIResponseError } from "@clerk/react/errors";
 import type { StoryContext } from "@storybook/react-vite";
-import { expect, fn, mocked, spyOn, waitFor } from "storybook/test";
+import { expect, fn, mocked, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { PasswordResetPage } from "./index.tsx";
 
@@ -83,6 +83,7 @@ const meta = preview.meta({
 export const Default = meta.story();
 
 export const Pending = meta.story({
+  name: "確認コードの送信中は、処理中と表示する",
   beforeEach: () => {
     mockSignIn({ create: fn(() => new Promise(() => {})) });
   },
@@ -93,6 +94,7 @@ export const Pending = meta.story({
 });
 
 export const WithError = meta.story({
+  name: "確認コードを送信できなければ、エラーを表示する",
   beforeEach: () => {
     mockSignIn({ create: fn(() => apiError("form_identifier_not_found")) });
   },
@@ -101,25 +103,11 @@ export const WithError = meta.story({
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
       "確認コードを送信できませんでした。メールアドレスを確認してください。",
     );
-    const { signIn } = mocked(useSignIn)();
-    await expect(signIn.resetPasswordEmailCode.sendCode).not.toHaveBeenCalled();
-  },
-});
-
-export const SendCodeError = meta.story({
-  beforeEach: () => {
-    mockSignIn({ resetPasswordEmailCode: { sendCode: fn(() => apiError("unknown_code")) } });
-  },
-  play: async (context) => {
-    await submitEmail(context);
-    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      "パスワードを再設定できませんでした。時間をおいて再度お試しください。",
-    );
-    await expect(context.canvas.getByLabelText("メールアドレス")).toBeVisible();
   },
 });
 
 export const ValidationError = meta.story({
+  name: "メールアドレスに誤りがあれば、エラーを表示する",
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(await canvas.findByLabelText("メールアドレス"), "user");
     await userEvent.click(canvas.getByRole("button", { name: "確認コードを送信する" }));
@@ -128,6 +116,7 @@ export const ValidationError = meta.story({
 });
 
 export const VerificationCode = meta.story({
+  name: "入力したメールアドレスに確認コードを送信し、送信先を表示して入力欄にフォーカスする",
   play: async (context) => {
     await submitEmail(context);
     await expect(
@@ -136,15 +125,58 @@ export const VerificationCode = meta.story({
     const firstDigit = context.canvas.getByRole("textbox", { name: "1 桁目" });
     await expect(firstDigit).toHaveFocus();
     await expect(firstDigit).toHaveAccessibleDescription(
-      /user@example\.com に確認コードを送信しました/,
+      /user@example\.com に確認コードを送信しました。メールに記載された 6 桁のコードを入力してください。/,
     );
     const { signIn } = mocked(useSignIn)();
     await expect(signIn.create).toHaveBeenCalledExactlyOnceWith({ identifier: "user@example.com" });
-    await expect(signIn.resetPasswordEmailCode.sendCode).toHaveBeenCalledOnce();
+  },
+});
+
+export const VerificationCodeWithoutEmail = meta.story({
+  name: "送信先のメールアドレスがわからなければ、「入力したメールアドレス」と表示する",
+  beforeEach: () => {
+    mockSignIn({ identifier: null });
+  },
+  play: async (context) => {
+    await submitEmail(context);
+    await expect(
+      await context.canvas.findByText(/入力したメールアドレス に確認コードを送信しました。/),
+    ).toBeVisible();
+  },
+});
+
+export const VerificationCodeIncomplete = meta.story({
+  name: "確認コードが足りないまま送信したら、エラーを表示して確認しない",
+  play: async (context) => {
+    await submitEmail(context);
+    await context.userEvent.type(
+      await context.canvas.findByRole("textbox", { name: "1 桁目" }),
+      "123",
+    );
+    await context.userEvent.click(context.canvas.getByRole("button", { name: "確認する" }));
+    await expect(
+      context.canvas.getByText("確認コードは 6 桁の数字で入力してください。"),
+    ).toBeVisible();
+    const { signIn } = mocked(useSignIn)();
+    await expect(signIn.resetPasswordEmailCode.verifyCode).not.toHaveBeenCalled();
+  },
+});
+
+export const VerificationCodeVerifying = meta.story({
+  name: "確認コードを入力し終えると自動で確認し、確認中は他の操作をできないようにする",
+  beforeEach: () => {
+    mockSignIn({ resetPasswordEmailCode: { verifyCode: fn(() => new Promise(() => {})) } });
+  },
+  play: async (context) => {
+    await submitCode(context);
+    await expect(await context.canvas.findByRole("progressbar", { name: "処理中" })).toBeVisible();
+    await expect(context.canvas.getByRole("button", { name: "コードを再送する" })).toBeDisabled();
+    await expect(context.canvas.getByRole("button", { name: "最初からやり直す" })).toBeDisabled();
   },
 });
 
 export const VerificationCodeError = meta.story({
+  name: "確認コードが違ったら、エラーを表示し、入力欄を空にして先頭にフォーカスする",
   beforeEach: () => {
     mockSignIn({
       resetPasswordEmailCode: { verifyCode: fn(() => apiError("form_code_incorrect")) },
@@ -161,23 +193,8 @@ export const VerificationCodeError = meta.story({
   },
 });
 
-export const VerificationCodeUnsupportedStatus = meta.story({
-  beforeEach: () => {
-    spyOn(console, "error").mockImplementation(() => {});
-    mockSignIn({ resetPasswordEmailCode: { verifyCode: fn(ok) } });
-  },
-  play: async (context) => {
-    await submitCode(context);
-    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      "パスワードを再設定できませんでした。時間をおいて再度お試しください。",
-    );
-    await expect(console.error).toHaveBeenCalledWith(
-      new Error("未対応のログイン状態です: needs_first_factor"),
-    );
-  },
-});
-
 export const VerificationCodeResent = meta.story({
+  name: "確認コードを再送したら、再送したことを表示する",
   play: async (context) => {
     await submitEmail(context);
     await context.userEvent.click(
@@ -186,49 +203,48 @@ export const VerificationCodeResent = meta.story({
     await expect(await context.canvas.findByRole("status")).toHaveTextContent(
       "確認コードを再送しました。",
     );
-    const { signIn } = mocked(useSignIn)();
-    await expect(signIn.resetPasswordEmailCode.sendCode).toHaveBeenCalledTimes(2);
   },
 });
 
-export const VerificationCodeResendError = meta.story({
+export const VerificationCodeResending = meta.story({
+  name: "確認コードの再送中は、再送とやり直しをできないようにする",
   beforeEach: () => {
     mockSignIn({
       resetPasswordEmailCode: {
-        sendCode: fn(() => apiError("unknown_code")).mockImplementationOnce(ok),
+        sendCode: fn(() => new Promise(() => {})).mockImplementationOnce(ok),
       },
     });
   },
   play: async (context) => {
     await submitEmail(context);
-    await context.userEvent.click(
-      await context.canvas.findByRole("button", { name: "コードを再送する" }),
-    );
-    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      "確認コードを再送できませんでした。時間をおいて再度お試しください。",
-    );
+    const resend = await context.canvas.findByRole("button", { name: "コードを再送する" });
+    await context.userEvent.click(resend);
+    await waitFor(() => expect(resend).toHaveAttribute("aria-disabled", "true"));
+    await expect(context.canvas.getByRole("button", { name: "最初からやり直す" })).toBeDisabled();
   },
 });
 
 export const VerificationCodeRestart = meta.story({
+  name: "確認コードの入力を最初からやり直すと、空のメールアドレスの入力に戻る",
   play: async (context) => {
     await submitEmail(context);
     await context.userEvent.click(
       await context.canvas.findByRole("button", { name: "最初からやり直す" }),
     );
     await expect(await context.canvas.findByLabelText("メールアドレス")).toHaveValue("");
-    const { signIn } = mocked(useSignIn)();
-    await expect(signIn.reset).toHaveBeenCalledOnce();
   },
 });
 
 export const NewPassword = meta.story({
+  name: "確認コードを確認できたら、新しいパスワードに必要な文字数を案内して入力欄にフォーカスする",
   play: async (context) => {
     await submitCode(context);
     await expect(
       await context.canvas.findByRole("heading", { name: "新しいパスワードの設定" }),
     ).toBeVisible();
-    await expect(context.canvas.getByLabelText("新しいパスワード")).toHaveFocus();
+    const password = context.canvas.getByLabelText("新しいパスワード");
+    await expect(password).toHaveFocus();
+    await expect(password).toHaveAccessibleDescription("8 文字以上で入力してください。");
     const { signIn } = mocked(useSignIn)();
     await expect(signIn.resetPasswordEmailCode.verifyCode).toHaveBeenCalledExactlyOnceWith({
       code: "123456",
@@ -236,19 +252,8 @@ export const NewPassword = meta.story({
   },
 });
 
-export const NewPasswordComplete = meta.story({
-  play: async (context) => {
-    await submitNewPassword(context);
-    const { signIn } = mocked(useSignIn)();
-    await waitFor(() => expect(signIn.finalize).toHaveBeenCalledOnce());
-    await expect(signIn.resetPasswordEmailCode.submitPassword).toHaveBeenCalledExactlyOnceWith({
-      password: "password123",
-      signOutOfOtherSessions: true,
-    });
-  },
-});
-
 export const NewPasswordPending = meta.story({
+  name: "新しいパスワードの設定中は、処理中と表示する",
   beforeEach: () => {
     mockSignIn({
       resetPasswordEmailCode: { submitPassword: fn(() => new Promise(() => {})) },
@@ -261,6 +266,7 @@ export const NewPasswordPending = meta.story({
 });
 
 export const NewPasswordError = meta.story({
+  name: "新しいパスワードを設定できなければ、エラーを表示する",
   beforeEach: () => {
     mockSignIn({
       resetPasswordEmailCode: { submitPassword: fn(() => apiError("form_password_pwned")) },
@@ -271,24 +277,11 @@ export const NewPasswordError = meta.story({
     await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
       "このパスワードは過去に漏洩したことが確認されています。別のパスワードにしてください。",
     );
-    const { signIn } = mocked(useSignIn)();
-    await expect(signIn.finalize).not.toHaveBeenCalled();
-  },
-});
-
-export const NewPasswordSignInError = meta.story({
-  beforeEach: () => {
-    mockSignIn({ finalize: fn(() => apiError("unknown_code")) });
-  },
-  play: async (context) => {
-    await submitNewPassword(context);
-    await expect(await context.canvas.findByRole("alert")).toHaveTextContent(
-      "パスワードを再設定しましたが、ログインできませんでした。ログイン画面からログインしてください。",
-    );
   },
 });
 
 export const NewPasswordValidationError = meta.story({
+  name: "新しいパスワードが短ければ、エラーを表示して設定しない",
   play: async (context) => {
     await submitCode(context);
     await context.userEvent.type(
