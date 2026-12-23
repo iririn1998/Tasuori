@@ -20,8 +20,7 @@ const messages = new Map([
   ],
 ]);
 
-export const defaultSignInErrorMessage =
-  "ログインできませんでした。時間をおいて再度お試しください。";
+const defaultSignInErrorMessage = "ログインできませんでした。時間をおいて再度お試しください。";
 
 export const signInErrorMessage = (
   error: unknown,

@@ -25,7 +25,7 @@ const messages = new Map([
   ["too_many_requests", "リクエストが多すぎます。しばらくしてから再度お試しください。"],
 ]);
 
-export const defaultPasswordResetErrorMessage =
+const defaultPasswordResetErrorMessage =
   "パスワードを再設定できませんでした。時間をおいて再度お試しください。";
 
 export const passwordResetErrorMessage = (
