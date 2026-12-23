@@ -1,48 +1,21 @@
-import {
-  Outlet,
-  createRootRouteWithContext,
-  useLocation,
-  useRouter,
-  type NavigateOptions,
-  type ToOptions,
-} from "@tanstack/react-router";
-import { I18nProvider, RouterProvider } from "react-aria-components";
+import { Outlet, createRootRouteWithContext, useLocation } from "@tanstack/react-router";
+import { I18nProvider } from "react-aria-components";
 import { LoadingPage } from "@/pages/LoadingPage/index.tsx";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
-
-declare module "react-aria-components" {
-  // oxlint-disable-next-line typescript/consistent-type-definitions -- ライブラリ側の型に宣言をマージするため、type ではなく interface にする必要がある
-  interface RouterConfig {
-    href: NonNullable<ToOptions["to"]> | (string & {});
-    routerOptions: Omit<NavigateOptions, keyof ToOptions>;
-  }
-}
 
 export type RouterContext = {
   isSignedIn: boolean;
   hasNickname: boolean;
 };
 
-const isExternalHref = (href: string): boolean => {
-  return href === "" || /^[a-zA-Z][a-zA-Z\d+.-]*:/.test(href) || href.startsWith("//");
-};
-
 const RootLayout = () => {
-  const router = useRouter();
   const pathname = useLocation({ select: (location) => location.pathname });
 
   return (
     <I18nProvider locale="ja-JP">
-      <RouterProvider
-        navigate={(to, options) => {
-          void router.navigate({ to, ...options });
-        }}
-        useHref={(href) => (isExternalHref(href) ? href : router.buildLocation({ to: href }).href)}
-      >
-        <SnackbarProvider resetKey={pathname}>
-          <Outlet />
-        </SnackbarProvider>
-      </RouterProvider>
+      <SnackbarProvider resetKey={pathname}>
+        <Outlet />
+      </SnackbarProvider>
     </I18nProvider>
   );
 };
