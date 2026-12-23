@@ -17,7 +17,7 @@ describe("nicknameSchema", () => {
     });
   });
 
-  it("50 文字まで通る", () => {
+  it("50 文字までは通り、51 文字以上なら 50 文字以内を求める", () => {
     expect(messagesOf({ nickname: "あ".repeat(50) })).toEqual([]);
     expect(messagesOf({ nickname: "あ".repeat(51) })).toEqual([
       "ユーザー名は 50 文字以内で入力してください。",
