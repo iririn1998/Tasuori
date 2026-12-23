@@ -82,7 +82,7 @@ afterEach(() => {
 });
 
 describe("App", () => {
-  it("Clerk の読み込み中は、ローディング画面を表示し、読み込み完了後に画面を表示する", async () => {
+  it("Clerk の読み込み中から画面を表示するまで、ローディング画面を表示し続ける", async () => {
     mockClerk("loading");
     router.history.push("/");
     await act(async () =>
@@ -96,9 +96,19 @@ describe("App", () => {
       "読み込み中",
     );
 
+    const handleBlank = vi.fn();
+    const observer = new MutationObserver(() => {
+      if (container.childElementCount === 0) {
+        handleBlank();
+      }
+    });
+    observer.observe(container, { childList: true, subtree: true });
+
     await act(async () => mockSession({ firstName: "たすおり" }));
     await expectPage("/", "ホーム");
+    observer.disconnect();
     expect(container.querySelector('[role="progressbar"]')).toBeNull();
+    expect(handleBlank).not.toHaveBeenCalled();
   });
 
   it("Clerk の読み込み中に失敗したら、ローディング画面から 500 画面へ切り替わる", async () => {

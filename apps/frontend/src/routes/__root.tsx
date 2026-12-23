@@ -7,6 +7,7 @@ import {
   type ToOptions,
 } from "@tanstack/react-router";
 import { I18nProvider, RouterProvider } from "react-aria-components";
+import { LoadingPage } from "@/pages/LoadingPage/index.tsx";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 
 declare module "react-aria-components" {
@@ -54,4 +55,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
     }
   },
   component: RootLayout,
+  pendingComponent: LoadingPage,
+  pendingMs: 0,
+  pendingMinMs: 0,
 });
