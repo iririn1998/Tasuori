@@ -22,6 +22,7 @@ export const Disabled = meta.story({
 });
 
 export const Password = meta.story({
+  name: "パスワードの表示と非表示を切り替える",
   args: { label: "パスワード", type: "password", defaultValue: "password123" },
   play: async ({ canvas, userEvent }) => {
     const input = canvas.getByLabelText("パスワード");
@@ -34,6 +35,7 @@ export const Password = meta.story({
 });
 
 export const PasswordDisabled = meta.story({
+  name: "無効なら、パスワードの表示も切り替えられない",
   args: { label: "パスワード", type: "password", isDisabled: true, defaultValue: "password123" },
   play: async ({ canvas }) => {
     await expect(canvas.getByRole("button", { name: "パスワードを表示する" })).toBeDisabled();
