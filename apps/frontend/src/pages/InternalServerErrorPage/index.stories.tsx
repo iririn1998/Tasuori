@@ -13,5 +13,6 @@ export const Default = meta.story({
       await canvas.findByRole("heading", { name: "エラーが発生しました" }),
     ).toBeVisible();
     await expect(canvas.getByRole("button", { name: "再読み込み" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "ホームに戻る" })).toHaveAttribute("href", "/");
   },
 });
