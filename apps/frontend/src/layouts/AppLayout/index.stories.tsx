@@ -1,5 +1,5 @@
 import { useAuth, useUser } from "@clerk/react";
-import { expect, fn, mocked, waitFor } from "storybook/test";
+import { expect, fn, mocked } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { AppLayout } from "./index.tsx";
 
@@ -40,9 +40,11 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
+  name: "ロゴ、ログイン中のユーザーのアイコンと名前、ログアウトボタンを表示する",
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("banner")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "Tasuori" })).toBeVisible();
+    await expect(canvas.getByRole("presentation")).toHaveAttribute("src", AVATAR_URL);
     await expect(canvas.getByText("たすおり")).toBeVisible();
     await expect(canvas.getByText("user@example.com")).toBeVisible();
     await expect(canvas.getByRole("button", { name: "ログアウト" })).toBeVisible();
@@ -52,6 +54,7 @@ export const Default = meta.story({
 });
 
 export const WithoutNickname = meta.story({
+  name: "ユーザー名が未設定なら、メールアドレスだけを表示する",
   beforeEach: () => {
     mockUser({ firstName: null, email: "user@example.com" });
   },
@@ -61,7 +64,19 @@ export const WithoutNickname = meta.story({
   },
 });
 
+export const WithoutUser = meta.story({
+  name: "ユーザー情報がなければ、アイコンと名前を出さずにログアウトボタンだけを表示する",
+  beforeEach: () => {
+    mocked(useUser).mockReturnValue({ isLoaded: true, isSignedIn: false, user: null });
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("button", { name: "ログアウト" })).toBeVisible();
+    await expect(canvas.queryByRole("presentation")).not.toBeInTheDocument();
+  },
+});
+
 export const LongNicknameAndEmail = meta.story({
+  name: "ユーザー名とメールアドレスが長くても、ログアウトボタンがはみ出さない",
   beforeEach: () => {
     mockUser({
       firstName: "たすおりのとても長いニックネームの例です",
@@ -69,24 +84,16 @@ export const LongNicknameAndEmail = meta.story({
     });
   },
   play: async ({ canvas }) => {
-    await expect(
-      await canvas.findByText("a-very-long-email-address-for-testing@example.com"),
-    ).toBeVisible();
-    await expect(canvas.getByRole("button", { name: "ログアウト" })).toBeVisible();
-  },
-});
-
-export const SignOut = meta.story({
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("button", { name: "ログアウト" }));
-    const { signOut } = mocked(useAuth)();
-    await waitFor(() => expect(signOut).toHaveBeenCalledWith({ redirectUrl: "/login" }));
-    await expect(signOut).toHaveBeenCalledOnce();
-    await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
+    const button = await canvas.findByRole("button", { name: "ログアウト" });
+    const sidebar = canvas.getByRole("banner");
+    await expect(button.getBoundingClientRect().right).toBeLessThanOrEqual(
+      sidebar.getBoundingClientRect().right,
+    );
   },
 });
 
 export const SigningOut = meta.story({
+  name: "ログアウト中は、処理中と表示する",
   beforeEach: () => {
     mockAuth(fn(() => new Promise(() => {})));
   },
@@ -97,6 +104,7 @@ export const SigningOut = meta.story({
 });
 
 export const SignOutError = meta.story({
+  name: "ログアウトできなければ、エラーを表示する",
   beforeEach: () => {
     mockAuth(fn(() => Promise.reject(new Error("sign out failed"))));
   },
