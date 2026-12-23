@@ -13,6 +13,10 @@ export const Secondary = meta.story({
   args: { variant: "secondary" },
 });
 
+export const Tertiary = meta.story({
+  args: { variant: "tertiary" },
+});
+
 export const Pending = meta.story({
   args: { isPending: true },
 });

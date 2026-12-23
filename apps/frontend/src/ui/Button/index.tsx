@@ -9,7 +9,7 @@ type ButtonProps<T extends ElementType> = Omit<
 > & {
   as?: T;
   className?: string;
-  variant?: "primary" | "secondary";
+  variant?: "primary" | "secondary" | "tertiary";
 };
 
 export const Button = <T extends ElementType = typeof DefaultButton>({

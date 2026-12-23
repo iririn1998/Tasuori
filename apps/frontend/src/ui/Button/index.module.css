@@ -40,6 +40,21 @@
     background: var(--color-overlay-pressed);
   }
 
+  &[data-variant="tertiary"] {
+    background: transparent;
+    color: var(--color-text);
+  }
+
+  &[data-variant="tertiary"][data-hovered],
+  &[data-variant="tertiary"]:any-link:hover {
+    background: var(--color-overlay-hovered);
+  }
+
+  &[data-variant="tertiary"][data-pressed],
+  &[data-variant="tertiary"]:any-link:active {
+    background: var(--color-overlay-pressed);
+  }
+
   &[data-focus-visible],
   &:any-link:focus-visible {
     outline: var(--border-width-thick) solid var(--color-focus);
