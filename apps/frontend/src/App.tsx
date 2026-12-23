@@ -1,29 +1,11 @@
-import { useEffect } from "react";
-import { useAuth, useClerk, useUser } from "@clerk/react";
-import { RouterProvider } from "@tanstack/react-router";
-import { router } from "./router.ts";
+import { Suspense } from "react";
+import { AppRouter } from "./AppRouter.tsx";
+import { LoadingPage } from "./pages/LoadingPage/index.tsx";
 
 export const App = () => {
-  const { status } = useClerk();
-  const { isLoaded, isSignedIn } = useAuth();
-  const { user } = useUser();
-  const hasNickname = Boolean(user?.firstName);
-  const isAuthFailed = status === "error";
-
-  useEffect(() => {
-    if (isLoaded) {
-      void router.invalidate();
-    }
-  }, [isLoaded, isSignedIn, hasNickname]);
-
-  if (status === "loading") {
-    return null;
-  }
-
   return (
-    <RouterProvider
-      router={router}
-      context={{ isSignedIn: isSignedIn ?? false, hasNickname, isAuthFailed }}
-    />
+    <Suspense fallback={<LoadingPage />}>
+      <AppRouter />
+    </Suspense>
   );
 };
