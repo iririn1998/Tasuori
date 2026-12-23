@@ -4,6 +4,7 @@ export default defineConfig({
   plugins: ["typescript", "oxc", "react"],
   options: {
     typeAware: true,
+    denyWarnings: true,
   },
   rules: {
     "prefer-arrow-callback": "error",
