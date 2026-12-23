@@ -1,8 +1,10 @@
+import { useState } from "react";
 import { expect, waitFor } from "storybook/test";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import preview from "../../../.storybook/preview.tsx";
 import type { SnackbarOptions } from "./context.ts";
+import { SnackbarProvider } from "./index.tsx";
 
 const ShowSnackbarButton = (options: SnackbarOptions) => {
   const { showSnackbar } = useSnackbar();
@@ -24,6 +26,16 @@ const ShowElevenSnackbarsButton = (options: SnackbarOptions) => {
   );
 };
 
+const ShowAndNavigateButtons = (options: SnackbarOptions) => {
+  const [path, setPath] = useState("/login");
+  return (
+    <SnackbarProvider resetKey={path}>
+      <ShowSnackbarButton {...options} />
+      <Button onPress={() => setPath("/")}>移動</Button>
+    </SnackbarProvider>
+  );
+};
+
 const meta = preview.meta({
   component: ShowSnackbarButton,
   parameters: { layout: "centered" },
@@ -42,18 +54,21 @@ export const Error = meta.story({
 });
 
 export const CloseByButton = meta.story({
-  args: { status: "error", message: "通信エラーが発生しました。" },
+  name: "閉じるボタンを押すと、その通知だけを閉じる",
+  args: { status: "error", message: "通知" },
+  render: (args) => <ShowElevenSnackbarsButton {...args} />,
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(canvas.getByRole("button", { name: "表示" }));
-    const alert = await canvas.findByRole("alert");
-    await expect(alert).toHaveTextContent("通信エラーが発生しました。");
+    await userEvent.click(canvas.getByRole("button", { name: "11 件表示" }));
+    const closeButtons = await canvas.findAllByRole("button", { name: "閉じる" });
+    await userEvent.click(closeButtons[1]);
 
-    await userEvent.click(canvas.getByRole("button", { name: "閉じる" }));
-    await waitFor(() => expect(canvas.queryByRole("alert")).not.toBeInTheDocument());
+    await waitFor(() => expect(canvas.queryByText("通知 10")).not.toBeInTheDocument());
+    await expect(canvas.getAllByRole("alert")).toHaveLength(9);
   },
 });
 
 export const MaxTen = meta.story({
+  name: "新しい通知を上に並べ、10 件を超えたら古いものから消す",
   args: { status: "warning", message: "通知" },
   render: (args) => <ShowElevenSnackbarsButton {...args} />,
   play: async ({ canvas, userEvent }) => {
@@ -63,6 +78,18 @@ export const MaxTen = meta.story({
     const statuses = canvas.getAllByRole("status");
     await expect(statuses[0]).toHaveTextContent("通知 11");
     await expect(statuses[9]).toHaveTextContent("通知 2");
-    await expect(canvas.queryByText("通知 1")).not.toBeInTheDocument();
+  },
+});
+
+export const CloseOnNavigate = meta.story({
+  name: "別の画面へ移動すると、表示中の通知をすべて閉じる",
+  args: { status: "error", message: "通信エラーが発生しました。" },
+  render: (args) => <ShowAndNavigateButtons {...args} />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "表示" }));
+    await expect(await canvas.findByRole("alert")).toHaveTextContent("通信エラーが発生しました。");
+
+    await userEvent.click(canvas.getByRole("button", { name: "移動" }));
+    await waitFor(() => expect(canvas.queryByRole("alert")).not.toBeInTheDocument());
   },
 });

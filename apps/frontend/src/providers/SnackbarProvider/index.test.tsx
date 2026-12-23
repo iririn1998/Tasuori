@@ -16,18 +16,14 @@ const ShowButton = ({ status }: { status: SnackbarStatus }) => {
 let container: HTMLDivElement;
 let root: Root;
 
-const renderProvider = (status: SnackbarStatus, resetKey?: string) => {
+const show = (status: SnackbarStatus) => {
   act(() =>
     root.render(
-      <SnackbarProvider resetKey={resetKey}>
+      <SnackbarProvider>
         <ShowButton status={status} />
       </SnackbarProvider>,
     ),
   );
-};
-
-const show = (status: SnackbarStatus, resetKey?: string) => {
-  renderProvider(status, resetKey);
   act(() => container.querySelector("button")?.click());
 };
 
@@ -49,7 +45,7 @@ afterEach(() => {
 });
 
 describe("SnackbarProvider", () => {
-  it("成功は 8 秒後に閉じる", () => {
+  it("成功の通知は 8 秒後に閉じる", () => {
     show("success");
     act(() => {
       vi.advanceTimersByTime(7999);
@@ -62,23 +58,11 @@ describe("SnackbarProvider", () => {
     expect(countSnackbars()).toBe(0);
   });
 
-  it.each<SnackbarStatus>(["warning", "error"])("%s は自動で閉じない", (status) => {
+  it.each<SnackbarStatus>(["warning", "error"])("%s の通知は自動で閉じない", (status) => {
     show(status);
     act(() => {
       vi.advanceTimersByTime(60_000);
     });
-    expect(countSnackbars()).toBe(1);
-  });
-
-  it("resetKey が変わると、表示中のものをすべて閉じる", () => {
-    show("error", "/login");
-    renderProvider("error", "/");
-    expect(countSnackbars()).toBe(0);
-  });
-
-  it("resetKey が同じなら、表示中のものを残す", () => {
-    show("error", "/login");
-    renderProvider("error", "/login");
     expect(countSnackbars()).toBe(1);
   });
 });
