@@ -3,7 +3,36 @@
   place-items: center;
   min-height: 100vh;
 
-  > .indicator > .mark {
-    display: block;
+  > .indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  > .indicator > .label {
+    font: var(--font-label);
+  }
+
+  > .indicator > .label > .character {
+    display: inline-block;
+    animation: loading-page-hop 1600ms ease-in-out infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+}
+
+@keyframes loading-page-hop {
+  0%,
+  30%,
+  100% {
+    transform: translateY(0);
+  }
+
+  15% {
+    color: var(--color-ribbon);
+    transform: translateY(calc(-1 * var(--space-6)));
   }
 }
