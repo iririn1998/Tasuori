@@ -235,6 +235,15 @@ export const Autofill = meta.story({
   },
 });
 
+export const EnterDigitsAtOnce = meta.story({
+  name: "空の桁に 2 桁分がまとめて入力されたら、両方の数字を取り込む",
+  play: async ({ canvas }) => {
+    await fireEvent.change(digit(canvas, 1), { target: { value: "12" } });
+    await expect(codeOf(canvas)).toBe("12");
+    await expect(digit(canvas, 3)).toHaveFocus();
+  },
+});
+
 export const ClickEmptyDigit = meta.story({
   name: "空の桁をクリックしても、次に入力する桁にフォーカスする",
   args: { value: "12" },
