@@ -183,6 +183,26 @@ export const AccountSetupSignedOut = meta.story({
   },
 });
 
+export const CloseSnackbarOnNavigate = meta.story({
+  name: "通知を表示したまま別の画面へ移動すると、通知を閉じる",
+  beforeEach: () => {
+    mocked(useSignIn).mockReturnValue({
+      signIn: { password: fn(() => Promise.resolve({ error: new Error("error") })) },
+    } as unknown as SignInValue);
+    mockSession(null);
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(await canvas.findByLabelText("メールアドレス"), "user@example.com");
+    await userEvent.type(canvas.getByLabelText("パスワード"), "password123");
+    await userEvent.click(canvas.getByRole("button", { name: "ログイン" }));
+    await expect(await canvas.findByRole("alert")).toBeVisible();
+
+    await userEvent.click(canvas.getByRole("link", { name: "パスワードをお忘れの場合" }));
+    await expectPage(canvas, { path: "/password-reset", heading: "パスワードの再設定" });
+    await waitFor(() => expect(canvas.queryByRole("alert")).not.toBeInTheDocument());
+  },
+});
+
 export const RenderError = meta.story({
   name: "画面の表示中にエラーが起きたら、エラー画面を表示する",
   beforeEach: () => {
