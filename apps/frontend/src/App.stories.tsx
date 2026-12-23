@@ -2,7 +2,7 @@ import { StrictMode, useSyncExternalStore } from "react";
 import { useAuth, useClerk, useSignIn, useUser } from "@clerk/react";
 import type { StoryContext } from "@storybook/react-vite";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { expect, fn, mocked, waitFor } from "storybook/test";
+import { expect, fn, mocked, spyOn, waitFor } from "storybook/test";
 import preview from "../.storybook/preview.tsx";
 import { App } from "./App.tsx";
 import { router } from "./router.ts";
@@ -86,6 +86,7 @@ const meta = preview.meta({
 });
 
 export const LoadingToHome = meta.story({
+  name: "認証状態を読み込み中は読み込み中と表示し、白画面を挟まずにホームへ切り替える",
   render: () => (
     <StrictMode>
       <App />
@@ -114,6 +115,7 @@ export const LoadingToHome = meta.story({
 });
 
 export const LoadingToError = meta.story({
+  name: "認証状態の読み込みに失敗したら、エラー画面に切り替える",
   beforeEach: () => {
     mockClerk("loading");
   },
@@ -127,18 +129,8 @@ export const LoadingToError = meta.story({
   },
 });
 
-export const LoadError = meta.story({
-  beforeEach: () => {
-    mockClerk("error");
-  },
-  play: async ({ canvas }) => {
-    await expect(
-      await canvas.findByRole("heading", { name: "エラーが発生しました" }),
-    ).toBeVisible();
-  },
-});
-
 export const SignIn = meta.story({
+  name: "未ログインならログイン画面を表示し、ログインするとユーザー名の設定へ進む",
   beforeEach: () => {
     mockSession(null);
   },
@@ -151,6 +143,7 @@ export const SignIn = meta.story({
 });
 
 export const SetNickname = meta.story({
+  name: "ユーザー名が未設定なら設定画面を表示し、設定するとホームへ進む",
   beforeEach: () => {
     mockSession({ firstName: null });
   },
@@ -163,6 +156,7 @@ export const SetNickname = meta.story({
 });
 
 export const SignOut = meta.story({
+  name: "ログアウトしたら、ログイン画面を表示する",
   beforeEach: () => {
     mockSession({ firstName: "たすおり" });
   },
@@ -179,6 +173,7 @@ export const SignOut = meta.story({
 });
 
 export const AccountSetupWithNickname = meta.story({
+  name: "ユーザー名が設定済みなら、設定画面を開いてもホームへ移動する",
   beforeEach: () => {
     openPath("/account-setup");
     mockSession({ firstName: "たすおり" });
@@ -189,11 +184,29 @@ export const AccountSetupWithNickname = meta.story({
 });
 
 export const AccountSetupSignedOut = meta.story({
+  name: "未ログインなら、ユーザー名の設定画面を開いてもログイン画面へ移動する",
   beforeEach: () => {
     openPath("/account-setup");
     mockSession(null);
   },
   play: async ({ canvas }) => {
     await expectPage(canvas, { path: "/login", heading: "ログイン" });
+  },
+});
+
+export const RenderError = meta.story({
+  name: "画面の表示中にエラーが起きたら、エラー画面を表示する",
+  beforeEach: () => {
+    spyOn(console, "error").mockImplementation(() => {});
+    spyOn(console, "warn").mockImplementation(() => {});
+    mocked(useSignIn).mockImplementation(() => {
+      throw new Error("render failed");
+    });
+    mockSession(null);
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByRole("heading", { name: "エラーが発生しました" }),
+    ).toBeVisible();
   },
 });
