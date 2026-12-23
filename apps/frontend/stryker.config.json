@@ -10,6 +10,7 @@
     "src/**/*.{ts,tsx}",
     "!src/**/*.test.{ts,tsx}",
     "!src/**/*.stories.{ts,tsx}",
+    "!src/test/**",
     "!src/routes/**",
     "!src/routeTree.gen.ts",
     "!src/main.tsx"
