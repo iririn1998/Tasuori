@@ -12,7 +12,6 @@ export const InternalServerErrorPage = () => {
       </p>
       <div className={styles.actions}>
         <Button onPress={() => window.location.reload()}>再読み込み</Button>
-        {/* ルーターの外側でも表示されるため、Link ではなく a を使う */}
         <Button as="a" href="/" variant="secondary">
           ホームに戻る
         </Button>
