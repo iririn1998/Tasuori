@@ -1,0 +1,52 @@
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-8);
+
+  > .heading {
+    font: var(--font-label);
+  }
+}
+
+.calendar-grid {
+  > thead > tr > th {
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+    text-align: center;
+  }
+}
+
+.calendar-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  border-radius: 50%;
+  font: var(--font-body-compact);
+  outline: none;
+  cursor: pointer;
+
+  &[data-outside-month] {
+    display: none;
+  }
+
+  &[data-today] {
+    border: var(--border-width-thin) solid var(--color-border-strong);
+  }
+
+  &[data-hovered] {
+    background: var(--color-overlay-hovered);
+  }
+
+  &[data-selected] {
+    background: var(--color-button);
+    color: var(--color-button-text);
+  }
+
+  &[data-focus-visible] {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: var(--space-1);
+  }
+}
