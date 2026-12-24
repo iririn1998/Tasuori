@@ -1,4 +1,4 @@
-import { useState, type RefObject } from "react";
+import type { Ref, RefObject } from "react";
 import { difference } from "es-toolkit";
 import type { Key } from "react-aria-components";
 import { taskStatusSchema, type Task } from "@/schema/taskSchema.ts";
@@ -16,7 +16,11 @@ type TaskTableProps = Pick<TaskListQuery, "layout" | "groupByStatus"> & {
   members: Member[];
   today: string;
   emptyMessage: string;
+  collapsedIds: string[];
+  onCollapsedChange: (collapsedIds: string[]) => void;
+  onOpenTask: (taskId: string) => void;
   tableRef: RefObject<HTMLTableElement | null>;
+  bodyRef: Ref<HTMLTableSectionElement>;
 };
 
 const COLUMN_COUNT = 7;
@@ -26,16 +30,19 @@ export const TaskTable = ({
   layout,
   groupByStatus,
   emptyMessage,
+  collapsedIds,
+  onCollapsedChange,
+  onOpenTask,
   tableRef,
+  bodyRef,
   "aria-label": ariaLabel,
   ...rowProps
 }: TaskTableProps) => {
-  const [collapsedIds, setCollapsedIds] = useState<string[]>([]);
   const visibleIds = tasks.map((task) => task.id);
   const isTree = layout === "tree";
 
   const changeExpandedIds = (expandedIds: Set<Key>) => {
-    setCollapsedIds([
+    onCollapsedChange([
       ...difference(collapsedIds, visibleIds),
       ...visibleIds.filter((id) => !expandedIds.has(id)),
     ]);
@@ -69,6 +76,7 @@ export const TaskTable = ({
       treeColumn={isTree ? "title" : undefined}
       expandedKeys={difference(visibleIds, collapsedIds)}
       onExpandedChange={changeExpandedIds}
+      onRowAction={(key) => onOpenTask(String(key))}
     >
       <Table.Header>
         <Table.Column size="xsmall">状態</Table.Column>
@@ -81,7 +89,7 @@ export const TaskTable = ({
         <Table.Column size="small">期限</Table.Column>
         <Table.Column size="small">工数</Table.Column>
       </Table.Header>
-      <Table.Body renderEmptyState={() => emptyMessage}>
+      <Table.Body ref={bodyRef} renderEmptyState={() => emptyMessage}>
         {groupByStatus ? renderGroups() : renderRows(tasks)}
       </Table.Body>
     </Table>

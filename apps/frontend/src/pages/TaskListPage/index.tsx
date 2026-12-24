@@ -7,11 +7,13 @@ import { TaskTable } from "./components/TaskTable/index.tsx";
 import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
 import { filterTasks } from "./filterTasks.ts";
 import { useListShortcuts } from "./hooks/useListShortcuts.ts";
+import { useOpenTask } from "./hooks/useOpenTask.ts";
 import { useTaskListQuery } from "./hooks/useTaskListQuery.ts";
 import { sortTasks } from "./sortTasks.ts";
 import styles from "./index.module.css";
 
 const headings = { all: "全タスク", mine: "マイタスク" };
+const paths = { all: "/tasks", mine: "/my-tasks" } as const;
 
 type TaskListPageProps = {
   scope: keyof typeof headings;
@@ -24,6 +26,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
   const today = useToday();
   const tableRef = useRef<HTMLTableElement>(null);
   useListShortcuts(tableRef);
+  const { collapsedIds, setCollapsedIds, restoreFocus, openTask } = useOpenTask(paths[scope]);
 
   const { idPrefix, members, tags } = workspace;
   const tasks =
@@ -54,7 +57,11 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
         emptyMessage={
           tasks.length > 0 ? "条件に一致するタスクはありません。" : "タスクはありません。"
         }
+        collapsedIds={collapsedIds}
+        onCollapsedChange={setCollapsedIds}
+        onOpenTask={openTask}
         tableRef={tableRef}
+        bodyRef={restoreFocus}
       />
     </div>
   );
