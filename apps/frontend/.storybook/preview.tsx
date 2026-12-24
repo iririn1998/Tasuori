@@ -14,6 +14,8 @@ import { sb } from "storybook/test";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 
 sb.mock(import("@clerk/react"));
+sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
+sb.mock(import("../src/hooks/useWorkspace.ts"), { spy: true });
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
