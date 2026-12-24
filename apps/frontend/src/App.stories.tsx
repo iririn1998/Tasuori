@@ -43,12 +43,18 @@ const mockClerk = (status: ClerkValue["status"]) => {
   });
 };
 
-const mockSession = (user: { id?: string; firstName: string | null } | null) => {
+type MockUser = {
+  id?: string;
+  firstName: string | null;
+  update?: (params: { firstName: string }) => Promise<void>;
+};
+
+const mockSession = (user: MockUser | null) => {
   const session = { isLoaded: true, isSignedIn: user !== null };
   setMockState({
     clerk: { status: "ready" } as ClerkValue,
     auth: session as AuthValue,
-    user: { ...session, user } as UserValue,
+    user: { ...session, user } as unknown as UserValue,
   });
 };
 
@@ -178,6 +184,38 @@ export const AccountSetupSignedOut = meta.story({
   name: "未ログインなら、ユーザー名の設定画面を開いてもログイン画面へ移動する",
   beforeEach: () => {
     openPath("/account-setup");
+    mockSession(null);
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/login", heading: "ログイン" });
+  },
+});
+
+export const AccountSettings = meta.story({
+  name: "サイドバーのユーザー名からユーザー情報の変更画面を開き、変更した名前をサイドバーに反映する",
+  beforeEach: () => {
+    const update = async ({ firstName }: { firstName: string }) => {
+      mockSession({ firstName, update });
+    };
+    mockSession({ firstName: "たすおり", update });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "たすおり" }));
+    await expectPage(canvas, { path: "/account-settings", heading: "ユーザー情報の変更" });
+
+    const nickname = canvas.getByLabelText("ユーザー名");
+    await userEvent.clear(nickname);
+    await userEvent.type(nickname, "新しい名前");
+    await userEvent.click(canvas.getByRole("button", { name: "変更する" }));
+    await expect(await canvas.findByRole("link", { name: "新しい名前" })).toBeVisible();
+    await expect(router.state.location.pathname).toBe("/account-settings");
+  },
+});
+
+export const AccountSettingsSignedOut = meta.story({
+  name: "未ログインなら、ユーザー情報の変更画面を開いてもログイン画面へ移動する",
+  beforeEach: () => {
+    openPath("/account-settings");
     mockSession(null);
   },
   play: async ({ canvas }) => {
