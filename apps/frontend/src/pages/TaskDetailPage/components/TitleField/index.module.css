@@ -1,0 +1,47 @@
+.title-field {
+  /* 入力欄の高さを、折り返した全文に合わせる */
+  > .heading {
+    display: grid;
+    margin: 0 calc(-1 * var(--space-12));
+    font: var(--font-heading);
+    overflow-wrap: anywhere;
+  }
+
+  > .heading::after {
+    content: attr(data-value) " ";
+    visibility: hidden;
+    white-space: pre-wrap;
+  }
+
+  > .heading::after,
+  > .heading > .input {
+    grid-area: 1 / 1;
+    padding: var(--space-6) var(--space-12);
+    border: var(--border-width-thin) solid transparent;
+  }
+
+  > .heading > .input {
+    overflow: hidden;
+    border-radius: var(--radius-md);
+    resize: none;
+    transition: border-color 120ms ease;
+  }
+
+  > .heading > .input[data-hovered] {
+    border-color: var(--color-border-strong);
+  }
+
+  > .heading > .input[data-focused] {
+    border-color: var(--color-focus);
+    outline: none;
+  }
+
+  > .heading > .input[data-invalid] {
+    border-color: var(--color-danger);
+  }
+
+  > .error {
+    color: var(--color-danger);
+    font: var(--font-caption);
+  }
+}
