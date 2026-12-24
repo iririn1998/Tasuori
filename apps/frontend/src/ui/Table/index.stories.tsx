@@ -58,6 +58,23 @@ export const RowAction = meta.story({
   },
 });
 
+export const TextSelection = meta.story({
+  name: "セルの文字をドラッグで選べて、そのときは行の操作を実行しない",
+  args: { onRowAction: fn(), selectionMode: "multiple" },
+  play: async ({ args, canvas, userEvent }) => {
+    const cell = await canvas.findByRole("rowheader", { name: "ログイン機能の実装" });
+    await userEvent.pointer({ keys: "[MouseLeft>]", target: cell, offset: 0 });
+    await expect(cell).toHaveStyle({ userSelect: "text" });
+    await userEvent.pointer([{ target: cell, offset: 4 }, { keys: "[/MouseLeft]" }]);
+    await expect(getSelection()?.toString()).toBe("ログイン");
+    await expect(args.onRowAction).not.toHaveBeenCalled();
+
+    const [, checkbox] = canvas.getAllByRole("checkbox");
+    await userEvent.click(checkbox);
+    await expect(checkbox).toBeChecked();
+  },
+});
+
 export const Selection = meta.story({
   name: "複数選択なら、チェックボックスで行を 1 つずつ、または見出しからまとめて選ぶ",
   args: { selectionMode: "multiple" },
