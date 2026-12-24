@@ -1,0 +1,98 @@
+.ui-select {
+  > .trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    min-height: var(--size-control-md);
+    padding: 0 var(--space-12);
+    border: var(--border-width-thin) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: var(--font-body-compact);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: border-color 120ms ease;
+  }
+
+  > .trigger[data-hovered] {
+    border-color: var(--color-text-muted);
+  }
+
+  > .trigger[data-focus-visible] {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: var(--space-2);
+  }
+
+  > .trigger[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  > .trigger > .label {
+    color: var(--color-text-muted);
+  }
+
+  > .trigger > .value {
+    max-width: var(--size-column-sm);
+    overflow: hidden;
+    font: var(--font-label);
+    text-overflow: ellipsis;
+  }
+
+  > .trigger > .value[data-placeholder] {
+    font: var(--font-body-compact);
+  }
+
+  > .trigger > .icon {
+    flex-shrink: 0;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    color: var(--color-text-muted);
+  }
+}
+
+.select-popover {
+  min-width: var(--trigger-width);
+  overflow: auto;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-popover);
+
+  > .list {
+    padding: var(--space-4);
+    outline: none;
+  }
+
+  > .list > .option {
+    display: flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-6) var(--space-12) var(--space-6) var(--space-8);
+    border-radius: var(--radius-sm);
+    font: var(--font-body-compact);
+    cursor: pointer;
+  }
+
+  > .list > .option[data-focused] {
+    background: var(--color-overlay-hovered);
+    outline: none;
+  }
+
+  > .list > .option[data-focus-visible] {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--border-width-thick));
+  }
+
+  > .list > .option > .check {
+    flex-shrink: 0;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    color: var(--color-button);
+    visibility: hidden;
+  }
+
+  > .list > .option[data-selected] > .check {
+    visibility: visible;
+  }
+}
