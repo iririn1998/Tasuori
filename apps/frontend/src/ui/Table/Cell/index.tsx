@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { ChevronRightIcon } from "lucide-react";
-import { Button, Cell as AriaCell, type CellProps as AriaCellProps } from "react-aria-components";
-import styles from "./index.module.css";
+import { Cell as AriaCell, type CellProps as AriaCellProps } from "react-aria-components";
+import { CellContent } from "./CellContent/index.tsx";
 
 type CellProps = Omit<AriaCellProps, "children" | "className" | "style"> & {
   children?: ReactNode;
@@ -10,22 +9,16 @@ type CellProps = Omit<AriaCellProps, "children" | "className" | "style"> & {
 export const Cell = ({ children, ...props }: CellProps) => {
   return (
     <AriaCell {...props}>
-      {({ isTreeColumn, hasChildItems, isExpanded }) =>
-        isTreeColumn ? (
-          <div data-expanded={isExpanded || undefined} className={styles["tree-cell"]}>
-            {hasChildItems ? (
-              <Button slot="chevron" className={styles.toggle}>
-                <ChevronRightIcon aria-hidden className={styles.icon} />
-              </Button>
-            ) : (
-              <span className={styles.toggle} />
-            )}
-            {children}
-          </div>
-        ) : (
-          children
-        )
-      }
+      {({ id, isTreeColumn, hasChildItems, isExpanded }) => (
+        <CellContent
+          cellKey={id}
+          isTreeColumn={isTreeColumn}
+          hasChildItems={hasChildItems}
+          isExpanded={isExpanded}
+        >
+          {children}
+        </CellContent>
+      )}
     </AriaCell>
   );
 };

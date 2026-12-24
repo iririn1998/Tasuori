@@ -1,5 +1,5 @@
 import { PencilIcon, Trash2Icon } from "lucide-react";
-import { expect, fn, within } from "storybook/test";
+import { expect, fn, waitFor, within } from "storybook/test";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import preview from "../../../.storybook/preview.tsx";
 import { Table } from "./index.tsx";
@@ -207,11 +207,13 @@ export const Tree = meta.story({
     await userEvent.click(
       within(parent).getByRole("button", { name: "折りたたむ ログイン画面の作成" }),
     );
-    await expect(canvas.queryByRole("row", { name: "入力欄の配置" })).not.toBeInTheDocument();
+    await waitFor(() =>
+      expect(canvas.queryByRole("row", { name: "入力欄の配置" })).not.toBeInTheDocument(),
+    );
     await expect(args.onRowAction).not.toHaveBeenCalled();
 
     await userEvent.keyboard("{ArrowRight}");
-    await expect(canvas.getByRole("row", { name: "入力欄の配置" })).toBeVisible();
+    await waitFor(() => expect(canvas.getByRole("row", { name: "入力欄の配置" })).toBeVisible());
 
     await userEvent.click(within(parent).getByRole("checkbox"));
     await expect(within(parent).getByRole("checkbox")).toBeChecked();
