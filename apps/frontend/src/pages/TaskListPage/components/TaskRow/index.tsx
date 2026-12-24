@@ -1,6 +1,7 @@
 import { ClockAlertIcon } from "lucide-react";
 import type { Member } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
+import { formatDisplayId } from "@/utils/formatDisplayId.ts";
 import type { TaskNode } from "../../buildTaskTree.ts";
 import { PriorityIcon } from "../PriorityIcon/index.tsx";
 import { StatusIcon } from "../StatusIcon/index.tsx";
@@ -25,7 +26,7 @@ export const TaskRow = ({ node, ...props }: TaskRowProps) => {
       <Table.Cell>
         <StatusIcon status={status} />
       </Table.Cell>
-      <Table.Cell>{displayId ?? `${idPrefix}-…`}</Table.Cell>
+      <Table.Cell>{formatDisplayId(displayId, idPrefix)}</Table.Cell>
       <Table.Cell>
         <span className={styles["task-title"]}>{title}</span>
       </Table.Cell>
