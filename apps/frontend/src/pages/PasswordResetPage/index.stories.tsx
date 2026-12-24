@@ -314,3 +314,14 @@ export const NewPasswordValidationError = meta.story({
     await expect(signIn.resetPasswordEmailCode.submitPassword).not.toHaveBeenCalled();
   },
 });
+
+export const EmptyNewPassword = meta.story({
+  name: "新しいパスワードが空なら、エラーを表示して設定しない",
+  play: async (context) => {
+    await submitCode(context);
+    await context.userEvent.click(await context.canvas.findByRole("button", { name: "設定する" }));
+    await expect(context.canvas.getByText("パスワードを入力してください。")).toBeVisible();
+    const { signIn } = mocked(useSignIn)();
+    await expect(signIn.resetPasswordEmailCode.submitPassword).not.toHaveBeenCalled();
+  },
+});
