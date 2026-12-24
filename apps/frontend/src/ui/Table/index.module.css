@@ -1,0 +1,62 @@
+.ui-table {
+  width: 100%;
+  overflow: clip;
+  border: var(--border-width-thin) solid var(--color-border);
+  border-collapse: separate;
+  border-spacing: 0;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  isolation: isolate;
+
+  > thead > tr > th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: var(--space-8) var(--space-16);
+    border-bottom: var(--border-width-thin) solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+    white-space: nowrap;
+  }
+
+  > thead > tr > th:has(> [slot="selection"]) {
+    width: 0;
+  }
+
+  > tbody > tr > td {
+    padding: var(--space-12) var(--space-16);
+    font: var(--font-body-compact);
+    vertical-align: middle;
+  }
+
+  > tbody > tr:not(:first-child) > td {
+    border-top: var(--border-width-thin) solid var(--color-border);
+  }
+
+  > tbody > tr,
+  > tbody > tr > td {
+    scroll-margin-top: var(--size-control-md);
+  }
+
+  > tbody > tr[data-hovered] {
+    background: var(--color-overlay-hovered);
+    cursor: pointer;
+  }
+
+  > tbody > tr[data-selected] {
+    background: var(--color-surface-selected);
+  }
+
+  > tbody > tr[data-pressed] {
+    background: var(--color-overlay-pressed);
+  }
+
+  &[data-focus-visible],
+  > thead > tr > th[data-focus-visible],
+  > tbody > tr[data-focus-visible],
+  > tbody > tr > td[data-focus-visible] {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: calc(-1 * var(--border-width-thick));
+  }
+}

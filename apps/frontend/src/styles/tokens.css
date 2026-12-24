@@ -11,6 +11,7 @@
   --color-text-muted: #555b73;
   --color-background: #f5f6fa;
   --color-surface: #ffffff;
+  --color-surface-selected: #f0f0fd;
   --color-overlay-hovered: rgb(22 28 53 / 0.08);
   --color-overlay-pressed: rgb(22 28 53 / 0.14);
   --color-border: #dfe1ea;
