@@ -1,0 +1,105 @@
+import { expect, fn } from "storybook/test";
+import preview from "../../../.storybook/preview.tsx";
+import { Table } from "./index.tsx";
+
+type Task = {
+  id: string;
+  title: string;
+  dueDate?: string;
+};
+
+const renderTasks = (tasks: Task[]) => (
+  <>
+    <Table.Header>
+      <Table.Column>ID</Table.Column>
+      <Table.Column isRowHeader>タスク名</Table.Column>
+      <Table.Column>期限</Table.Column>
+    </Table.Header>
+    <Table.Body items={tasks} renderEmptyState={() => "タスクはありません。"}>
+      {({ id, title, dueDate }) => (
+        <Table.Row>
+          <Table.Cell>{id}</Table.Cell>
+          <Table.Cell>{title}</Table.Cell>
+          <Table.Cell>{dueDate}</Table.Cell>
+        </Table.Row>
+      )}
+    </Table.Body>
+  </>
+);
+
+const meta = preview.meta({
+  component: Table,
+  args: {
+    "aria-label": "タスク",
+    children: renderTasks([
+      { id: "TSK-12", title: "ログイン機能の実装", dueDate: "12/20" },
+      { id: "TSK-13", title: "ログイン画面の作成", dueDate: "12/18" },
+      { id: "TSK-15", title: "テスト用データの準備" },
+    ]),
+  },
+});
+
+export const Default = meta.story({
+  name: "複数選択でなければ、チェックボックスを出さない",
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("grid", { name: "タスク" })).toBeVisible();
+    await expect(canvas.queryByRole("checkbox")).not.toBeInTheDocument();
+  },
+});
+
+export const RowAction = meta.story({
+  name: "行をクリックするか、キーボードで選んで Enter を押すと、その行の操作を実行する",
+  args: { onRowAction: fn() },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("rowheader", { name: "ログイン機能の実装" }));
+    await expect(args.onRowAction).toHaveBeenLastCalledWith("TSK-12");
+    await userEvent.keyboard("{ArrowDown}{Enter}");
+    await expect(args.onRowAction).toHaveBeenLastCalledWith("TSK-13");
+  },
+});
+
+export const Selection = meta.story({
+  name: "複数選択なら、チェックボックスで行を 1 つずつ、または見出しからまとめて選ぶ",
+  args: { selectionMode: "multiple" },
+  play: async ({ canvas, userEvent }) => {
+    const [selectAll, ...rows] = await canvas.findAllByRole("checkbox");
+    await expect(rows).toHaveLength(3);
+    await userEvent.click(rows[0]);
+    await expect(rows[0]).toBeChecked();
+    await expect(rows[1]).not.toBeChecked();
+    await expect(selectAll).toBePartiallyChecked();
+    await userEvent.click(selectAll);
+    for (const row of rows) {
+      await expect(row).toBeChecked();
+    }
+  },
+});
+
+export const StickyHeader = meta.story({
+  name: "縦に長いときは見出しを上端に固定し、キーボードで選んだセルを見出しの下に隠さない",
+  args: {
+    selectionMode: "multiple",
+    children: renderTasks(
+      Array.from({ length: 40 }, (_, index) => ({
+        id: `TSK-${index + 1}`,
+        title: `タスク ${index + 1}`,
+      })),
+    ),
+  },
+  play: async ({ canvas, userEvent }) => {
+    const heading = await canvas.findByRole("columnheader", { name: "タスク名" });
+    await userEvent.click(canvas.getByRole("rowheader", { name: "タスク 40" }));
+    await expect(heading.getBoundingClientRect().top).toBe(0);
+
+    await userEvent.keyboard("{ArrowUp>30/}");
+    const cell = canvas.getByRole("rowheader", { name: "タスク 10" });
+    await expect(cell).toHaveFocus();
+    await expect(cell.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+      heading.getBoundingClientRect().bottom,
+    );
+  },
+});
+
+export const Empty = meta.story({
+  args: { children: renderTasks([]) },
+});
