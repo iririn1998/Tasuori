@@ -1,4 +1,6 @@
+import { PencilIcon, Trash2Icon } from "lucide-react";
 import { expect, fn } from "storybook/test";
+import { IconButton } from "@/ui/IconButton/index.tsx";
 import preview from "../../../.storybook/preview.tsx";
 import { Table } from "./index.tsx";
 
@@ -55,6 +57,60 @@ export const RowAction = meta.story({
     await expect(args.onRowAction).toHaveBeenLastCalledWith("TSK-12");
     await userEvent.keyboard("{ArrowDown}{Enter}");
     await expect(args.onRowAction).toHaveBeenLastCalledWith("TSK-13");
+  },
+});
+
+const onEdit = fn();
+const onDelete = fn();
+
+export const CellActions = meta.story({
+  name: "セルのボタンを押すと、行の操作は実行せずにボタンの操作だけを実行する",
+  args: {
+    onRowAction: fn(),
+    children: (
+      <>
+        <Table.Header>
+          <Table.Column isRowHeader>タスク名</Table.Column>
+          <Table.Column>操作</Table.Column>
+        </Table.Header>
+        <Table.Body
+          items={[
+            { id: "TSK-12", title: "ログイン機能の実装" },
+            { id: "TSK-13", title: "ログイン画面の作成" },
+          ]}
+        >
+          {({ id, title }) => (
+            <Table.Row>
+              <Table.Cell>{title}</Table.Cell>
+              <Table.Cell>
+                <IconButton
+                  icon={PencilIcon}
+                  size="small"
+                  variant="tertiary"
+                  aria-label={`${title}を編集`}
+                  onPress={() => onEdit(id)}
+                />
+                <IconButton
+                  icon={Trash2Icon}
+                  size="small"
+                  variant="tertiary"
+                  aria-label={`${title}を削除`}
+                  onPress={() => onDelete(id)}
+                />
+              </Table.Cell>
+            </Table.Row>
+          )}
+        </Table.Body>
+      </>
+    ),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "ログイン機能の実装を編集" }));
+    await expect(onEdit).toHaveBeenLastCalledWith("TSK-12");
+
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect(onDelete).toHaveBeenLastCalledWith("TSK-12");
+    await expect(args.onRowAction).not.toHaveBeenCalled();
   },
 });
 
