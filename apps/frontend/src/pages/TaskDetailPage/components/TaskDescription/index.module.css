@@ -1,0 +1,10 @@
+.task-description {
+  > .heading {
+    margin-bottom: var(--space-6);
+    font: var(--font-label);
+  }
+
+  > .pending {
+    color: var(--color-text-muted);
+  }
+}
