@@ -1,0 +1,11 @@
+.task-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-12) var(--space-16);
+
+  > .search {
+    flex: 1;
+    min-width: var(--size-field-sm);
+  }
+}
