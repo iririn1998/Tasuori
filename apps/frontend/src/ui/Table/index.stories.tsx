@@ -215,6 +215,10 @@ export const Tree = meta.story({
     await userEvent.keyboard("{ArrowRight}");
     await waitFor(() => expect(canvas.getByRole("row", { name: "入力欄の配置" })).toBeVisible());
 
+    await userEvent.keyboard("{ArrowLeft}{ArrowDown}");
+    await expect(canvas.getByRole("row", { name: "入力チェックの実装" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowUp}{ArrowRight}");
+
     await userEvent.click(within(parent).getByRole("checkbox"));
     await expect(within(parent).getByRole("checkbox")).toBeChecked();
     await expect(
