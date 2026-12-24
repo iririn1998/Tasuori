@@ -1,4 +1,4 @@
-import type { Task } from "@/schema/taskSchema.ts";
+import type { Task, TaskChanges } from "@/schema/taskSchema.ts";
 
 export type Member = {
   id: string;
@@ -9,11 +9,19 @@ export type Member = {
 export type Tag = {
   id: string;
   name: string;
+  color: string;
 };
 
 export type Workspace = {
+  name: string;
   idPrefix: string;
   members: Member[];
   tags: Tag[];
   tasks: Task[];
+};
+
+export type TaskActions = {
+  addTask: (task: Pick<Task, "title" | "parentTaskId">) => void;
+  updateTask: (id: string, changes: TaskChanges) => void;
+  deleteTask: (id: string) => void;
 };

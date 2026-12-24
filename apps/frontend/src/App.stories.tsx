@@ -189,6 +189,7 @@ export const TaskList = meta.story({
   name: "サイドバーから全タスクとマイタスクを切り替え、絞り込みは URL に残す",
   beforeEach: () => {
     mocked(useWorkspace).mockReturnValue({
+      name: "制作チーム",
       idPrefix: "TSK",
       members: [],
       tags: [],

@@ -16,6 +16,7 @@ const createMember = (id: string, name: string, color: string): Member => ({
 });
 
 const workspace: Workspace = {
+  name: "制作チーム",
   idPrefix: "TSK",
   members: [
     createMember("tanaka", "田中", "#0d7a61"),
@@ -23,8 +24,8 @@ const workspace: Workspace = {
     createMember("suzuki", "鈴木", "#4f4bd6"),
   ],
   tags: [
-    { id: "auth", name: "認証" },
-    { id: "test", name: "テスト" },
+    { id: "auth", name: "認証", color: "#0d7a61" },
+    { id: "test", name: "テスト", color: "#b45309" },
   ],
   tasks: [
     createTask(12, {
