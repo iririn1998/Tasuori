@@ -4,6 +4,6 @@ import { TaskListPage } from "@/pages/TaskListPage/index.tsx";
 
 const TasksRoute = () => <TaskListPage scope="all" workspace={useWorkspace()} />;
 
-export const Route = createFileRoute("/_authenticated/tasks")({
+export const Route = createFileRoute("/_authenticated/tasks/")({
   component: TasksRoute,
 });
