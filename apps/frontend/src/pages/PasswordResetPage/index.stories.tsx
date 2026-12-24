@@ -123,6 +123,16 @@ export const ValidationError = meta.story({
   },
 });
 
+export const EmptyEmail = meta.story({
+  name: "メールアドレスが空なら、エラーを表示して確認コードを送信しない",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "確認コードを送信する" }));
+    await expect(canvas.getByText("メールアドレスを入力してください。")).toBeVisible();
+    const { signIn } = mocked(useSignIn)();
+    await expect(signIn.create).not.toHaveBeenCalled();
+  },
+});
+
 export const VerificationCode = meta.story({
   name: "入力したメールアドレスに確認コードを送信し、送信先を表示して入力欄にフォーカスする",
   play: async (context) => {
