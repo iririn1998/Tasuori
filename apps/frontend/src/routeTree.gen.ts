@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AccountSetupRouteImport } from './routes/account-setup'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedAccountSettingsRouteImport } from './routes/_authenticated/account-settings'
 import { Route as AuthenticatedMyTasksRouteImport } from './routes/_authenticated/my-tasks'
 import { Route as AuthenticatedTasksRouteImport } from './routes/_authenticated/tasks'
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
@@ -37,6 +38,12 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedAccountSettingsRoute =
+  AuthenticatedAccountSettingsRouteImport.update({
+    id: '/account-settings',
+    path: '/account-settings',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedMyTasksRoute = AuthenticatedMyTasksRouteImport.update({
   id: '/my-tasks',
   path: '/my-tasks',
@@ -66,6 +73,7 @@ const GuestSignupRoute = GuestSignupRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/account-setup': typeof AccountSetupRoute
+  '/account-settings': typeof AuthenticatedAccountSettingsRoute
   '/my-tasks': typeof AuthenticatedMyTasksRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/login': typeof GuestLoginRoute
@@ -75,6 +83,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/account-setup': typeof AccountSetupRoute
+  '/account-settings': typeof AuthenticatedAccountSettingsRoute
   '/my-tasks': typeof AuthenticatedMyTasksRoute
   '/tasks': typeof AuthenticatedTasksRoute
   '/login': typeof GuestLoginRoute
@@ -86,6 +95,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
   '/account-setup': typeof AccountSetupRoute
+  '/_authenticated/account-settings': typeof AuthenticatedAccountSettingsRoute
   '/_authenticated/my-tasks': typeof AuthenticatedMyTasksRoute
   '/_authenticated/tasks': typeof AuthenticatedTasksRoute
   '/_guest/login': typeof GuestLoginRoute
@@ -98,6 +108,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account-setup'
+    | '/account-settings'
     | '/my-tasks'
     | '/tasks'
     | '/login'
@@ -107,6 +118,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account-setup'
+    | '/account-settings'
     | '/my-tasks'
     | '/tasks'
     | '/login'
@@ -117,6 +129,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/_guest'
     | '/account-setup'
+    | '/_authenticated/account-settings'
     | '/_authenticated/my-tasks'
     | '/_authenticated/tasks'
     | '/_guest/login'
@@ -161,6 +174,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/account-settings': {
+      id: '/_authenticated/account-settings'
+      path: '/account-settings'
+      fullPath: '/account-settings'
+      preLoaderRoute: typeof AuthenticatedAccountSettingsRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/my-tasks': {
       id: '/_authenticated/my-tasks'
       path: '/my-tasks'
@@ -200,12 +220,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedAccountSettingsRoute: typeof AuthenticatedAccountSettingsRoute
   AuthenticatedMyTasksRoute: typeof AuthenticatedMyTasksRoute
   AuthenticatedTasksRoute: typeof AuthenticatedTasksRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedAccountSettingsRoute: AuthenticatedAccountSettingsRoute,
   AuthenticatedMyTasksRoute: AuthenticatedMyTasksRoute,
   AuthenticatedTasksRoute: AuthenticatedTasksRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
