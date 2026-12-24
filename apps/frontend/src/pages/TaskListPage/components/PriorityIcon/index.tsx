@@ -6,7 +6,7 @@ import {
   TriangleAlertIcon,
 } from "lucide-react";
 import type { TaskPriority } from "@/schema/taskSchema.ts";
-import { priorityLabels } from "../../taskLabels.ts";
+import { priorityLabels } from "@/utils/taskLabels.ts";
 import styles from "./index.module.css";
 
 const priorityIcons = {

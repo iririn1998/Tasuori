@@ -6,7 +6,7 @@ import type { Member } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
 import { buildTaskTree } from "../../buildTaskTree.ts";
 import type { TaskListQuery } from "../../schema/taskListQuerySchema.ts";
-import { statusLabels } from "../../taskLabels.ts";
+import { statusLabels } from "@/utils/taskLabels.ts";
 import { StatusIcon } from "../StatusIcon/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
 import styles from "./index.module.css";

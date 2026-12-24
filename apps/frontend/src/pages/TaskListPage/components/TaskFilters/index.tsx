@@ -4,7 +4,7 @@ import type { Member, Tag } from "@/types/workspace.ts";
 import { Select, type SelectItem } from "@/ui/Select/index.tsx";
 import type { ChangeTaskListQuery } from "../../hooks/useTaskListQuery.ts";
 import { UNSET, type TaskListQuery } from "../../schema/taskListQuerySchema.ts";
-import { priorityLabels, statusLabels } from "../../taskLabels.ts";
+import { priorityLabels, statusLabels } from "@/utils/taskLabels.ts";
 import styles from "./index.module.css";
 
 type TaskFiltersProps = {

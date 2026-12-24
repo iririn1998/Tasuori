@@ -6,7 +6,7 @@ import {
   ContrastIcon,
 } from "lucide-react";
 import type { TaskStatus } from "@/schema/taskSchema.ts";
-import { statusLabels } from "../../taskLabels.ts";
+import { statusLabels } from "@/utils/taskLabels.ts";
 import styles from "./index.module.css";
 
 const statusIcons = {
