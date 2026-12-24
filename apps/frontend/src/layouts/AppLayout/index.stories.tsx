@@ -75,6 +75,15 @@ export const WithoutUser = meta.story({
   },
 });
 
+export const AccountSettingsLink = meta.story({
+  name: "ユーザーのアイコンと名前から、ユーザー情報の変更画面へ移動できる",
+  play: async ({ canvas }) => {
+    const link = await canvas.findByRole("link", { name: /たすおり/ });
+    await expect(link).toHaveAttribute("href", "/account-settings");
+    await expect(link).toHaveAccessibleDescription("ユーザー情報の変更");
+  },
+});
+
 export const LongNicknameAndEmail = meta.story({
   name: "ユーザー名とメールアドレスが長くても、ログアウトボタンがはみ出さない",
   beforeEach: () => {

@@ -56,9 +56,34 @@
 .sidebar-account {
   display: flex;
   align-items: center;
-  gap: var(--space-12);
+  justify-content: flex-end;
+  gap: var(--space-4);
 
-  > .avatar {
+  > .profile {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: var(--space-12);
+    min-width: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-md);
+    transition: background-color 120ms ease;
+  }
+
+  > .profile:hover {
+    background: var(--color-overlay-hovered);
+  }
+
+  > .profile[data-status="active"] {
+    background: var(--color-surface-selected);
+  }
+
+  > .profile:focus-visible {
+    outline: var(--border-width-thick) solid var(--color-focus);
+    outline-offset: var(--space-2);
+  }
+
+  > .profile > .avatar {
     flex-shrink: 0;
     width: var(--size-avatar);
     height: var(--size-avatar);
@@ -66,19 +91,19 @@
     object-fit: cover;
   }
 
-  > .identity {
+  > .profile > .identity {
     flex: 1;
     min-width: 0;
   }
 
-  > .identity > .nickname {
+  > .profile > .identity > .nickname {
     overflow: hidden;
     font: var(--font-label);
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  > .identity > .email {
+  > .profile > .identity > .email {
     overflow: hidden;
     color: var(--color-text-muted);
     font: var(--font-caption);

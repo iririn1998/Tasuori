@@ -26,11 +26,15 @@ export const Sidebar = () => {
         </Link>
       </nav>
       <div className={styles["sidebar-account"]}>
-        {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
-        <div className={styles.identity}>
-          {nickname && <p className={styles.nickname}>{nickname}</p>}
-          {email && <p className={styles.email}>{email}</p>}
-        </div>
+        {user && (
+          <Link to="/account-settings" title="ユーザー情報の変更" className={styles.profile}>
+            <img src={user.imageUrl} alt="" className={styles.avatar} />
+            <div className={styles.identity}>
+              {nickname && <p className={styles.nickname}>{nickname}</p>}
+              {email && <p className={styles.email}>{email}</p>}
+            </div>
+          </Link>
+        )}
         <IconButton
           icon={LogOutIcon}
           aria-label="ログアウト"
