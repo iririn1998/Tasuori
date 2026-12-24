@@ -6,10 +6,8 @@ import type { Member } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
 import { buildTaskTree } from "../../buildTaskTree.ts";
 import type { TaskListQuery } from "../../schema/taskListQuerySchema.ts";
-import { statusLabels } from "@/utils/taskLabels.ts";
-import { StatusIcon } from "../StatusIcon/index.tsx";
+import { StatusHeading } from "../StatusHeading/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
-import styles from "./index.module.css";
 
 type TaskTableProps = Pick<TaskListQuery, "layout" | "groupByStatus"> & {
   "aria-label": string;
@@ -56,13 +54,7 @@ export const TaskTable = ({
       return (
         groupTasks.length > 0 && [
           <Table.GroupRow key={status} id={status} colSpan={COLUMN_COUNT}>
-            <span className={styles["status-heading"]}>
-              <span aria-hidden>
-                <StatusIcon status={status} />
-              </span>
-              {statusLabels[status]}
-              <span className={styles.count}>{groupTasks.length}件</span>
-            </span>
+            <StatusHeading status={status} count={groupTasks.length} />
           </Table.GroupRow>,
           ...renderRows(groupTasks),
         ]
