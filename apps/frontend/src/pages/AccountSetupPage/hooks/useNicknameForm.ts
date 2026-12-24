@@ -2,7 +2,7 @@ import { useUser } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import * as v from "valibot";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
-import { nicknameSchema, type NicknameValues } from "../schema/nicknameSchema.ts";
+import { nicknameSchema, type NicknameValues } from "@/schema/nicknameSchema.ts";
 
 const defaultValues: NicknameValues = { nickname: "" };
 
