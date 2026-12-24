@@ -4,7 +4,7 @@ type ColumnProps = Omit<
   AriaColumnProps,
   "className" | "style" | "width" | "defaultWidth" | "minWidth" | "maxWidth"
 > & {
-  size?: "small";
+  size?: "xsmall" | "small";
 };
 
 export const Column = ({ size, ...props }: ColumnProps) => {
