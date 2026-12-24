@@ -1,0 +1,30 @@
+.child-tasks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+
+  > .heading {
+    font: var(--font-label);
+  }
+
+  > .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-8);
+  }
+
+  > .list > .item {
+    display: grid;
+    grid-template-columns: var(--size-column-sm) minmax(0, 1fr);
+    overflow-wrap: anywhere;
+  }
+
+  > .list > .item > .id {
+    color: var(--color-text-muted);
+  }
+
+  > .action > .add > .icon {
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+  }
+}

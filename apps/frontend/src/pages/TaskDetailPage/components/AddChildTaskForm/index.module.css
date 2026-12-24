@@ -1,0 +1,10 @@
+.add-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+
+  > .actions {
+    display: flex;
+    gap: var(--space-8);
+  }
+}
