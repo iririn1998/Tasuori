@@ -6,6 +6,9 @@ import { IconButton } from "@/ui/IconButton/index.tsx";
 import { useLogout } from "../../hooks/useLogout.ts";
 import styles from "./index.module.css";
 
+// 絞り込み中も選択中と示し、詳細画面ではどちらも選択中にしない
+const activeOptions = { exact: true, includeSearch: false };
+
 export const Sidebar = () => {
   const { user } = useUser();
   const { logout, isSigningOut } = useLogout();
@@ -16,11 +19,11 @@ export const Sidebar = () => {
     <header className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
       <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
-        <Link to="/my-tasks" className={styles.link}>
+        <Link to="/my-tasks" activeOptions={activeOptions} className={styles.link}>
           <UserRoundIcon aria-hidden className={styles.icon} />
           マイタスク
         </Link>
-        <Link to="/tasks" className={styles.link}>
+        <Link to="/tasks" activeOptions={activeOptions} className={styles.link}>
           <ListTodoIcon aria-hidden className={styles.icon} />
           全タスク
         </Link>
