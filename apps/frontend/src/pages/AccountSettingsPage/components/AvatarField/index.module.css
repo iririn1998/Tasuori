@@ -1,0 +1,28 @@
+.avatar-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+
+  > .label {
+    font: var(--font-label);
+  }
+
+  > .control {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+  }
+
+  > .control > .avatar {
+    flex-shrink: 0;
+    width: var(--size-avatar-lg);
+    height: var(--size-avatar-lg);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  > .description {
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+  }
+}
