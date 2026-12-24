@@ -1,0 +1,10 @@
+.task-missing {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-12);
+
+  > .heading {
+    font: var(--font-heading);
+  }
+}
