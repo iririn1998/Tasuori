@@ -59,4 +59,22 @@
     outline: var(--border-width-thick) solid var(--color-focus);
     outline-offset: calc(-1 * var(--border-width-thick));
   }
+
+  > thead > tr > th:first-child[data-focus-visible] {
+    border-top-left-radius: calc(var(--radius-lg) - var(--border-width-thin));
+  }
+
+  > thead > tr > th:last-child[data-focus-visible] {
+    border-top-right-radius: calc(var(--radius-lg) - var(--border-width-thin));
+  }
+
+  > tbody > tr:last-child,
+  > tbody > tr:last-child > td:first-child {
+    border-bottom-left-radius: calc(var(--radius-lg) - var(--border-width-thin));
+  }
+
+  > tbody > tr:last-child,
+  > tbody > tr:last-child > td:last-child {
+    border-bottom-right-radius: calc(var(--radius-lg) - var(--border-width-thin));
+  }
 }
