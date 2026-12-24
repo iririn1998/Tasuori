@@ -3,6 +3,7 @@ import { EditorContent, useEditor } from "@tiptap/react";
 import { StarterKit } from "@tiptap/starter-kit";
 import type { XmlFragment } from "yjs";
 import { isComposing } from "@/utils/isComposing.ts";
+import { JapaneseInputRules } from "./JapaneseInputRules.ts";
 import styles from "./index.module.css";
 
 type RichTextEditorProps = {
@@ -16,6 +17,7 @@ export const RichTextEditor = ({ "aria-label": ariaLabel, fragment }: RichTextEd
       extensions: [
         // 取り消しとやり直しは、他の人の編集を巻き込まない Collaboration のものを使う
         StarterKit.configure({ undoRedo: false }),
+        JapaneseInputRules,
         Collaboration.configure({ fragment }),
       ],
       editorProps: {
