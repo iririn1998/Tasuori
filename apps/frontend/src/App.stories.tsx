@@ -5,7 +5,9 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { expect, fn, mocked, spyOn, waitFor } from "storybook/test";
 import preview from "../.storybook/preview.tsx";
 import { App } from "./App.tsx";
+import { useWorkspace } from "./hooks/useWorkspace.ts";
 import { router } from "./router.ts";
+import { createTask } from "./test/createTask.ts";
 
 type ClerkValue = ReturnType<typeof useClerk>;
 type AuthValue = ReturnType<typeof useAuth>;
@@ -41,7 +43,7 @@ const mockClerk = (status: ClerkValue["status"]) => {
   });
 };
 
-const mockSession = (user: { firstName: string | null } | null) => {
+const mockSession = (user: { id?: string; firstName: string | null } | null) => {
   const session = { isLoaded: true, isSignedIn: user !== null };
   setMockState({
     clerk: { status: "ready" } as ClerkValue,
@@ -180,6 +182,42 @@ export const AccountSetupSignedOut = meta.story({
   },
   play: async ({ canvas }) => {
     await expectPage(canvas, { path: "/login", heading: "ログイン" });
+  },
+});
+
+export const TaskList = meta.story({
+  name: "サイドバーから全タスクとマイタスクを切り替え、絞り込みは URL に残す",
+  beforeEach: () => {
+    mocked(useWorkspace).mockReturnValue({
+      idPrefix: "TSK",
+      members: [],
+      tags: [],
+      tasks: [
+        createTask(12, { title: "ログイン機能の実装", assigneeId: "user" }),
+        createTask(13, { title: "ログイン画面の作成", status: "done" }),
+      ],
+    });
+    mockSession({ id: "user", firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "全タスク" }));
+    await expectPage(canvas, { path: "/tasks", heading: "全タスク" });
+    await expect(canvas.getByRole("link", { name: "全タスク" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    await expect(canvas.getAllByRole("rowheader")).toHaveLength(2);
+
+    await userEvent.click(canvas.getByRole("checkbox", { name: "状態別に表示" }));
+    await waitFor(() => expect(router.state.location.search).toEqual({ groupByStatus: true }));
+
+    await userEvent.click(canvas.getByRole("link", { name: "マイタスク" }));
+    await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+    await expect(canvas.getAllByRole("rowheader")).toHaveLength(1);
+
+    router.history.back();
+    await expectPage(canvas, { path: "/tasks", heading: "全タスク" });
+    await expect(canvas.getByRole("checkbox", { name: "状態別に表示" })).toBeChecked();
   },
 });
 
