@@ -1,0 +1,61 @@
+import { useRef } from "react";
+import { useUser } from "@clerk/react";
+import { useToday } from "@/hooks/useToday.ts";
+import type { Workspace } from "@/types/workspace.ts";
+import { TaskFilters } from "./components/TaskFilters/index.tsx";
+import { TaskTable } from "./components/TaskTable/index.tsx";
+import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
+import { filterTasks } from "./filterTasks.ts";
+import { useListShortcuts } from "./hooks/useListShortcuts.ts";
+import { useTaskListQuery } from "./hooks/useTaskListQuery.ts";
+import { sortTasks } from "./sortTasks.ts";
+import styles from "./index.module.css";
+
+const headings = { all: "全タスク", mine: "マイタスク" };
+
+type TaskListPageProps = {
+  scope: keyof typeof headings;
+  workspace: Workspace;
+};
+
+export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
+  const { user } = useUser();
+  const { query, changeQuery } = useTaskListQuery();
+  const today = useToday();
+  const tableRef = useRef<HTMLTableElement>(null);
+  useListShortcuts(tableRef);
+
+  const { idPrefix, members, tags } = workspace;
+  const tasks =
+    scope === "mine"
+      ? workspace.tasks.filter((task) => task.assigneeId === user?.id)
+      : workspace.tasks;
+
+  return (
+    <div className={styles["task-list-page"]}>
+      <h1 className={styles.heading}>{headings[scope]}</h1>
+      <TaskToolbar query={query} onChange={changeQuery} />
+      <TaskFilters
+        query={query}
+        onChange={changeQuery}
+        tasks={tasks}
+        members={members}
+        tags={tags}
+        hasAssigneeFilter={scope === "all"}
+      />
+      <TaskTable
+        aria-label={headings[scope]}
+        tasks={sortTasks(filterTasks(tasks, query, today), query.sort)}
+        layout={query.layout}
+        groupByStatus={query.groupByStatus}
+        idPrefix={idPrefix}
+        members={members}
+        today={today}
+        emptyMessage={
+          tasks.length > 0 ? "条件に一致するタスクはありません。" : "タスクはありません。"
+        }
+        tableRef={tableRef}
+      />
+    </div>
+  );
+};

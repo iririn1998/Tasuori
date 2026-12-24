@@ -1,0 +1,9 @@
+.task-list-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+
+  > .heading {
+    font: var(--font-heading);
+  }
+}
