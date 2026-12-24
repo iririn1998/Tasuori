@@ -222,6 +222,95 @@ export const TaskList = meta.story({
   },
 });
 
+export const TaskDetail = meta.story({
+  name: "一覧からタスクを開き、戻ると絞り込み・開閉・選んだ行を元に戻す",
+  beforeEach: () => {
+    mocked(useWorkspace).mockReturnValue({
+      name: "制作チーム",
+      idPrefix: "TSK",
+      members: [],
+      tags: [],
+      tasks: [
+        createTask(12, { title: "ログイン機能の実装", assigneeId: "user" }),
+        createTask(13, {
+          title: "ログイン画面の作成",
+          assigneeId: "user",
+          parentTaskId: "task-12",
+        }),
+        createTask(15, { title: "ログの確認", assigneeId: "user" }),
+        createTask(16, { title: "データの準備", assigneeId: "user" }),
+      ],
+    });
+    openPath("/my-tasks?keyword=ログ");
+    mockSession({ id: "user", firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    const expectRestored = async () => {
+      await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+      await waitFor(() =>
+        expect(canvas.getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
+          "ログイン機能の実装",
+          "ログの確認",
+        ]),
+      );
+      await expect(canvas.getByRole("searchbox")).toHaveValue("ログ");
+      await waitFor(() => expect(canvas.getByRole("row", { name: "ログの確認" })).toHaveFocus());
+      await userEvent.keyboard("k");
+      await expect(canvas.getByRole("row", { name: /ログイン機能の実装/ })).toHaveFocus();
+      await userEvent.keyboard("j");
+      await expect(canvas.getByRole("row", { name: "ログの確認" })).toHaveFocus();
+    };
+
+    await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+    await userEvent.click(await canvas.findByRole("button", { name: /^折りたたむ/ }));
+    await waitFor(() => expect(canvas.getAllByRole("rowheader")).toHaveLength(2));
+
+    await userEvent.click(canvas.getByRole("rowheader", { name: "ログの確認" }));
+    await expectPage(canvas, { path: "/tasks/task-15", heading: "ログの確認" });
+    await userEvent.keyboard("{Escape}");
+    await expectRestored();
+
+    await userEvent.keyboard("{Enter}");
+    await expectPage(canvas, { path: "/tasks/task-15", heading: "ログの確認" });
+    await userEvent.click(canvas.getByRole("link", { name: "一覧に戻る" }));
+    await expectRestored();
+
+    await userEvent.keyboard("{Enter}");
+    await expectPage(canvas, { path: "/tasks/task-15", heading: "ログの確認" });
+    router.history.back();
+    await expectRestored();
+  },
+});
+
+export const ParentAndChildTasks = meta.story({
+  name: "親子のタスクを行き来しても、開いたときの一覧に戻る",
+  beforeEach: () => {
+    mocked(useWorkspace).mockReturnValue({
+      name: "制作チーム",
+      idPrefix: "TSK",
+      members: [],
+      tags: [],
+      tasks: [
+        createTask(12, { title: "ログイン機能の実装", assigneeId: "user" }),
+        createTask(13, { title: "ログイン画面の作成", parentTaskId: "task-12" }),
+      ],
+    });
+    openPath("/my-tasks");
+    mockSession({ id: "user", firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("rowheader", { name: "ログイン機能の実装" }));
+    await expectPage(canvas, { path: "/tasks/task-12", heading: "ログイン機能の実装" });
+    await userEvent.click(canvas.getByRole("link", { name: "ログイン画面の作成" }));
+    await expectPage(canvas, { path: "/tasks/task-13", heading: "ログイン画面の作成" });
+    await userEvent.click(canvas.getByRole("link", { name: "一覧に戻る" }));
+    await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+    await waitFor(() =>
+      expect(canvas.getByRole("row", { name: "ログイン機能の実装" })).toHaveFocus(),
+    );
+  },
+});
+
 export const CloseSnackbarOnNavigate = meta.story({
   name: "通知を表示したまま別の画面へ移動すると、通知を閉じる",
   beforeEach: () => {
