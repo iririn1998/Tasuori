@@ -9,6 +9,7 @@ import {
   SelectValue,
   type SelectProps as AriaSelectProps,
 } from "react-aria-components";
+import { ItemLabel } from "./ItemLabel/index.tsx";
 import styles from "./index.module.css";
 
 type SelectionMode = "single" | "multiple";
@@ -16,6 +17,7 @@ type SelectionMode = "single" | "multiple";
 export type SelectItem<T extends string = string> = {
   id: T;
   label: string;
+  color?: string;
 };
 
 type SelectionValue<T extends string, M extends SelectionMode> = M extends "multiple" ? T[] : T;
@@ -27,6 +29,7 @@ type SelectProps<T extends string, M extends SelectionMode> = Omit<
   "children" | "className" | "onChange" | "style" | "value"
 > & {
   label: string;
+  labelPosition?: "side" | "top";
   items: SelectItem<T>[];
   value?: SelectionValue<T, M>;
   onChange?: (value: SelectionValue<T, M>) => void;
@@ -34,6 +37,7 @@ type SelectProps<T extends string, M extends SelectionMode> = Omit<
 
 export const Select = <T extends string, M extends SelectionMode = "single">({
   label,
+  labelPosition = "side",
   items,
   value,
   onChange,
@@ -44,14 +48,20 @@ export const Select = <T extends string, M extends SelectionMode = "single">({
       {...(props as AriaProps<M>)}
       value={value as AriaProps<M>["value"]}
       onChange={onChange as AriaProps<M>["onChange"]}
+      data-label-position={labelPosition}
       className={styles["ui-select"]}
     >
       <Label className={styles.label}>{label}</Label>
       <Button className={styles.trigger}>
-        <SelectValue className={styles.value}>
-          {({ defaultChildren, isPlaceholder, selectedText }) =>
-            isPlaceholder ? defaultChildren : selectedText
-          }
+        <SelectValue<SelectItem> className={styles.value}>
+          {({ defaultChildren, isPlaceholder, selectedItems, selectedText }) => {
+            if (isPlaceholder) {
+              return defaultChildren;
+            }
+            return selectedItems.some((item) => item?.color)
+              ? selectedItems.map((item) => item && <ItemLabel key={item.id} {...item} />)
+              : selectedText;
+          }}
         </SelectValue>
         <ChevronDownIcon aria-hidden className={styles.icon} />
       </Button>
@@ -60,7 +70,7 @@ export const Select = <T extends string, M extends SelectionMode = "single">({
           {(item) => (
             <ListBoxItem textValue={item.label} className={styles.option}>
               <CheckIcon aria-hidden className={styles.check} />
-              {item.label}
+              <ItemLabel {...item} />
             </ListBoxItem>
           )}
         </ListBox>

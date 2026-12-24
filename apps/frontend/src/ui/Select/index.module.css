@@ -9,6 +9,23 @@
     white-space: nowrap;
   }
 
+  &[data-label-position="top"] {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-6);
+  }
+
+  &[data-label-position="top"] > .label {
+    color: inherit;
+    font: var(--font-label);
+  }
+
+  &[data-label-position="top"] > .trigger > .value {
+    flex: 1;
+    max-width: none;
+    text-align: left;
+  }
+
   > .trigger {
     display: inline-flex;
     align-items: center;

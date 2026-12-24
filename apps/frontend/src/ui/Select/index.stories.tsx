@@ -38,6 +38,23 @@ export const Multiple = meta.story({
   },
 });
 
+export const Colored = meta.story({
+  name: "選択肢に色があれば、選んだ値にも色を付ける",
+  args: {
+    label: "タグ",
+    labelPosition: "top",
+    selectionMode: "multiple",
+    defaultValue: ["auth", "test"],
+    items: [
+      { id: "auth", label: "認証", color: "#0d7a61" },
+      { id: "test", label: "テスト", color: "#b45309" },
+    ],
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("button", { name: /認証.*テスト.*タグ/ })).toBeVisible();
+  },
+});
+
 export const Disabled = meta.story({
   args: { isDisabled: true },
 });

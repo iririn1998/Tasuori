@@ -1,0 +1,16 @@
+.item-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-6);
+
+  &:not(:last-child) {
+    margin-right: var(--space-12);
+  }
+
+  > .dot {
+    flex-shrink: 0;
+    width: var(--space-8);
+    height: var(--space-8);
+    border-radius: 50%;
+  }
+}
