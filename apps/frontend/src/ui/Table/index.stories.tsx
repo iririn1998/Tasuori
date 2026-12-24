@@ -1,5 +1,5 @@
 import { PencilIcon, Trash2Icon } from "lucide-react";
-import { expect, fn } from "storybook/test";
+import { expect, fn, within } from "storybook/test";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import preview from "../../../.storybook/preview.tsx";
 import { Table } from "./index.tsx";
@@ -145,6 +145,77 @@ export const Selection = meta.story({
     for (const row of rows) {
       await expect(row).toBeChecked();
     }
+  },
+});
+
+type TaskNode = {
+  id: string;
+  title: string;
+  children?: TaskNode[];
+};
+
+const renderTaskNode = ({ id, title, children }: TaskNode) => (
+  <Table.Row key={id} id={id}>
+    <Table.Cell>{id}</Table.Cell>
+    <Table.Cell>{title}</Table.Cell>
+    {children?.map(renderTaskNode)}
+  </Table.Row>
+);
+
+export const Tree = meta.story({
+  name: "親子の行を字下げして、ボタンか矢印キーで開閉する",
+  args: {
+    treeColumn: "title",
+    defaultExpandedKeys: ["TSK-12", "TSK-13"],
+    selectionMode: "multiple",
+    onRowAction: fn(),
+    children: (
+      <>
+        <Table.Header>
+          <Table.Column id="id">ID</Table.Column>
+          <Table.Column id="title" isRowHeader>
+            タスク名
+          </Table.Column>
+        </Table.Header>
+        <Table.Body>
+          {renderTaskNode({
+            id: "TSK-12",
+            title: "ログイン機能の実装",
+            children: [
+              {
+                id: "TSK-13",
+                title: "ログイン画面の作成",
+                children: [{ id: "TSK-16", title: "入力欄の配置" }],
+              },
+              { id: "TSK-14", title: "入力チェックの実装" },
+            ],
+          })}
+          {renderTaskNode({ id: "TSK-15", title: "テスト用データの準備" })}
+        </Table.Body>
+      </>
+    ),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const parent = await canvas.findByRole("row", { name: /ログイン画面の作成/ });
+    await expect(canvas.getByRole("row", { name: "入力欄の配置" })).toHaveAttribute(
+      "aria-level",
+      "3",
+    );
+
+    await userEvent.click(
+      within(parent).getByRole("button", { name: "折りたたむ ログイン画面の作成" }),
+    );
+    await expect(canvas.queryByRole("row", { name: "入力欄の配置" })).not.toBeInTheDocument();
+    await expect(args.onRowAction).not.toHaveBeenCalled();
+
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(canvas.getByRole("row", { name: "入力欄の配置" })).toBeVisible();
+
+    await userEvent.click(within(parent).getByRole("checkbox"));
+    await expect(within(parent).getByRole("checkbox")).toBeChecked();
+    await expect(
+      within(canvas.getByRole("row", { name: "入力欄の配置" })).getByRole("checkbox"),
+    ).not.toBeChecked();
   },
 });
 
