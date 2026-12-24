@@ -65,7 +65,7 @@ export const TaskFilters = ({
       <Select
         {...commonProps}
         label="タグ"
-        items={tags.map(({ id, name }) => ({ id, label: name }))}
+        items={tags.map(({ id, name, color }) => ({ id, label: name, color }))}
         value={query.tag}
         onChange={(tag) => onChange({ tag })}
       />
