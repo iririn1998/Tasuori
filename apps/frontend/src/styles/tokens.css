@@ -14,6 +14,7 @@
   --color-surface-selected: #f0f0fd;
   --color-overlay-hovered: rgb(22 28 53 / 0.08);
   --color-overlay-pressed: rgb(22 28 53 / 0.14);
+  --color-overlay-backdrop: rgb(22 28 53 / 0.4);
   --color-border: #dfe1ea;
   --color-border-strong: #858ba3;
   --color-focus: #6863f4;

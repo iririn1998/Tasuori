@@ -1,0 +1,38 @@
+.dialog-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--color-overlay-backdrop);
+
+  > .modal {
+    width: var(--size-card);
+    border-radius: var(--radius-lg);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-popover);
+  }
+}
+
+.confirm-dialog {
+  padding: var(--space-24);
+  outline: none;
+
+  > .title {
+    margin-bottom: var(--space-12);
+    font: var(--font-heading);
+    overflow-wrap: anywhere;
+  }
+
+  > .description {
+    margin-bottom: var(--space-24);
+    color: var(--color-text-muted);
+  }
+
+  > .actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-12);
+  }
+}
