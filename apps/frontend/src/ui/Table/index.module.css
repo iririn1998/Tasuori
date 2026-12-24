@@ -1,5 +1,6 @@
 .ui-table {
   width: 100%;
+  table-layout: fixed;
   overflow: clip;
   border: var(--border-width-thin) solid var(--color-border);
   border-collapse: separate;
@@ -20,14 +21,19 @@
     white-space: nowrap;
   }
 
+  > thead > tr > th[data-size="small"] {
+    width: var(--size-column-sm);
+  }
+
   > thead > tr > th:has(> [slot="selection"]) {
-    width: 0;
+    width: calc(var(--size-icon-md) + 2 * var(--space-16));
   }
 
   > tbody > tr > td {
     padding: var(--space-12) var(--space-16);
     font: var(--font-body-compact);
     vertical-align: middle;
+    overflow-wrap: anywhere;
     user-select: text;
   }
 

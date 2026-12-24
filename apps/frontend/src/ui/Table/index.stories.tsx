@@ -13,9 +13,9 @@ type Task = {
 const renderTasks = (tasks: Task[]) => (
   <>
     <Table.Header>
-      <Table.Column>ID</Table.Column>
+      <Table.Column size="small">ID</Table.Column>
       <Table.Column isRowHeader>タスク名</Table.Column>
-      <Table.Column>期限</Table.Column>
+      <Table.Column size="small">期限</Table.Column>
     </Table.Header>
     <Table.Body items={tasks} renderEmptyState={() => "タスクはありません。"}>
       {({ id, title, dueDate }) => (
@@ -71,7 +71,7 @@ export const CellActions = meta.story({
       <>
         <Table.Header>
           <Table.Column isRowHeader>タスク名</Table.Column>
-          <Table.Column>操作</Table.Column>
+          <Table.Column size="small">操作</Table.Column>
         </Table.Header>
         <Table.Body
           items={[
@@ -172,7 +172,9 @@ export const Tree = meta.story({
     children: (
       <>
         <Table.Header>
-          <Table.Column id="id">ID</Table.Column>
+          <Table.Column id="id" size="small">
+            ID
+          </Table.Column>
           <Table.Column id="title" isRowHeader>
             タスク名
           </Table.Column>
