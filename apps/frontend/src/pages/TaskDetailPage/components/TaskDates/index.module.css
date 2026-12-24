@@ -1,0 +1,12 @@
+.task-dates {
+  display: flex;
+  gap: var(--space-12);
+  padding-top: var(--space-16);
+  border-top: var(--border-width-thin) solid var(--color-border);
+  color: var(--color-text-muted);
+  font: var(--font-caption);
+
+  > dd:not(:last-child) {
+    margin-right: var(--space-12);
+  }
+}
