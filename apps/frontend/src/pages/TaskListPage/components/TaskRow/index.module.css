@@ -1,0 +1,32 @@
+.task-title {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.assignee-avatar {
+  display: block;
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.due-date {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+
+  &[data-overdue] {
+    color: var(--color-danger);
+    font: var(--font-label);
+  }
+
+  > .icon {
+    flex-shrink: 0;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+  }
+}
