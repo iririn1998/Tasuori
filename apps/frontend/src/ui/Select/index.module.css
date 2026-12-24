@@ -1,4 +1,14 @@
 .ui-select {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+
+  > .label {
+    color: var(--color-text-muted);
+    font: var(--font-body-compact);
+    white-space: nowrap;
+  }
+
   > .trigger {
     display: inline-flex;
     align-items: center;
@@ -26,10 +36,6 @@
   > .trigger[data-disabled] {
     cursor: not-allowed;
     opacity: 0.5;
-  }
-
-  > .trigger > .label {
-    color: var(--color-text-muted);
   }
 
   > .trigger > .value {

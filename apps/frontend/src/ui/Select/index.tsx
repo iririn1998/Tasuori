@@ -46,8 +46,8 @@ export const Select = <T extends string, M extends SelectionMode = "single">({
       onChange={onChange as AriaProps<M>["onChange"]}
       className={styles["ui-select"]}
     >
+      <Label className={styles.label}>{label}</Label>
       <Button className={styles.trigger}>
-        <Label className={styles.label}>{label}</Label>
         <SelectValue className={styles.value}>
           {({ defaultChildren, isPlaceholder, selectedText }) =>
             isPlaceholder ? defaultChildren : selectedText
