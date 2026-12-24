@@ -1,0 +1,88 @@
+/* stylelint-disable rscss/no-descendant-combinator -- 本文の要素は TipTap が生成し、クラスを付けられないため */
+.rich-text-editor {
+  > [contenteditable] {
+    min-height: calc(3 * var(--size-control-md));
+    padding: var(--space-12);
+    border: var(--border-width-thin) solid var(--color-border-strong);
+    border-radius: var(--radius-md);
+    background: var(--color-surface);
+    font: var(--font-body);
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+    transition:
+      border-color 120ms ease,
+      box-shadow 120ms ease;
+  }
+
+  > [contenteditable]:hover {
+    border-color: var(--color-text-muted);
+  }
+
+  > [contenteditable]:focus {
+    border-color: var(--color-focus);
+    box-shadow: 0 0 0 var(--border-width-thin) var(--color-focus);
+    outline: none;
+  }
+
+  > [contenteditable] > :not(:first-child) {
+    margin-top: var(--space-8);
+  }
+
+  :is(h1, h2) {
+    font: var(--font-heading);
+  }
+
+  :is(h3, h4, h5, h6, strong) {
+    font: var(--font-label);
+  }
+
+  em {
+    font-synthesis: style;
+  }
+
+  :is(ul, ol) {
+    padding-left: var(--space-24);
+  }
+
+  ul {
+    list-style: disc;
+  }
+
+  ol {
+    list-style: decimal;
+  }
+
+  a {
+    color: var(--color-brand);
+    text-decoration: underline;
+    text-underline-offset: var(--space-3);
+  }
+
+  blockquote {
+    padding-left: var(--space-12);
+    border-left: var(--border-width-accent) solid var(--color-border);
+    color: var(--color-text-muted);
+  }
+
+  code {
+    padding: var(--space-2) var(--space-4);
+    border-radius: var(--radius-xs);
+    background: var(--color-background);
+  }
+
+  pre {
+    padding: var(--space-12);
+    border-radius: var(--radius-sm);
+    background: var(--color-background);
+    overflow-x: auto;
+    white-space: pre;
+
+    > code {
+      padding: 0;
+    }
+  }
+
+  hr {
+    border-top: var(--border-width-thin) solid var(--color-border);
+  }
+}
