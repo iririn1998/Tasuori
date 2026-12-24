@@ -19,6 +19,7 @@
     border-radius: var(--radius-md);
     background: var(--color-surface);
     font: var(--font-input);
+    text-overflow: ellipsis;
     transition:
       border-color 120ms ease,
       box-shadow 120ms ease;
