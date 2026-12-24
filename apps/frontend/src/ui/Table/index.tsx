@@ -7,6 +7,7 @@ import {
 } from "react-aria-components";
 import { Cell } from "./Cell/index.tsx";
 import { Column } from "./Column/index.tsx";
+import { GroupRow } from "./GroupRow/index.tsx";
 import { Header } from "./Header/index.tsx";
 import { Row } from "./Row/index.tsx";
 import { ExpansionContext } from "./context.ts";
@@ -56,4 +57,5 @@ Table.Header = Header;
 Table.Column = Column;
 Table.Body = TableBody;
 Table.Row = Row;
+Table.GroupRow = GroupRow;
 Table.Cell = Cell;

@@ -45,6 +45,14 @@
     padding: 0;
   }
 
+  > tbody > tr[data-group] {
+    background: var(--color-background);
+  }
+
+  > tbody > tr[data-group] > td {
+    font: var(--font-label);
+  }
+
   > tbody > tr:not(:first-child) > td {
     box-shadow: inset 0 var(--border-width-thin) 0 var(--color-border);
   }
