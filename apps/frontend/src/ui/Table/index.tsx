@@ -1,10 +1,10 @@
 import {
-  Cell,
   Column,
   Table as AriaTable,
   TableBody,
   type TableProps as AriaTableProps,
 } from "react-aria-components";
+import { Cell } from "./Cell/index.tsx";
 import { Header } from "./Header/index.tsx";
 import { Row } from "./Row/index.tsx";
 import styles from "./index.module.css";
