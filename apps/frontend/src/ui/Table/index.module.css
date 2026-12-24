@@ -28,6 +28,7 @@
     padding: var(--space-12) var(--space-16);
     font: var(--font-body-compact);
     vertical-align: middle;
+    user-select: text;
   }
 
   > tbody > tr:not(:first-child) > td {
