@@ -12,6 +12,7 @@ catalog:
     "@elecdeer/stylelint-rscss": ^2.0.0
     "@fontsource-variable/noto-sans-jp": ^5.3.2
     "@hono/node-server": ^2.1.13
+    "@internationalized/date": ^3.12.4
     "@rolldown/plugin-babel": ^0.3.2
     "@storybook/addon-a11y": ^11.0.7
     "@storybook/addon-docs": ^11.0.7
@@ -23,6 +24,12 @@ catalog:
     "@tanstack/react-form": ^1.33.6
     "@tanstack/react-router": ^1.171.0
     "@tanstack/router-plugin": ^1.170.1
+    "@tiptap/core": ^3.35.3
+    "@tiptap/extension-collaboration": ^3.35.3
+    "@tiptap/pm": ^3.35.3
+    "@tiptap/react": ^3.35.3
+    "@tiptap/starter-kit": ^3.35.3
+    "@tiptap/y-tiptap": ^3.3.3
     "@types/node": ^26.6.12
     "@types/react": ^19.3.4
     "@types/react-dom": ^19.3.0
@@ -53,6 +60,7 @@ catalog:
     vite: ^8.4.5
     vite-plugin-svgr: ^5.2.0
     vitest: ^5.1.2
+    yjs: ^13.6.33
 
 # 依存パッケージのインストールスクリプト（postinstall など）の実行可否
 # - esbuild（Storybook 経由で導入）: postinstall はバイナリ配置の最適化のみで、実行しなくても動作するため許可しない

@@ -19,8 +19,15 @@
   "dependencies": {
     "@clerk/react": "catalog:",
     "@fontsource-variable/noto-sans-jp": "catalog:",
+    "@internationalized/date": "catalog:",
     "@tanstack/react-form": "catalog:",
     "@tanstack/react-router": "catalog:",
+    "@tiptap/core": "catalog:",
+    "@tiptap/extension-collaboration": "catalog:",
+    "@tiptap/pm": "catalog:",
+    "@tiptap/react": "catalog:",
+    "@tiptap/starter-kit": "catalog:",
+    "@tiptap/y-tiptap": "catalog:",
     "clsx": "catalog:",
     "destyle.css": "catalog:",
     "es-toolkit": "catalog:",
@@ -29,7 +36,8 @@
     "react-aria-components": "catalog:",
     "react-dom": "catalog:",
     "react-error-boundary": "catalog:",
-    "valibot": "catalog:"
+    "valibot": "catalog:",
+    "yjs": "catalog:"
   },
   "devDependencies": {
     "@babel/core": "catalog:",
