@@ -1,4 +1,6 @@
 import { useEffect, type RefObject } from "react";
+import { isComposing } from "@/utils/isComposing.ts";
+import { isTypingTarget } from "@/utils/isTypingTarget.ts";
 
 const arrowKeys = new Map([
   ["j", "ArrowDown"],
@@ -6,14 +8,6 @@ const arrowKeys = new Map([
   ["ArrowDown", "ArrowDown"],
   ["ArrowUp", "ArrowUp"],
 ]);
-
-const ignoredTargets = [
-  'input:not([type="checkbox"])',
-  "textarea",
-  "[contenteditable]",
-  '[role="listbox"]',
-  '[role="dialog"]',
-].join(",");
 
 export const useListShortcuts = (tableRef: RefObject<HTMLElement | null>) => {
   useEffect(() => {
@@ -24,8 +18,8 @@ export const useListShortcuts = (tableRef: RefObject<HTMLElement | null>) => {
       if (
         !arrowKey ||
         !(target instanceof HTMLElement) ||
-        target.closest(ignoredTargets) ||
-        event.isComposing ||
+        isTypingTarget(target) ||
+        isComposing(event) ||
         event.ctrlKey ||
         event.metaKey ||
         event.altKey
