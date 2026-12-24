@@ -1,0 +1,13 @@
+.priority-icon {
+  display: block;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+
+  &[data-priority="urgent"] {
+    color: var(--color-danger);
+  }
+
+  &[data-priority="none"] {
+    color: var(--color-text-muted);
+  }
+}

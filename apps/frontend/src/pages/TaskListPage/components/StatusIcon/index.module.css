@@ -1,0 +1,15 @@
+.status-icon {
+  display: block;
+  flex-shrink: 0;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  color: var(--color-text-muted);
+
+  &[data-status="in_progress"] {
+    color: var(--color-button);
+  }
+
+  &[data-status="done"] {
+    color: var(--color-success);
+  }
+}
