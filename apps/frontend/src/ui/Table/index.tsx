@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, RefAttributes } from "react";
 import { flushSync } from "react-dom";
 import {
   Table as AriaTable,
@@ -14,7 +14,8 @@ import { ExpansionContext } from "./context.ts";
 import { useExpandedKeys } from "./hooks/useExpandedKeys.ts";
 import styles from "./index.module.css";
 
-type TableProps = Omit<AriaTableProps, "className" | "render" | "style">;
+type TableProps = Omit<AriaTableProps, "className" | "render" | "style"> &
+  RefAttributes<HTMLDivElement | HTMLTableElement>;
 
 export const Table = ({
   expandedKeys,
