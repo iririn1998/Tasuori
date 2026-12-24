@@ -1,5 +1,6 @@
 import { useUser } from "@clerk/react";
-import { LogOutIcon } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ListTodoIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
 import Logo from "@/assets/logo.svg?react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import { useLogout } from "../../hooks/useLogout.ts";
@@ -14,6 +15,16 @@ export const Sidebar = () => {
   return (
     <header className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
+      <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
+        <Link to="/my-tasks" className={styles.link}>
+          <UserRoundIcon aria-hidden className={styles.icon} />
+          マイタスク
+        </Link>
+        <Link to="/tasks" className={styles.link}>
+          <ListTodoIcon aria-hidden className={styles.icon} />
+          全タスク
+        </Link>
+      </nav>
       <div className={styles["sidebar-account"]}>
         {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
         <div className={styles.identity}>
