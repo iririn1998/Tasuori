@@ -1,6 +1,6 @@
 import { createSign, generateKeyPairSync } from "node:crypto";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { app } from "./app.ts";
+import { describe, expect, it } from "vitest";
+import { createApp } from "./app.ts";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", {
   modulusLength: 2048,
@@ -31,6 +31,18 @@ const createSessionToken = (origin: string) => {
   return `${header}.${payload}.${signature}`;
 };
 
+const createTestApp = (appOrigin = "http://localhost:5173") =>
+  createApp({
+    appOrigin,
+    clerk: {
+      secretKey: "sk_test_dummy",
+      publishableKey: `pk_test_${btoa("example.clerk.accounts.dev$")}`,
+      jwtKey: publicKey,
+    },
+  });
+
+const app = createTestApp();
+
 const requestMe = (target: typeof app, origin: string) =>
   target.request("/api/me", { headers: { Authorization: `Bearer ${createSessionToken(origin)}` } });
 
@@ -44,16 +56,6 @@ describe("GET /api/health", () => {
 });
 
 describe("GET /api/me", () => {
-  beforeEach(() => {
-    vi.stubEnv("CLERK_SECRET_KEY", "sk_test_dummy");
-    vi.stubEnv("CLERK_PUBLISHABLE_KEY", `pk_test_${btoa("example.clerk.accounts.dev$")}`);
-    vi.stubEnv("CLERK_JWT_KEY", publicKey);
-  });
-
-  afterEach(() => {
-    vi.unstubAllEnvs();
-  });
-
   it("ログインしていなければ、401 を返す", async () => {
     const res = await app.request("/api/me");
 
@@ -74,10 +76,8 @@ describe("GET /api/me", () => {
     expect(res.status).toBe(401);
   });
 
-  it("APP_ORIGIN を設定したら、そのオリジンに発行されたトークンだけを受け付ける", async () => {
-    vi.stubEnv("APP_ORIGIN", "https://example.com");
-    vi.resetModules();
-    const { app: configuredApp } = await import("./app.ts");
+  it("appOrigin に渡したオリジンに発行されたトークンだけを受け付ける", async () => {
+    const configuredApp = createTestApp("https://example.com");
 
     expect((await requestMe(configuredApp, "https://example.com")).status).toBe(200);
     expect((await requestMe(configuredApp, "http://localhost:5173")).status).toBe(401);

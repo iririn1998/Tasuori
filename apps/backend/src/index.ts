@@ -1,9 +1,11 @@
 import { serve } from "@hono/node-server";
-import { app } from "./app.ts";
+import { createApp } from "./app.ts";
+import { readConfig } from "./config.ts";
 
-const port = Number(process.env.PORT ?? 3000);
+const config = readConfig(process.env);
+const app = createApp({ appOrigin: config.appOrigin, clerk: config.clerk });
 
-const server = serve({ fetch: app.fetch, port }, (info) => {
+const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(`API server listening on http://localhost:${info.port}`);
 });
 
