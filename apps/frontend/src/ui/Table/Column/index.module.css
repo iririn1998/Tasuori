@@ -1,0 +1,33 @@
+.table-column {
+  &[data-allows-sorting] {
+    cursor: pointer;
+  }
+
+  &[data-hovered],
+  &[data-sort-direction] {
+    color: var(--color-text);
+  }
+
+  > .label {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-4);
+    vertical-align: bottom;
+  }
+
+  > .label > .icon {
+    flex-shrink: 0;
+    width: var(--size-icon-sm);
+    height: var(--size-icon-sm);
+    opacity: 0;
+  }
+
+  &[data-hovered] > .label > .icon,
+  &[data-focus-visible] > .label > .icon {
+    opacity: 0.5;
+  }
+
+  &[data-sort-direction] > .label > .icon {
+    opacity: 1;
+  }
+}
