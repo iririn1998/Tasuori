@@ -18,6 +18,22 @@ jobs:
     name: CI (Check, Test, Build)
     runs-on: ubuntu-latest
 
+    # backend のテストが使う PostgreSQL（apps/backend/compose.yaml の db と同じ設定）
+    services:
+      db:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: tasuori
+          POSTGRES_PASSWORD: tasuori
+          POSTGRES_DB: tasuori
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tasuori -d tasuori"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
