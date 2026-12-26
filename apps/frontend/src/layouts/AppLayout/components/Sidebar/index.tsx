@@ -1,10 +1,12 @@
-import { useUser } from "@clerk/react";
+import { useAuth, useUser } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
 import { ListTodoIcon, LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
+import { findStartWorkspace } from "@/utils/lastWorkspace.ts";
+import { useLastWorkspaceId } from "../../hooks/useLastWorkspaceId.ts";
 import { useLogout } from "../../hooks/useLogout.ts";
 import { TeamSwitcher } from "../TeamSwitcher/index.tsx";
 import styles from "./index.module.css";
@@ -13,12 +15,18 @@ import styles from "./index.module.css";
 const activeOptions = { exact: true, includeSearch: false };
 
 export const Sidebar = ({ id }: { id?: string }) => {
+  const { userId } = useAuth();
   const { user } = useUser();
   const { logout, isSigningOut } = useLogout();
   const { data: workspaces } = useSuspenseQuery(workspacesQuery);
   const workspaceId = useParams({ strict: false, select: (params) => params.workspaceId });
-  // URL にチームがない画面と、所属していないチームの URL では、チームの中の項目を出さない
-  const workspace = workspaces.find(({ id }) => id === workspaceId);
+  const lastWorkspaceId = useLastWorkspaceId(userId);
+  // 設定などの URL にチームがない画面では、/ を開いたときに移るチームを出したままにする
+  // 所属していないチームの URL では、チームの中の項目を出さない
+  const workspace =
+    workspaceId === undefined
+      ? findStartWorkspace(workspaces, lastWorkspaceId)
+      : workspaces.find(({ id }) => id === workspaceId);
   const nickname = user?.firstName;
   const email = user?.primaryEmailAddress?.emailAddress;
 

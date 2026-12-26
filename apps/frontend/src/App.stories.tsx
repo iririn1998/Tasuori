@@ -421,7 +421,6 @@ export const CreateTeam = meta.story({
   },
   play: async ({ canvas, userEvent }) => {
     await expectPage(canvas, { path: "/teams/new", heading: "チームを作成" });
-    await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
 
     await userEvent.type(canvas.getByLabelText("チーム名"), "企画チーム");
     await userEvent.type(canvas.getByLabelText("ID の接頭辞"), "PLN");
@@ -453,20 +452,42 @@ export const SwitchTeam = meta.story({
   },
 });
 
-export const CreateTeamFromSwitcher = meta.story({
-  name: "チームの外では「チームを選択」と出し、そこからチームを作る画面へ移れる",
+export const KeepTeamOutsideTeam = meta.story({
+  name: "設定などチームの外の画面へ移っても、最後に開いたチームをサイドバーに出したままにする",
   beforeEach: () => {
+    mocked(fetchWorkspaces).mockResolvedValue([team, otherTeam]);
+    openPath("/teams/workspace-2/tasks");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: "/teams/workspace-2/tasks", heading: "全タスク" });
+
+    await userEvent.click(canvas.getByRole("link", { name: "設定" }));
+    await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await expect(canvas.getByRole("button", { name: "企画チーム" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "全タスク" })).toHaveAttribute(
+      "href",
+      "/teams/workspace-2/tasks",
+    );
+    await expect(canvas.getByRole("link", { name: "全タスク" })).not.toHaveAttribute(
+      "aria-current",
+    );
+  },
+});
+
+export const CreateTeamFromSwitcher = meta.story({
+  name: "所属チームがなければ「チームを選択」と出し、そこからチームを作る画面へ移れる",
+  beforeEach: () => {
+    mocked(fetchWorkspaces).mockResolvedValue([]);
     openPath("/settings");
     mockSession({ firstName: "たすおり" });
   },
   play: async ({ canvas, userEvent }) => {
     await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "チームを選択" }));
-    await expect(
-      await screen.findByRole("menuitemradio", { name: "制作チーム" }),
-    ).not.toBeChecked();
 
-    await userEvent.click(screen.getByRole("menuitem", { name: "チームを作成" }));
+    await userEvent.click(await screen.findByRole("menuitem", { name: "チームを作成" }));
     await expectPage(canvas, { path: "/teams/new", heading: "チームを作成" });
   },
 });
@@ -482,7 +503,6 @@ export const Settings = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("link", { name: "設定" }));
     await expectPage(canvas, { path: "/settings", heading: "設定" });
-    await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
       "aria-current",
       "page",

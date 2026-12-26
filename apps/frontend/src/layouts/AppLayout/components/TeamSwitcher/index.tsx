@@ -5,7 +5,7 @@ import { Menu } from "@/ui/Menu/index.tsx";
 
 type TeamSwitcherProps = {
   workspaces: WorkspaceSummary[];
-  // URL にチームがない画面では undefined
+  // 所属チームがないときと、所属していないチームの URL では undefined
   current: WorkspaceSummary | undefined;
 };
 
