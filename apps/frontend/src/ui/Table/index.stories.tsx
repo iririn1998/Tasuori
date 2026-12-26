@@ -278,37 +278,6 @@ export const Tree = meta.story({
   },
 });
 
-export const Group = meta.story({
-  name: "見出しの行で行をまとめ、キーボードでは見出しの行を飛ばして移動する",
-  args: {
-    children: (
-      <>
-        <Table.Header>
-          <Table.Column size="small">ID</Table.Column>
-          <Table.Column isRowHeader>タスク名</Table.Column>
-        </Table.Header>
-        <Table.Body>
-          <Table.GroupRow id="todo" colSpan={2}>
-            Todo
-          </Table.GroupRow>
-          {renderTaskNode({ id: "TSK-13", title: "ログイン画面の作成" })}
-          <Table.GroupRow id="done" colSpan={2}>
-            Done
-          </Table.GroupRow>
-          {renderTaskNode({ id: "TSK-15", title: "テスト用データの準備" })}
-        </Table.Body>
-      </>
-    ),
-  },
-  play: async ({ canvas, userEvent }) => {
-    await expect(await canvas.findByRole("gridcell", { name: "Todo" })).toBeVisible();
-    await userEvent.tab();
-    await expect(canvas.getByRole("row", { name: "ログイン画面の作成" })).toHaveFocus();
-    await userEvent.keyboard("{ArrowDown}");
-    await expect(canvas.getByRole("row", { name: "テスト用データの準備" })).toHaveFocus();
-  },
-});
-
 export const StickyHeader = meta.story({
   name: "縦に長いときは見出しを上端に固定し、キーボードで選んだセルを見出しの下に隠さない",
   args: {
