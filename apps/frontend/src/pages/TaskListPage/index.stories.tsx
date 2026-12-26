@@ -264,6 +264,36 @@ export const Filter = meta.story({
   },
 });
 
+export const FilterAll = meta.story({
+  name: "どの項目も「すべて」から始まり、ほかを選ぶと外れ、選び直すと条件をなくす",
+  play: async ({ canvas, userEvent }) => {
+    const panel = await openFilters({ canvas, userEvent });
+    for (const label of ["担当者", "状態", "タグ", "期限", "優先度", "工数"]) {
+      await userEvent.click(panel.getByRole("button", { name: `すべて ${label}` }));
+      const [all, ...others] = await screen.findAllByRole("option");
+      await expect(all).toHaveAccessibleName("すべて");
+      await expect(all).toHaveAttribute("aria-selected", "true");
+
+      await userEvent.click(others[0]);
+      await waitFor(() => expect(others[0]).toHaveAttribute("aria-selected", "true"));
+      await expect(all).toHaveAttribute("aria-selected", "false");
+
+      await userEvent.click(all);
+      await waitFor(() => expect(all).toHaveAttribute("aria-selected", "true"));
+      await expect(others[0]).toHaveAttribute("aria-selected", "false");
+
+      await userEvent.click(all);
+      await expect(all).toHaveAttribute("aria-selected", "true");
+
+      await userEvent.keyboard("{Escape}");
+      await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+    }
+
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(getTitles(canvas)).toHaveLength(5));
+  },
+});
+
 export const Sort = meta.story({
   name: "選んだ順に並べ替え、ツリー表示では同じ親の中で並べ替える",
   play: async ({ canvas, userEvent }) => {
