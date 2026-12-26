@@ -1,4 +1,5 @@
 import { clsx } from "clsx";
+import type { Ref } from "react";
 import {
   Button as AriaButton,
   ProgressBar,
@@ -10,6 +11,7 @@ import styles from "./index.module.css";
 
 type DefaultButtonProps = Omit<AriaButtonProps, "className"> & {
   className?: string;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 export const DefaultButton = ({ children, className, ...props }: DefaultButtonProps) => {
