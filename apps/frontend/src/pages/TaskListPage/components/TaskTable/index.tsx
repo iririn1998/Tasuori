@@ -61,8 +61,10 @@ export const TaskTable = ({
     return nodes.map((node) => <TaskRow key={node.task.id} node={node} {...rowProps} />);
   };
 
-  const renderGroups = () =>
-    taskStatusSchema.options.map((status) => {
+  const renderGroups = () => {
+    const statuses = taskStatusSchema.options;
+    const isStatusReversed = sort === "status" && reverse;
+    return (isStatusReversed ? statuses.toReversed() : statuses).map((status) => {
       const groupTasks = tasks.filter((task) => task.status === status);
       return (
         groupTasks.length > 0 && [
@@ -73,6 +75,7 @@ export const TaskTable = ({
         ]
       );
     });
+  };
 
   return (
     <Table
