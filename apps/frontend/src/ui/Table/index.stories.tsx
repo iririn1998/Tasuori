@@ -60,6 +60,57 @@ export const RowAction = meta.story({
   },
 });
 
+export const Sortable = meta.story({
+  name: "並べ替えできる見出しは、クリックでもキーボードでも並べ替えを伝え、今の向きを示す",
+  args: {
+    sortDescriptor: { column: "dueDate", direction: "ascending" },
+    onSortChange: fn(),
+    children: (
+      <>
+        <Table.Header>
+          <Table.Column isRowHeader>タスク名</Table.Column>
+          <Table.Column id="priority" size="small" allowsSorting>
+            優先度
+          </Table.Column>
+          <Table.Column id="dueDate" size="small" allowsSorting>
+            期限
+          </Table.Column>
+        </Table.Header>
+        <Table.Body>
+          <Table.Row>
+            <Table.Cell>ログイン機能の実装</Table.Cell>
+            <Table.Cell>High</Table.Cell>
+            <Table.Cell>12/20</Table.Cell>
+          </Table.Row>
+        </Table.Body>
+      </>
+    ),
+  },
+  play: async ({ args, canvas, userEvent }) => {
+    const title = await canvas.findByRole("columnheader", { name: "タスク名" });
+    const priority = canvas.getByRole("columnheader", { name: "優先度" });
+    const dueDate = canvas.getByRole("columnheader", { name: "期限" });
+    await expect(title).not.toHaveAttribute("aria-sort");
+    await expect(priority).toHaveAttribute("aria-sort", "none");
+    await expect(dueDate).toHaveAttribute("aria-sort", "ascending");
+
+    await userEvent.click(priority);
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      column: "priority",
+      direction: "ascending",
+    });
+
+    await userEvent.keyboard("{ArrowRight}{Enter}");
+    await expect(args.onSortChange).toHaveBeenLastCalledWith({
+      column: "dueDate",
+      direction: "descending",
+    });
+
+    await userEvent.click(title);
+    await expect(args.onSortChange).toHaveBeenCalledTimes(2);
+  },
+});
+
 const onEdit = fn();
 const onDelete = fn();
 
