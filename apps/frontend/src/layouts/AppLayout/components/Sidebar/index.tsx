@@ -1,6 +1,6 @@
 import { useUser } from "@clerk/react";
 import { Link } from "@tanstack/react-router";
-import { ListTodoIcon, LogOutIcon, UserRoundIcon } from "lucide-react";
+import { ListTodoIcon, LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 import Logo from "@/assets/logo.svg?react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import { useLogout } from "../../hooks/useLogout.ts";
@@ -33,6 +33,10 @@ export const Sidebar = () => {
           全タスク
         </Link>
       </nav>
+      <Link to="/settings" activeOptions={activeOptions} className={styles["sidebar-link"]}>
+        <SettingsIcon aria-hidden className={styles.icon} />
+        設定
+      </Link>
       <div className={styles["sidebar-account"]}>
         {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
         <div className={styles.identity}>
