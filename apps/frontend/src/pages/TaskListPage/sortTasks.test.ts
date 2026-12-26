@@ -3,8 +3,8 @@ import { createTask } from "@/test/createTask.ts";
 import type { TaskSort } from "./schema/taskListQuerySchema.ts";
 import { sortTasks } from "./sortTasks.ts";
 
-const sortIds = (tasks: Task[], sort: TaskSort) =>
-  sortTasks(tasks, sort).map((task) => task.displayId);
+const sortIds = (tasks: Task[], sort: TaskSort, reverse = false) =>
+  sortTasks(tasks, { sort, reverse }).map((task) => task.displayId);
 
 describe("sortTasks", () => {
   it("手動順は sortKey の順に並べ、同じ値なら内部 ID の順にする", () => {
@@ -45,6 +45,26 @@ describe("sortTasks", () => {
       createTask(4, { estimate: 0.5 }),
     ];
     expect(sortIds(tasks, "estimate")).toEqual(["TSK-4", "TSK-3", "TSK-2", "TSK-1"]);
+  });
+
+  it("逆順でも未設定は最後にし、同じ値のタスクは手動順のままにする", () => {
+    const tasks = [
+      createTask(1),
+      createTask(2, { estimate: 1 }),
+      createTask(3, { estimate: 3 }),
+      createTask(4, { estimate: 1 }),
+      createTask(5),
+    ];
+    expect(sortIds(tasks, "estimate", true)).toEqual(["TSK-3", "TSK-2", "TSK-4", "TSK-1", "TSK-5"]);
+  });
+
+  it("優先度の逆順は、低い順に並べる", () => {
+    const tasks = [
+      createTask(1, { priority: "high" }),
+      createTask(2, { priority: "none" }),
+      createTask(3, { priority: "low" }),
+    ];
+    expect(sortIds(tasks, "priority", true)).toEqual(["TSK-2", "TSK-3", "TSK-1"]);
   });
 
   it("更新日時は新しい順に並べる", () => {

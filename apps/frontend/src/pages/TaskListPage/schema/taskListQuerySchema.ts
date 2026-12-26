@@ -15,6 +15,7 @@ export const taskListQuerySchema = v.object({
     v.picklist(["manual", "dueDate", "priority", "estimate", "updatedAt"]),
     "manual",
   ),
+  reverse: v.optional(v.boolean(), false),
   layout: v.optional(v.picklist(["tree", "flat"]), "tree"),
   groupByStatus: v.optional(v.boolean(), false),
 });
