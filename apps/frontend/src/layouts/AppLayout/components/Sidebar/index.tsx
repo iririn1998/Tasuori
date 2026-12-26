@@ -9,7 +9,7 @@ import styles from "./index.module.css";
 // 絞り込み中も選択中と示し、詳細画面ではどちらも選択中にしない
 const activeOptions = { exact: true, includeSearch: false };
 
-export const Sidebar = () => {
+export const Sidebar = ({ id }: { id?: string }) => {
   const { user } = useUser();
   const { logout, isSigningOut } = useLogout();
   const nickname = user?.firstName;
@@ -21,7 +21,7 @@ export const Sidebar = () => {
   }
 
   return (
-    <header className={styles["app-sidebar"]}>
+    <header id={id} className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
       <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
         <Link to="/my-tasks" activeOptions={activeOptions} className={styles["sidebar-link"]}>
