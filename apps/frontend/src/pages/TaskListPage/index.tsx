@@ -49,7 +49,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
       <AppliedFilters query={query} onChange={changeQuery} fields={filterFields} />
       <TaskTable
         aria-label={headings[scope]}
-        tasks={sortTasks(filterTasks(tasks, query, today), query)}
+        tasks={sortTasks(filterTasks(tasks, query, today), query, members)}
         layout={query.layout}
         groupByStatus={query.groupByStatus}
         sort={query.sort}

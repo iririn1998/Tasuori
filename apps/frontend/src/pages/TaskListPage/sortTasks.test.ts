@@ -3,8 +3,13 @@ import { createTask } from "@/test/createTask.ts";
 import type { TaskSort } from "./schema/taskListQuerySchema.ts";
 import { getNextSort, sortTasks } from "./sortTasks.ts";
 
+const members = [
+  { id: "a", name: "Suzuki", imageUrl: "" },
+  { id: "b", name: "Abe", imageUrl: "" },
+];
+
 const sortIds = (tasks: Task[], sort: TaskSort, reverse = false) =>
-  sortTasks(tasks, { sort, reverse }).map((task) => task.displayId);
+  sortTasks(tasks, { sort, reverse }, members).map((task) => task.displayId);
 
 describe("sortTasks", () => {
   it("手動順は sortKey の順に並べ、同じ値なら内部 ID の順にする", () => {
@@ -14,6 +19,50 @@ describe("sortTasks", () => {
       createTask(2, { sortKey: "a" }),
     ];
     expect(sortIds(tasks, "manual")).toEqual(["TSK-2", "TSK-3", "TSK-1"]);
+  });
+
+  it("状態は Backlog から Canceled の順に並べる", () => {
+    const tasks = [
+      createTask(1, { status: "canceled" }),
+      createTask(2, { status: "in_progress" }),
+      createTask(3, { status: "backlog" }),
+      createTask(4, { status: "done" }),
+      createTask(5, { status: "todo" }),
+    ];
+    expect(sortIds(tasks, "status")).toEqual(["TSK-3", "TSK-5", "TSK-2", "TSK-4", "TSK-1"]);
+  });
+
+  it("ID は番号の小さい順に並べ、採番前は最後にする", () => {
+    const tasks = [
+      createTask(1, { displayId: null }),
+      createTask(10, { sortKey: "a" }),
+      createTask(2, { sortKey: "b" }),
+    ];
+    expect(sortIds(tasks, "displayId")).toEqual(["TSK-2", "TSK-10", null]);
+    expect(sortIds(tasks, "displayId", true)).toEqual(["TSK-10", "TSK-2", null]);
+  });
+
+  it("タスク名は、数字を数として比べ、英字、かなの順に並べる", () => {
+    const tasks = [
+      createTask(1, { title: "いす" }),
+      createTask(2, { title: "手順 10" }),
+      createTask(3, { title: "アプリ" }),
+      createTask(4, { title: "手順 2" }),
+      createTask(5, { title: "build" }),
+      createTask(6, { title: "API" }),
+    ];
+    expect(sortIds(tasks, "title")).toEqual(["TSK-6", "TSK-5", "TSK-3", "TSK-1", "TSK-4", "TSK-2"]);
+  });
+
+  it("担当者は名前の順に並べ、未割当とチームにいない人は最後にする", () => {
+    const tasks = [
+      createTask(1),
+      createTask(2, { assigneeId: "a" }),
+      createTask(3, { assigneeId: "left" }),
+      createTask(4, { assigneeId: "b" }),
+    ];
+    expect(sortIds(tasks, "assignee")).toEqual(["TSK-4", "TSK-2", "TSK-1", "TSK-3"]);
+    expect(sortIds(tasks, "assignee", true)).toEqual(["TSK-2", "TSK-4", "TSK-1", "TSK-3"]);
   });
 
   it("期限は近い順に並べ、未設定は最後にする", () => {

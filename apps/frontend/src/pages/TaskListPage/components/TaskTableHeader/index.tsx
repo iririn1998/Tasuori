@@ -3,15 +3,21 @@ import { Table } from "@/ui/Table/index.tsx";
 export const TaskTableHeader = () => {
   return (
     <Table.Header>
-      <Table.Column size="xsmall">状態</Table.Column>
-      <Table.Column size="small">ID</Table.Column>
-      <Table.Column id="title" isRowHeader>
+      <Table.Column id="status" size="xsmall" allowsSorting>
+        状態
+      </Table.Column>
+      <Table.Column id="displayId" size="small" allowsSorting>
+        ID
+      </Table.Column>
+      <Table.Column id="title" isRowHeader allowsSorting>
         タスク名
       </Table.Column>
       <Table.Column id="priority" size="small" allowsSorting>
         優先度
       </Table.Column>
-      <Table.Column size="xsmall">担当</Table.Column>
+      <Table.Column id="assignee" size="xsmall" allowsSorting>
+        担当
+      </Table.Column>
       <Table.Column id="dueDate" size="small" allowsSorting>
         期限
       </Table.Column>
