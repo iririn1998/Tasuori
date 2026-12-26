@@ -23,7 +23,8 @@
     "@hono/node-server": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
-    "postgres": "catalog:"
+    "postgres": "catalog:",
+    "valibot": "catalog:"
   },
   "devDependencies": {
     "@stryker-mutator/core": "catalog:",

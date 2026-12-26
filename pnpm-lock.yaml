@@ -383,6 +383,9 @@ importers:
       postgres:
         specifier: 'catalog:'
         version: 4.3.0
+      valibot:
+        specifier: 'catalog:'
+        version: 1.6.0(typescript@7.1.2)
     devDependencies:
       '@stryker-mutator/core':
         specifier: 'catalog:'

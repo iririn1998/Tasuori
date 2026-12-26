@@ -1,5 +1,6 @@
-import { clerkMiddleware, getAuth } from "@clerk/hono";
+import { clerkMiddleware } from "@clerk/hono";
 import { Hono } from "hono";
+import { requireUser } from "./auth/requireUser.ts";
 import type { Database } from "./db/client.ts";
 
 export type AppDependencies = {
@@ -14,7 +15,5 @@ export const createApp = ({ appOrigin, clerk }: AppDependencies) =>
     .basePath("/api")
     .get("/health", (c) => c.json({ status: "ok" }))
     .use(clerkMiddleware({ ...clerk, authorizedParties: [appOrigin] }))
-    .get("/me", (c) => {
-      const { userId } = getAuth(c);
-      return userId ? c.json({ userId }) : c.json({ error: "Unauthorized" }, 401);
-    });
+    .use(requireUser)
+    .get("/me", (c) => c.json({ userId: c.var.userId }));
