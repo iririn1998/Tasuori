@@ -86,11 +86,13 @@
   --size-control-lg: 48px;
   --size-logo: 40px;
   --size-avatar: 32px;
+  --size-avatar-lg: 80px;
   --size-card: 400px;
   --size-sidebar: 256px;
   --size-column-xs: 72px;
   --size-column-sm: 96px;
   --size-field-sm: 180px;
+  --size-field-lg: 400px;
   --size-snackbar: 440px;
 
   --border-width-thin: 1px;
