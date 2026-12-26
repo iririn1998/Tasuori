@@ -1,18 +1,53 @@
 import { sValidator } from "@hono/standard-validator";
-import { asc, count, eq } from "drizzle-orm";
+import { and, asc, count, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { UserEnv } from "../auth/requireUser.ts";
 import type { Database } from "../db/client.ts";
 import { lockUser } from "../db/locks.ts";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
 import { rejectInvalidInput } from "../validation.ts";
-import { MAX_WORKSPACES_PER_USER, workspaceInputSchema } from "./schema.ts";
+import { requireMembership } from "./requireMembership.ts";
+import {
+  MAX_WORKSPACES_PER_USER,
+  workspaceDeletionSchema,
+  workspaceInputSchema,
+  workspaceUpdateSchema,
+} from "./schema.ts";
 
 const workspaceColumns = {
   id: workspaces.id,
   name: workspaces.name,
   idPrefix: workspaces.idPrefix,
 };
+
+// URL のチーム ID のチームに所属している人だけが使えるルート
+const workspaceScopedRoutes = (db: Database) =>
+  new Hono<UserEnv>()
+    .use(requireMembership(db))
+    .patch("/", sValidator("json", workspaceUpdateSchema, rejectInvalidInput), async (c) => {
+      const [workspace] = await db
+        .update(workspaces)
+        .set(c.req.valid("json"))
+        .where(eq(workspaces.id, c.var.workspaceId))
+        .returning(workspaceColumns);
+      if (!workspace) {
+        return c.json({ error: "Not Found" }, 404);
+      }
+      return c.json(workspace);
+    })
+    // 確かめた名前と違うチームは消さないよう、名前の一致と削除を 1 文で行う
+    .delete("/", sValidator("json", workspaceDeletionSchema, rejectInvalidInput), async (c) => {
+      const deleted = await db
+        .delete(workspaces)
+        .where(
+          and(eq(workspaces.id, c.var.workspaceId), eq(workspaces.name, c.req.valid("json").name)),
+        )
+        .returning({ id: workspaces.id });
+      if (deleted.length === 0) {
+        return c.json({ error: "Conflict", code: "WORKSPACE_NAME_MISMATCH" }, 409);
+      }
+      return c.body(null, 204);
+    });
 
 export const workspaceRoutes = (db: Database) =>
   new Hono<UserEnv>()
@@ -47,4 +82,5 @@ export const workspaceRoutes = (db: Database) =>
         return c.json({ error: "Conflict", code: "WORKSPACE_LIMIT_REACHED" }, 409);
       }
       return c.json(workspace, 201);
-    });
+    })
+    .route("/:workspaceId", workspaceScopedRoutes(db));

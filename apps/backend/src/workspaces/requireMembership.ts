@@ -1,9 +1,10 @@
 import { and, eq } from "drizzle-orm";
 import { defineMiddleware } from "hono/handler";
 import * as v from "valibot";
-import type { UserEnv } from "../auth/requireUser.ts";
 import type { Database } from "../db/client.ts";
 import { workspaceMembers } from "../db/schema.ts";
+
+export type MemberEnv = { Variables: { userId: string; workspaceId: string } };
 
 const uuidSchema = v.pipe(v.string(), v.uuid());
 
@@ -17,10 +18,11 @@ const isMember = async (db: Database, workspaceId: string, userId: string) => {
 
 // 所属していないチームは、存在しないチームと同じ 404 にして、チームがあるかどうかも明かさない
 export const requireMembership = (db: Database) =>
-  defineMiddleware<UserEnv, "/:workspaceId/*">(async (c, next) => {
+  defineMiddleware<MemberEnv>(async (c, next) => {
     const workspaceId = c.req.param("workspaceId");
     if (!v.is(uuidSchema, workspaceId) || !(await isMember(db, workspaceId, c.var.userId))) {
       return c.json({ error: "Not Found" }, 404);
     }
+    c.set("workspaceId", workspaceId);
     await next();
   });

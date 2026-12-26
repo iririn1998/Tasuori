@@ -22,7 +22,7 @@ export const workspaces = pgTable("workspaces", {
   idPrefix: text("id_prefix").notNull(),
   taskCounter: integer("task_counter").notNull().default(0),
   createdAt: timestampColumn("created_at"),
-  updatedAt: timestampColumn("updated_at").$onUpdate(() => new Date()),
+  updatedAt: timestampColumn("updated_at").$onUpdate(() => sql`now()`),
 });
 
 export const workspaceMembers = pgTable(

@@ -13,8 +13,8 @@ const app = new Hono<UserEnv>()
     await next();
   })
   .use("/:workspaceId/*", requireMembership(db))
-  .get("/:workspaceId", (c) => c.json({ workspaceId: c.req.param("workspaceId") }))
-  .get("/:workspaceId/members", (c) => c.json({ workspaceId: c.req.param("workspaceId") }));
+  .get("/:workspaceId", (c) => c.json({ workspaceId: c.var.workspaceId }))
+  .get("/:workspaceId/members", (c) => c.json({ workspaceId: c.var.workspaceId }));
 
 const request = (path: string, userId: string) =>
   app.request(path, { headers: { "X-User-Id": userId } });

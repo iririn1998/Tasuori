@@ -7,6 +7,8 @@ import { useTestDatabase } from "../testing/database.ts";
 const db = useTestDatabase();
 const app = createTestApp(db);
 
+const workspaceColumnsForTest = { name: workspaces.name, idPrefix: workspaces.idPrefix };
+
 const createWorkspace = async (name: string, memberIds: string[]) => {
   const [workspace] = await db.insert(workspaces).values({ name, idPrefix: "TSK" }).returning();
   for (const userId of memberIds) {
@@ -130,5 +132,101 @@ describe("POST /api/workspaces", () => {
 
     expect(results.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([201, 409, 409]);
     expect(await db.select().from(workspaceMembers)).toHaveLength(20);
+  });
+});
+
+describe("PATCH /api/workspaces/:workspaceId", () => {
+  const update = (userId: string, workspaceId: string, body: unknown) =>
+    requestAs(app, userId, `/workspaces/${workspaceId}`, { method: "PATCH", body });
+
+  it("チーム名と接頭辞を変える", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+
+    const res = await update("user_me", workspace.id, { name: " 新しい名前 ", idPrefix: "NEW" });
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ id: workspace.id, name: "新しい名前", idPrefix: "NEW" });
+    const [saved] = await db.select().from(workspaces);
+    expect(saved.updatedAt.getTime()).toBeGreaterThan(workspace.updatedAt.getTime());
+  });
+
+  it.each([
+    [{ name: "新しい名前" }, { name: "新しい名前", idPrefix: "TSK" }],
+    [{ idPrefix: "NEW" }, { name: "開発チーム", idPrefix: "NEW" }],
+  ])("片方だけを変えられる（%o）", async (body, expected) => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+
+    const res = await update("user_me", workspace.id, body);
+
+    expect(await res.json()).toEqual({ id: workspace.id, ...expected });
+  });
+
+  it.each([
+    ["何も指定しない", {}],
+    ["チーム名が空白だけ", { name: " " }],
+    ["接頭辞が英大文字でない", { idPrefix: "new" }],
+  ])("%s なら、400 を返して変えない", async (_, body) => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+
+    const res = await update("user_me", workspace.id, body);
+
+    expect(res.status).toBe(400);
+    expect(await db.select(workspaceColumnsForTest).from(workspaces)).toEqual([
+      { name: "開発チーム", idPrefix: "TSK" },
+    ]);
+  });
+
+  it("所属していないチームなら、404 を返して変えない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_other"]);
+
+    const res = await update("user_me", workspace.id, { name: "乗っ取り" });
+
+    expect(res.status).toBe(404);
+    expect(await db.select(workspaceColumnsForTest).from(workspaces)).toEqual([
+      { name: "開発チーム", idPrefix: "TSK" },
+    ]);
+  });
+});
+
+describe("DELETE /api/workspaces/:workspaceId", () => {
+  const remove = (userId: string, workspaceId: string, body: unknown) =>
+    requestAs(app, userId, `/workspaces/${workspaceId}`, { method: "DELETE", body });
+
+  it("入力したチーム名が一致すれば、チームを消す", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me", "user_other"]);
+
+    const res = await remove("user_me", workspace.id, { name: " 開発チーム " });
+
+    expect(res.status).toBe(204);
+    expect(await db.select().from(workspaces)).toEqual([]);
+    expect(await db.select().from(workspaceMembers)).toEqual([]);
+  });
+
+  it("入力したチーム名が違えば、409 を返して消さない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+
+    const res = await remove("user_me", workspace.id, { name: "開発" });
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "Conflict", code: "WORKSPACE_NAME_MISMATCH" });
+    expect(await db.select().from(workspaces)).toHaveLength(1);
+  });
+
+  it("チーム名を入力しなければ、400 を返して消さない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+
+    const res = await remove("user_me", workspace.id, { name: "" });
+
+    expect(res.status).toBe(400);
+    expect(await db.select().from(workspaces)).toHaveLength(1);
+  });
+
+  it("所属していないチームなら、名前が合っていても 404 を返して消さない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_other"]);
+
+    const res = await remove("user_me", workspace.id, { name: "開発チーム" });
+
+    expect(res.status).toBe(404);
+    expect(await db.select().from(workspaces)).toHaveLength(1);
   });
 });
