@@ -53,17 +53,6 @@ export const Default = meta.story({
   },
 });
 
-export const WithoutUser = meta.story({
-  name: "ユーザー情報がなければ、アイコンと名前を出さずにログアウトボタンだけを表示する",
-  beforeEach: () => {
-    mocked(useUser).mockReturnValue({ isLoaded: true, isSignedIn: false, user: null });
-  },
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("button", { name: "ログアウト" })).toBeVisible();
-    await expect(canvas.queryByRole("presentation")).not.toBeInTheDocument();
-  },
-});
-
 export const LongNicknameAndEmail = meta.story({
   name: "ユーザー名とメールアドレスが長くても、ログアウトボタンがはみ出さない",
   beforeEach: () => {

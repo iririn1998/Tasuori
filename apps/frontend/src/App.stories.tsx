@@ -167,6 +167,8 @@ export const SignOut = meta.story({
 
     // ログアウト中は、Clerk が読み込み済みのまま認証状態だけが一時的に未確定になる
     mockClerk("ready");
+    await waitFor(() => expect(canvas.queryByText("たすおり")).not.toBeInTheDocument());
+    await expect(canvas.getByRole("button", { name: "ログアウト" })).toBeVisible();
     await router.navigate({ href: "/login" });
 
     mockSession(null);
