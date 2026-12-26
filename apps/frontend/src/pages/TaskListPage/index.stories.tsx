@@ -83,13 +83,28 @@ const expectTitles = (canvas: Canvas, titles: string[]) =>
 const getRow = (canvas: Canvas, title: string) => canvas.getByText(title).closest("tr")!;
 
 const selectOption = async (
-  { canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">,
+  { canvas, userEvent }: { canvas: Pick<Canvas, "findByRole"> } & Pick<StoryContext, "userEvent">,
   { label, option }: { label: string; option: string },
 ) => {
   await userEvent.click(await canvas.findByRole("button", { name: new RegExp(` ${label}$`) }));
   await userEvent.click(await screen.findByRole("option", { name: option }));
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+};
+
+const openFilters = async ({ canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">) => {
+  await userEvent.click(await canvas.findByRole("button", { name: "絞り込み" }));
+  return within(await screen.findByRole("dialog", { name: "絞り込み" }));
+};
+
+const selectFilter = async (
+  { canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">,
+  { label, option }: { label: string; option: string },
+) => {
+  const panel = await openFilters({ canvas, userEvent });
+  await selectOption({ canvas: panel, userEvent }, { label, option });
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 };
 
 const meta = preview.meta({
@@ -231,20 +246,20 @@ export const Search = meta.story({
 export const Filter = meta.story({
   name: "同じ項目ではいずれか、項目どうしではすべてに一致するタスクに絞り込む",
   play: async ({ canvas, userEvent }) => {
-    await selectOption({ canvas, userEvent }, { label: "担当者", option: "田中" });
+    await selectFilter({ canvas, userEvent }, { label: "担当者", option: "田中" });
     await expectTitles(canvas, ["ログイン機能の実装", "入力チェックの実装"]);
 
-    await selectOption({ canvas, userEvent }, { label: "担当者", option: "鈴木" });
+    await selectFilter({ canvas, userEvent }, { label: "担当者", option: "鈴木" });
     await expectTitles(canvas, [
       "ログイン機能の実装",
       "入力チェックの実装",
       "テスト用データの準備",
     ]);
 
-    await selectOption({ canvas, userEvent }, { label: "状態", option: "Todo" });
+    await selectFilter({ canvas, userEvent }, { label: "状態", option: "Todo" });
     await expectTitles(canvas, ["入力チェックの実装", "テスト用データの準備"]);
 
-    await selectOption({ canvas, userEvent }, { label: "工数", option: "0.5人日" });
+    await selectFilter({ canvas, userEvent }, { label: "工数", option: "0.5人日" });
     await expectTitles(canvas, ["入力チェックの実装"]);
   },
 });
@@ -272,12 +287,17 @@ export const Mine = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByRole("heading", { name: "マイタスク" })).toBeVisible();
     await expectTitles(canvas, ["ログイン機能の実装", "入力チェックの実装"]);
-    await expect(canvas.queryByRole("button", { name: / 担当者$/ })).not.toBeInTheDocument();
 
-    await selectOption({ canvas, userEvent }, { label: "期限", option: "今日期限" });
+    const panel = await openFilters({ canvas, userEvent });
+    await expect(panel.getByRole("button", { name: / 状態$/ })).toBeVisible();
+    await expect(panel.queryByRole("button", { name: / 担当者$/ })).not.toBeInTheDocument();
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await selectFilter({ canvas, userEvent }, { label: "期限", option: "今日期限" });
     await expectTitles(canvas, ["ログイン機能の実装"]);
 
-    await selectOption({ canvas, userEvent }, { label: "期限", option: "期限切れ" });
+    await selectFilter({ canvas, userEvent }, { label: "期限", option: "期限切れ" });
     await expectTitles(canvas, ["ログイン機能の実装", "入力チェックの実装"]);
   },
 });

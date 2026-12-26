@@ -4,13 +4,16 @@ import { Checkbox } from "@/ui/Checkbox/index.tsx";
 import { SearchField } from "@/ui/SearchField/index.tsx";
 import { SegmentedControl } from "@/ui/SegmentedControl/index.tsx";
 import { Select, type SelectItem } from "@/ui/Select/index.tsx";
+import type { FilterField } from "../../createFilterFields.ts";
 import type { ChangeTaskListQuery } from "../../hooks/useTaskListQuery.ts";
 import type { TaskListQuery, TaskSort } from "../../schema/taskListQuerySchema.ts";
+import { TaskFilters } from "../TaskFilters/index.tsx";
 import styles from "./index.module.css";
 
 type TaskToolbarProps = {
   query: TaskListQuery;
   onChange: ChangeTaskListQuery;
+  filterFields: FilterField[];
 };
 
 const sortItems: SelectItem<TaskSort>[] = [
@@ -21,7 +24,7 @@ const sortItems: SelectItem<TaskSort>[] = [
   { id: "updatedAt", label: "更新日時" },
 ];
 
-export const TaskToolbar = ({ query, onChange }: TaskToolbarProps) => {
+export const TaskToolbar = ({ query, onChange, filterFields }: TaskToolbarProps) => {
   // URL への反映を待つと日本語の変換が途切れるため、入力中は手元の値を表示する
   const [draftKeyword, setDraftKeyword] = useState<string | null>(null);
 
@@ -40,6 +43,7 @@ export const TaskToolbar = ({ query, onChange }: TaskToolbarProps) => {
           }}
         />
       </div>
+      <TaskFilters query={query} onChange={onChange} fields={filterFields} />
       <Checkbox
         isSelected={query.groupByStatus}
         onChange={(groupByStatus) => onChange({ groupByStatus })}

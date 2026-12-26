@@ -1,5 +1,11 @@
+.filter-icon {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
 .task-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8) var(--space-16);
+  flex-direction: column;
+  gap: var(--space-12);
+  width: var(--size-panel);
 }
