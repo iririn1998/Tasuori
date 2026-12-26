@@ -7,10 +7,11 @@ import { TaskTable } from "./components/TaskTable/index.tsx";
 import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
 import { createFilterFields } from "./createFilterFields.ts";
 import { filterTasks } from "./filterTasks.ts";
+import { getNextSort } from "./getNextSort.ts";
 import { useListShortcuts } from "./hooks/useListShortcuts.ts";
 import { useOpenTask } from "./hooks/useOpenTask.ts";
 import { useTaskListQuery } from "./hooks/useTaskListQuery.ts";
-import { getNextSort, sortTasks } from "./sortTasks.ts";
+import { sortTasks } from "./sortTasks.ts";
 import styles from "./index.module.css";
 
 const headings = { all: "全タスク", mine: "マイタスク" };

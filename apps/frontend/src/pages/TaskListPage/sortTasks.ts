@@ -36,13 +36,6 @@ export const sortTasks = (tasks: Task[], { sort, reverse }: SortQuery, members: 
   return [...sortedItems, ...unsetItems].map(({ task }) => task);
 };
 
-export const getNextSort = ({ sort, reverse }: SortQuery, selected: TaskSort): SortQuery => {
-  if (sort !== selected) {
-    return { sort: selected, reverse: false };
-  }
-  return reverse ? { sort: "manual", reverse: false } : { sort, reverse: true };
-};
-
 export const createSortDescriptor = ({ sort, reverse }: SortQuery): SortDescriptor | undefined => {
   if (sort === "manual") {
     return undefined;
