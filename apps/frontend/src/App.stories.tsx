@@ -43,7 +43,13 @@ const mockClerk = (status: ClerkValue["status"]) => {
   });
 };
 
-const mockSession = (user: { id?: string; firstName: string | null } | null) => {
+type MockUser = {
+  id?: string;
+  firstName: string | null;
+  update?: (params: { firstName: string }) => Promise<void>;
+};
+
+const mockSession = (user: MockUser | null) => {
   const session = { isLoaded: true, isSignedIn: user !== null };
   setMockState({
     clerk: { status: "ready" } as ClerkValue,
@@ -310,6 +316,32 @@ export const ParentAndChildTasks = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole("row", { name: "ログイン機能の実装" })).toHaveFocus(),
     );
+  },
+});
+
+export const Settings = meta.story({
+  name: "サイドバーから設定を開き、ユーザー名を保存すると、設定画面のままサイドバーに反映する",
+  beforeEach: () => {
+    mockSession({
+      firstName: "たすおり",
+      update: async ({ firstName }) => mockSession({ firstName }),
+    });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "設定" }));
+    await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+
+    const field = canvas.getByLabelText("ユーザー名");
+    await userEvent.clear(field);
+    await userEvent.type(field, "おりたす");
+    await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
+    await expect(await canvas.findByText("おりたす")).toBeVisible();
+    await expect(await canvas.findByRole("status")).toHaveTextContent("ユーザー名を保存しました。");
+    await expectPage(canvas, { path: "/settings", heading: "設定" });
   },
 });
 
