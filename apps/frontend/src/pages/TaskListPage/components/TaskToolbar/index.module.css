@@ -7,5 +7,6 @@
   > .search {
     flex: 1;
     min-width: var(--size-field-sm);
+    max-width: var(--size-field-lg);
   }
 }
