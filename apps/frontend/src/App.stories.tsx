@@ -229,8 +229,8 @@ export const TaskList = meta.story({
     );
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(2);
 
-    await userEvent.click(canvas.getByRole("checkbox", { name: "状態別に表示" }));
-    await waitFor(() => expect(router.state.location.search).toEqual({ groupByStatus: true }));
+    await userEvent.type(canvas.getByRole("searchbox"), "画面");
+    await waitFor(() => expect(router.state.location.search).toEqual({ keyword: "画面" }));
 
     await userEvent.click(canvas.getByRole("link", { name: "マイタスク" }));
     await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
@@ -238,7 +238,7 @@ export const TaskList = meta.story({
 
     router.history.back();
     await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
-    await expect(canvas.getByRole("checkbox", { name: "状態別に表示" })).toBeChecked();
+    await expect(canvas.getByRole("searchbox")).toHaveValue("画面");
   },
 });
 
