@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Checkbox } from "@/ui/Checkbox/index.tsx";
 import { SearchField } from "@/ui/SearchField/index.tsx";
 import type { FilterField } from "../../createFilterFields.ts";
 import type { ChangeTaskListQuery } from "../../hooks/useTaskListQuery.ts";
@@ -33,12 +32,6 @@ export const TaskToolbar = ({ query, onChange, filterFields }: TaskToolbarProps)
         />
       </div>
       <TaskFilters query={query} onChange={onChange} fields={filterFields} />
-      <Checkbox
-        isSelected={query.groupByStatus}
-        onChange={(groupByStatus) => onChange({ groupByStatus })}
-      >
-        状態別に表示
-      </Checkbox>
     </div>
   );
 };

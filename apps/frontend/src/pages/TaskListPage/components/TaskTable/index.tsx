@@ -1,16 +1,15 @@
 import type { Ref, RefObject } from "react";
 import { difference } from "es-toolkit";
 import type { Key } from "react-aria-components";
-import { taskStatusSchema, type Task } from "@/schema/taskSchema.ts";
+import type { Task } from "@/schema/taskSchema.ts";
 import type { Member } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
 import { buildTaskTree } from "../../buildTaskTree.ts";
 import type { TaskListQuery, TaskSort } from "../../schema/taskListQuerySchema.ts";
-import { StatusHeading } from "../StatusHeading/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
 import { TaskTableHeader } from "../TaskTableHeader/index.tsx";
 
-type TaskTableProps = Pick<TaskListQuery, "groupByStatus" | "sort" | "reverse"> & {
+type TaskTableProps = Pick<TaskListQuery, "sort" | "reverse"> & {
   "aria-label": string;
   tasks: Task[];
   onSort: (sort: TaskSort) => void;
@@ -25,11 +24,8 @@ type TaskTableProps = Pick<TaskListQuery, "groupByStatus" | "sort" | "reverse"> 
   bodyRef: Ref<HTMLTableSectionElement>;
 };
 
-const COLUMN_COUNT = 7;
-
 export const TaskTable = ({
   tasks,
-  groupByStatus,
   sort,
   reverse,
   onSort,
@@ -51,25 +47,6 @@ export const TaskTable = ({
     ]);
   };
 
-  const renderRows = (rowTasks: Task[]) =>
-    buildTaskTree(rowTasks).map((node) => <TaskRow key={node.task.id} node={node} {...rowProps} />);
-
-  const renderGroups = () => {
-    const statuses = taskStatusSchema.options;
-    const isStatusReversed = sort === "status" && reverse;
-    return (isStatusReversed ? statuses.toReversed() : statuses).map((status) => {
-      const groupTasks = tasks.filter((task) => task.status === status);
-      return (
-        groupTasks.length > 0 && [
-          <Table.GroupRow key={status} id={status} colSpan={COLUMN_COUNT}>
-            <StatusHeading status={status} count={groupTasks.length} />
-          </Table.GroupRow>,
-          ...renderRows(groupTasks),
-        ]
-      );
-    });
-  };
-
   return (
     <Table
       ref={tableRef}
@@ -83,7 +60,9 @@ export const TaskTable = ({
     >
       <TaskTableHeader />
       <Table.Body ref={bodyRef} renderEmptyState={() => emptyMessage}>
-        {groupByStatus ? renderGroups() : renderRows(tasks)}
+        {buildTaskTree(tasks).map((node) => (
+          <TaskRow key={node.task.id} node={node} {...rowProps} />
+        ))}
       </Table.Body>
     </Table>
   );

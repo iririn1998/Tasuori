@@ -197,29 +197,8 @@ export const Tree = meta.story({
   },
 });
 
-export const GroupByStatus = meta.story({
-  name: "状態別に表示すると、子タスクも自身の状態のグループに入れる",
-  play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("checkbox", { name: "状態別に表示" }));
-    await waitFor(() =>
-      expect(canvas.getAllByRole("row").map((row) => row.textContent)).toEqual([
-        "状態IDタスク名優先度担当期限工数",
-        expect.stringMatching(/Backlog1件$/),
-        expect.stringContaining("JWT の有効期限を見直す"),
-        expect.stringMatching(/Todo3件$/),
-        expect.stringContaining("ログイン画面の作成"),
-        expect.stringContaining("入力チェックの実装"),
-        expect.stringContaining("テスト用データの準備"),
-        expect.stringMatching(/In Progress1件$/),
-        expect.stringContaining("ログイン機能の実装"),
-      ]),
-    );
-    await expect(getRow(canvas, "ログイン画面の作成")).toHaveAttribute("aria-level", "1");
-  },
-});
-
 export const SortColumns = meta.story({
-  name: "どの見出しからも並べ替えられ、状態別の表示では状態の逆順にするとグループも逆に並べる",
+  name: "どの見出しからも並べ替えられる",
   play: async ({ canvas, userEvent }) => {
     for (const header of await canvas.findAllByRole("columnheader")) {
       await userEvent.click(header);
@@ -227,17 +206,6 @@ export const SortColumns = meta.story({
         expect(header).toHaveAttribute("aria-sort", expect.stringMatching(/ending$/)),
       );
     }
-
-    const getGroups = () =>
-      canvas
-        .getAllByRole("row", { name: /件$/ })
-        .map((row) => row.textContent.match(/(Backlog|Todo|In Progress)\d+件$/)?.[1]);
-    await userEvent.click(canvas.getByRole("checkbox", { name: "状態別に表示" }));
-    await waitFor(() => expect(getGroups()).toEqual(["Backlog", "Todo", "In Progress"]));
-    const status = canvas.getByRole("columnheader", { name: "状態" });
-    await userEvent.click(status);
-    await userEvent.click(status);
-    await waitFor(() => expect(getGroups()).toEqual(["In Progress", "Todo", "Backlog"]));
   },
 });
 

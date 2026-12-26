@@ -25,7 +25,6 @@ export const taskListQuerySchema = v.object({
     "manual",
   ),
   reverse: v.optional(v.boolean(), false),
-  groupByStatus: v.optional(v.boolean(), false),
 });
 
 export type TaskListQuery = v.InferOutput<typeof taskListQuerySchema>;

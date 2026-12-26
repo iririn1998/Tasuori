@@ -53,7 +53,6 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
       <TaskTable
         aria-label={headings[scope]}
         tasks={filterTasks(tasks, query, today)}
-        groupByStatus={query.groupByStatus}
         sort={query.sort}
         reverse={query.reverse}
         onSort={(sort) => changeQuery(getNextSort(query, sort))}
