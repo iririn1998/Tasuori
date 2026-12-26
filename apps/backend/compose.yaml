@@ -21,12 +21,5 @@ services:
       timeout: 5s
       retries: 15
 
-  # 送信メールを受け取り、Web UI で確認する SMTP サーバー
-  mailpit:
-    image: axllent/mailpit:v1.35
-    ports:
-      - "1025:1025" # SMTP
-      - "8025:8025" # Web UI: http://localhost:8025
-
 volumes:
   db-data:
