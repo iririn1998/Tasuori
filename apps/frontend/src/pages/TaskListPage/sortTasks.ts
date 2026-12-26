@@ -1,4 +1,5 @@
 import { orderBy } from "es-toolkit";
+import type { SortDescriptor } from "react-aria-components";
 import { taskPrioritySchema, type Task } from "@/schema/taskSchema.ts";
 import type { TaskListQuery, TaskSort } from "./schema/taskListQuerySchema.ts";
 
@@ -20,4 +21,20 @@ export const sortTasks = (tasks: Task[], { sort, reverse }: SortQuery) => {
     [(task) => getValue(task) === null, getValue, (task) => task.sortKey, (task) => task.id],
     ["asc", reverse ? "desc" : "asc", "asc", "asc"],
   );
+};
+
+export const getNextSort = ({ sort, reverse }: SortQuery, selected: TaskSort): SortQuery => {
+  if (sort !== selected) {
+    return { sort: selected, reverse: false };
+  }
+  return reverse ? { sort: "manual", reverse: false } : { sort, reverse: true };
+};
+
+export const createSortDescriptor = ({ sort, reverse }: SortQuery): SortDescriptor | undefined => {
+  if (sort === "manual") {
+    return undefined;
+  }
+  // 優先度は高い順から始まる
+  const isDescending = (sort === "priority") !== reverse;
+  return { column: sort, direction: isDescending ? "descending" : "ascending" };
 };

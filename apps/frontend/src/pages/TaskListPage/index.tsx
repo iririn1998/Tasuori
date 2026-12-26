@@ -10,7 +10,7 @@ import { filterTasks } from "./filterTasks.ts";
 import { useListShortcuts } from "./hooks/useListShortcuts.ts";
 import { useOpenTask } from "./hooks/useOpenTask.ts";
 import { useTaskListQuery } from "./hooks/useTaskListQuery.ts";
-import { sortTasks } from "./sortTasks.ts";
+import { getNextSort, sortTasks } from "./sortTasks.ts";
 import styles from "./index.module.css";
 
 const headings = { all: "全タスク", mine: "マイタスク" };
@@ -52,6 +52,9 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
         tasks={sortTasks(filterTasks(tasks, query, today), query)}
         layout={query.layout}
         groupByStatus={query.groupByStatus}
+        sort={query.sort}
+        reverse={query.reverse}
+        onSort={(sort) => changeQuery(getNextSort(query, sort))}
         idPrefix={idPrefix}
         members={members}
         today={today}

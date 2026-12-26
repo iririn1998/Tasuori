@@ -5,14 +5,16 @@ import { taskStatusSchema, type Task } from "@/schema/taskSchema.ts";
 import type { Member } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
 import { buildTaskTree } from "../../buildTaskTree.ts";
-import type { TaskListQuery } from "../../schema/taskListQuerySchema.ts";
+import type { TaskListQuery, TaskSort } from "../../schema/taskListQuerySchema.ts";
+import { createSortDescriptor } from "../../sortTasks.ts";
 import { StatusHeading } from "../StatusHeading/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
 import { TaskTableHeader } from "../TaskTableHeader/index.tsx";
 
-type TaskTableProps = Pick<TaskListQuery, "layout" | "groupByStatus"> & {
+type TaskTableProps = Pick<TaskListQuery, "layout" | "groupByStatus" | "sort" | "reverse"> & {
   "aria-label": string;
   tasks: Task[];
+  onSort: (sort: TaskSort) => void;
   idPrefix: string;
   members: Member[];
   today: string;
@@ -30,6 +32,9 @@ export const TaskTable = ({
   tasks,
   layout,
   groupByStatus,
+  sort,
+  reverse,
+  onSort,
   emptyMessage,
   collapsedIds,
   onCollapsedChange,
@@ -77,6 +82,8 @@ export const TaskTable = ({
       treeColumn={isTree ? "title" : undefined}
       expandedKeys={difference(visibleIds, collapsedIds)}
       onExpandedChange={changeExpandedIds}
+      sortDescriptor={createSortDescriptor({ sort, reverse })}
+      onSortChange={({ column }) => onSort(column as TaskSort)}
       onRowAction={(key) => onOpenTask(String(key))}
     >
       <TaskTableHeader />

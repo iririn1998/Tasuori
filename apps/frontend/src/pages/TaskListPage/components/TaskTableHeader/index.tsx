@@ -8,10 +8,16 @@ export const TaskTableHeader = () => {
       <Table.Column id="title" isRowHeader>
         タスク名
       </Table.Column>
-      <Table.Column size="xsmall">優先度</Table.Column>
+      <Table.Column id="priority" size="small" allowsSorting>
+        優先度
+      </Table.Column>
       <Table.Column size="xsmall">担当</Table.Column>
-      <Table.Column size="small">期限</Table.Column>
-      <Table.Column size="small">工数</Table.Column>
+      <Table.Column id="dueDate" size="small" allowsSorting>
+        期限
+      </Table.Column>
+      <Table.Column id="estimate" size="small" allowsSorting>
+        工数
+      </Table.Column>
     </Table.Header>
   );
 };
