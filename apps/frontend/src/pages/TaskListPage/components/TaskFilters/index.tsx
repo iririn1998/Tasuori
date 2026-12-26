@@ -1,3 +1,4 @@
+import { without } from "es-toolkit";
 import { ListFilterIcon } from "lucide-react";
 import { Button } from "@/ui/Button/index.tsx";
 import { Popover } from "@/ui/Popover/index.tsx";
@@ -12,6 +13,8 @@ type TaskFiltersProps = {
   onChange: ChangeTaskListQuery;
   fields: FilterField[];
 };
+
+const ALL = "all";
 
 export const TaskFilters = ({ query, onChange, fields }: TaskFiltersProps) => {
   return (
@@ -30,10 +33,12 @@ export const TaskFilters = ({ query, onChange, fields }: TaskFiltersProps) => {
             label={label}
             labelPosition="top"
             selectionMode="multiple"
-            placeholder="すべて"
-            items={items}
-            value={query[key]}
-            onChange={(value) => onChange({ [key]: value })}
+            items={[{ id: ALL, label: "すべて" }, ...items]}
+            value={query[key].length > 0 ? query[key] : [ALL]}
+            onChange={(value) => {
+              const isAllSelected = query[key].length > 0 && value.includes(ALL);
+              onChange({ [key]: isAllSelected ? [] : without(value, ALL) });
+            }}
           />
         ))}
       </div>
