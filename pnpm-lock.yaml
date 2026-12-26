@@ -186,6 +186,9 @@ catalogs:
     '@babel/core':
       specifier: ^8.1.9
       version: 8.1.9
+    '@clerk/backend':
+      specifier: ^3.41.0
+      version: 3.41.0
     '@clerk/hono':
       specifier: ^1.0.9
       version: 1.0.9
@@ -371,6 +374,9 @@ importers:
 
   apps/backend:
     dependencies:
+      '@clerk/backend':
+        specifier: 'catalog:'
+        version: 3.41.0(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@clerk/hono':
         specifier: 'catalog:'
         version: 1.0.9(hono@5.0.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

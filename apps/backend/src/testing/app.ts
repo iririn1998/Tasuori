@@ -1,9 +1,16 @@
 import { createApp, type AppDependencies } from "../app.ts";
 import type { Database } from "../db/client.ts";
 import { createSessionToken, TEST_APP_ORIGIN, testClerkKeys } from "./session.ts";
+import { createFakeUserDirectory } from "./users.ts";
 
 export const createTestApp = (db: Database, overrides: Partial<AppDependencies> = {}) =>
-  createApp({ appOrigin: TEST_APP_ORIGIN, db, clerk: testClerkKeys, ...overrides });
+  createApp({
+    appOrigin: TEST_APP_ORIGIN,
+    db,
+    users: createFakeUserDirectory(),
+    clerk: testClerkKeys,
+    ...overrides,
+  });
 
 type TestApp = ReturnType<typeof createTestApp>;
 

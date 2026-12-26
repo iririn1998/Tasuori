@@ -5,14 +5,12 @@ import type { UserEnv } from "../auth/requireUser.ts";
 import type { Database } from "../db/client.ts";
 import { lockUser } from "../db/locks.ts";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
+import { memberRoutes } from "../members/routes.ts";
+import type { UserDirectory } from "../users/directory.ts";
 import { rejectInvalidInput } from "../validation.ts";
 import { requireMembership } from "./requireMembership.ts";
-import {
-  MAX_WORKSPACES_PER_USER,
-  workspaceDeletionSchema,
-  workspaceInputSchema,
-  workspaceUpdateSchema,
-} from "./schema.ts";
+import { MAX_WORKSPACES_PER_USER } from "./limits.ts";
+import { workspaceDeletionSchema, workspaceInputSchema, workspaceUpdateSchema } from "./schema.ts";
 
 const workspaceColumns = {
   id: workspaces.id,
@@ -20,8 +18,10 @@ const workspaceColumns = {
   idPrefix: workspaces.idPrefix,
 };
 
+type Dependencies = { db: Database; users: UserDirectory };
+
 // URL のチーム ID のチームに所属している人だけが使えるルート
-const workspaceScopedRoutes = (db: Database) =>
+const workspaceScopedRoutes = ({ db, users }: Dependencies) =>
   new Hono<UserEnv>()
     .use(requireMembership(db))
     .patch("/", sValidator("json", workspaceUpdateSchema, rejectInvalidInput), async (c) => {
@@ -47,9 +47,10 @@ const workspaceScopedRoutes = (db: Database) =>
         return c.json({ error: "Conflict", code: "WORKSPACE_NAME_MISMATCH" }, 409);
       }
       return c.body(null, 204);
-    });
+    })
+    .route("/members", memberRoutes({ db, users }));
 
-export const workspaceRoutes = (db: Database) =>
+export const workspaceRoutes = ({ db, users }: Dependencies) =>
   new Hono<UserEnv>()
     .get("/", async (c) => {
       const rows = await db
@@ -83,4 +84,4 @@ export const workspaceRoutes = (db: Database) =>
       }
       return c.json(workspace, 201);
     })
-    .route("/:workspaceId", workspaceScopedRoutes(db));
+    .route("/:workspaceId", workspaceScopedRoutes({ db, users }));

@@ -19,6 +19,7 @@
     "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
+    "@clerk/backend": "catalog:",
     "@clerk/hono": "catalog:",
     "@hono/node-server": "catalog:",
     "@hono/standard-validator": "catalog:",
