@@ -5,6 +5,7 @@ import type { UserEnv } from "../auth/requireUser.ts";
 import type { Database } from "../db/client.ts";
 import { lockUser } from "../db/locks.ts";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
+import { workspaceInvitationRoutes } from "../invitations/workspaceRoutes.ts";
 import { memberRoutes } from "../members/routes.ts";
 import type { UserDirectory } from "../users/directory.ts";
 import { rejectInvalidInput } from "../validation.ts";
@@ -18,10 +19,10 @@ const workspaceColumns = {
   idPrefix: workspaces.idPrefix,
 };
 
-type Dependencies = { db: Database; users: UserDirectory };
+type Dependencies = { db: Database; users: UserDirectory; invitationEmailKey: Buffer };
 
 // URL のチーム ID のチームに所属している人だけが使えるルート
-const workspaceScopedRoutes = ({ db, users }: Dependencies) =>
+const workspaceScopedRoutes = ({ db, users, invitationEmailKey }: Dependencies) =>
   new Hono<UserEnv>()
     .use(requireMembership(db))
     .patch("/", sValidator("json", workspaceUpdateSchema, rejectInvalidInput), async (c) => {
@@ -48,9 +49,10 @@ const workspaceScopedRoutes = ({ db, users }: Dependencies) =>
       }
       return c.body(null, 204);
     })
-    .route("/members", memberRoutes({ db, users }));
+    .route("/members", memberRoutes({ db, users }))
+    .route("/invitations", workspaceInvitationRoutes({ db, users, invitationEmailKey }));
 
-export const workspaceRoutes = ({ db, users }: Dependencies) =>
+export const workspaceRoutes = ({ db, ...dependencies }: Dependencies) =>
   new Hono<UserEnv>()
     .get("/", async (c) => {
       const rows = await db
@@ -84,4 +86,4 @@ export const workspaceRoutes = ({ db, users }: Dependencies) =>
       }
       return c.json(workspace, 201);
     })
-    .route("/:workspaceId", workspaceScopedRoutes({ db, users }));
+    .route("/:workspaceId", workspaceScopedRoutes({ db, ...dependencies }));

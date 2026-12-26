@@ -8,9 +8,12 @@ export const createTestApp = (db: Database, overrides: Partial<AppDependencies> 
     appOrigin: TEST_APP_ORIGIN,
     db,
     users: createFakeUserDirectory(),
+    invitationEmailKey: TEST_INVITATION_EMAIL_KEY,
     clerk: testClerkKeys,
     ...overrides,
   });
+
+export const TEST_INVITATION_EMAIL_KEY = Buffer.alloc(32, 7);
 
 type TestApp = ReturnType<typeof createTestApp>;
 

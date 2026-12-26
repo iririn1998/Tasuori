@@ -3,10 +3,9 @@ import { defineMiddleware } from "hono/handler";
 import * as v from "valibot";
 import type { Database } from "../db/client.ts";
 import { workspaceMembers } from "../db/schema.ts";
+import { uuidSchema } from "../validation.ts";
 
 export type MemberEnv = { Variables: { userId: string; workspaceId: string } };
-
-const uuidSchema = v.pipe(v.string(), v.uuid());
 
 const isMember = async (db: Database, workspaceId: string, userId: string) => {
   const rows = await db
