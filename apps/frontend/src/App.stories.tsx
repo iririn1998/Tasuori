@@ -2,7 +2,7 @@ import { StrictMode, useSyncExternalStore } from "react";
 import { useAuth, useClerk, useSignIn, useUser } from "@clerk/react";
 import type { StoryContext } from "@storybook/react-vite";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { expect, fn, mocked, spyOn, waitFor } from "storybook/test";
+import { expect, fn, mocked, screen, spyOn, waitFor } from "storybook/test";
 import preview from "../.storybook/preview.tsx";
 import { fetchWorkspaces } from "./api/workspaces.ts";
 import { App } from "./App.tsx";
@@ -431,6 +431,43 @@ export const CreateTeam = meta.story({
       "aria-current",
       "page",
     );
+  },
+});
+
+export const SwitchTeam = meta.story({
+  name: "サイドバーでチームを切り替えると、絞り込みを引き継がずにそのチームの全タスクを開く",
+  beforeEach: () => {
+    mocked(fetchWorkspaces).mockResolvedValue([team, otherTeam]);
+    openPath(teamPath("/my-tasks?keyword=ログ"));
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
+    await userEvent.click(canvas.getByRole("button", { name: "制作チーム" }));
+    await expect(await screen.findByRole("menuitemradio", { name: "制作チーム" })).toBeChecked();
+
+    await userEvent.click(screen.getByRole("menuitemradio", { name: "企画チーム" }));
+    await expectPage(canvas, { path: "/teams/workspace-2/tasks", heading: "全タスク" });
+    await expect(router.state.location.search).toEqual({});
+    await expect(canvas.getByRole("button", { name: "企画チーム" })).toBeVisible();
+  },
+});
+
+export const CreateTeamFromSwitcher = meta.story({
+  name: "チームの外では「チームを選択」と出し、そこからチームを作る画面へ移れる",
+  beforeEach: () => {
+    openPath("/settings");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await userEvent.click(canvas.getByRole("button", { name: "チームを選択" }));
+    await expect(
+      await screen.findByRole("menuitemradio", { name: "制作チーム" }),
+    ).not.toBeChecked();
+
+    await userEvent.click(screen.getByRole("menuitem", { name: "チームを作成" }));
+    await expectPage(canvas, { path: "/teams/new", heading: "チームを作成" });
   },
 });
 

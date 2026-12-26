@@ -1,0 +1,5 @@
+.menu-separator {
+  height: var(--border-width-thin);
+  margin: var(--space-4) 0;
+  background: var(--color-border);
+}

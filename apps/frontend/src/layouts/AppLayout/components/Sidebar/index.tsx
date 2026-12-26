@@ -6,6 +6,7 @@ import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import { useLogout } from "../../hooks/useLogout.ts";
+import { TeamSwitcher } from "../TeamSwitcher/index.tsx";
 import styles from "./index.module.css";
 
 // 絞り込み中も選択中と示し、詳細画面ではどちらも選択中にしない
@@ -29,6 +30,7 @@ export const Sidebar = ({ id }: { id?: string }) => {
   return (
     <header id={id} className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
+      <TeamSwitcher workspaces={workspaces} current={workspace} />
       {workspace && (
         <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
           <Link

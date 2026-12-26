@@ -1,0 +1,45 @@
+import { useNavigate } from "@tanstack/react-router";
+import { PlusIcon } from "lucide-react";
+import type { WorkspaceSummary } from "@/api/workspaces.ts";
+import { Menu } from "@/ui/Menu/index.tsx";
+
+type TeamSwitcherProps = {
+  workspaces: WorkspaceSummary[];
+  // URL にチームがない画面では undefined
+  current: WorkspaceSummary | undefined;
+};
+
+export const TeamSwitcher = ({ workspaces, current }: TeamSwitcherProps) => {
+  const navigate = useNavigate();
+
+  return (
+    <Menu trigger={<Menu.Trigger>{current?.name ?? "チームを選択"}</Menu.Trigger>}>
+      {workspaces.length > 0 && (
+        <>
+          <Menu.Section
+            aria-label="所属チーム"
+            selectionMode="single"
+            selectedKeys={current ? [current.id] : []}
+          >
+            {workspaces.map(({ id, name }) => (
+              <Menu.Item
+                key={id}
+                id={id}
+                // 担当者やタグの絞り込みはチームごとに違うため、引き継がない
+                onAction={() =>
+                  void navigate({ to: "/teams/$workspaceId/tasks", params: { workspaceId: id } })
+                }
+              >
+                {name}
+              </Menu.Item>
+            ))}
+          </Menu.Section>
+          <Menu.Separator />
+        </>
+      )}
+      <Menu.Item icon={PlusIcon} onAction={() => void navigate({ to: "/teams/new" })}>
+        チームを作成
+      </Menu.Item>
+    </Menu>
+  );
+};

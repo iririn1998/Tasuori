@@ -1,0 +1,71 @@
+import { PlusIcon } from "lucide-react";
+import { expect, fn, screen } from "storybook/test";
+import preview from "../../../.storybook/preview.tsx";
+import { Menu } from "./index.tsx";
+
+const handleSelect = fn();
+const handleCreate = fn();
+
+const meta = preview.meta({
+  component: Menu,
+  args: {
+    trigger: <Menu.Trigger>制作チーム</Menu.Trigger>,
+    children: [
+      <Menu.Section
+        key="teams"
+        selectionMode="single"
+        selectedKeys={["design"]}
+        aria-label="チーム"
+      >
+        <Menu.Item id="design" onAction={() => handleSelect("design")}>
+          制作チーム
+        </Menu.Item>
+        <Menu.Item id="planning" onAction={() => handleSelect("planning")}>
+          企画チーム
+        </Menu.Item>
+      </Menu.Section>,
+      <Menu.Separator key="separator" />,
+      <Menu.Item key="create" icon={PlusIcon} onAction={handleCreate}>
+        チームを作成
+      </Menu.Item>,
+    ],
+  },
+  beforeEach: () => {
+    handleSelect.mockClear();
+    handleCreate.mockClear();
+  },
+});
+
+export const Default = meta.story({
+  name: "開くと項目を並べ、選んでいる項目に印を付ける",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "制作チーム" }));
+    // メニューの名前は、開いたボタンの表示になる
+    await expect(await screen.findByRole("menu", { name: "制作チーム" })).toBeVisible();
+    await expect(screen.getByRole("menuitemradio", { name: "制作チーム" })).toBeChecked();
+    await expect(screen.getByRole("menuitemradio", { name: "企画チーム" })).not.toBeChecked();
+    await expect(screen.getByRole("menuitem", { name: "チームを作成" })).toBeVisible();
+  },
+});
+
+export const Action = meta.story({
+  name: "項目を押すと、その項目の処理を呼んで閉じる",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "制作チーム" }));
+    await userEvent.click(await screen.findByRole("menuitemradio", { name: "企画チーム" }));
+    await expect(handleSelect).toHaveBeenCalledExactlyOnceWith("planning");
+    await expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  },
+});
+
+export const Keyboard = meta.story({
+  name: "キーボードで開いて項目を選べる",
+  play: async ({ canvas, userEvent }) => {
+    (await canvas.findByRole("button", { name: "制作チーム" })).focus();
+    await userEvent.keyboard("{ArrowUp}");
+    await expect(await screen.findByRole("menuitem", { name: "チームを作成" })).toHaveFocus();
+    await userEvent.keyboard("{Enter}");
+    await expect(handleCreate).toHaveBeenCalledOnce();
+    await expect(canvas.getByRole("button", { name: "制作チーム" })).toHaveFocus();
+  },
+});
