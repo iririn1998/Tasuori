@@ -1,6 +1,8 @@
 import { useUser } from "@clerk/react";
-import { Link } from "@tanstack/react-router";
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Link, useParams } from "@tanstack/react-router";
 import { ListTodoIcon, LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
+import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
 import { IconButton } from "@/ui/IconButton/index.tsx";
 import { useLogout } from "../../hooks/useLogout.ts";
@@ -12,6 +14,10 @@ const activeOptions = { exact: true, includeSearch: false };
 export const Sidebar = ({ id }: { id?: string }) => {
   const { user } = useUser();
   const { logout, isSigningOut } = useLogout();
+  const { data: workspaces } = useSuspenseQuery(workspacesQuery);
+  const workspaceId = useParams({ strict: false, select: (params) => params.workspaceId });
+  // URL にチームがない画面と、所属していないチームの URL では、チームの中の項目を出さない
+  const workspace = workspaces.find(({ id }) => id === workspaceId);
   const nickname = user?.firstName;
   const email = user?.primaryEmailAddress?.emailAddress;
 
@@ -23,33 +29,47 @@ export const Sidebar = ({ id }: { id?: string }) => {
   return (
     <header id={id} className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
-      <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
-        <Link to="/my-tasks" activeOptions={activeOptions} className={styles["sidebar-link"]}>
-          <UserRoundIcon aria-hidden className={styles.icon} />
-          マイタスク
+      {workspace && (
+        <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
+          <Link
+            to="/teams/$workspaceId/my-tasks"
+            params={{ workspaceId: workspace.id }}
+            activeOptions={activeOptions}
+            className={styles["sidebar-link"]}
+          >
+            <UserRoundIcon aria-hidden className={styles.icon} />
+            マイタスク
+          </Link>
+          <Link
+            to="/teams/$workspaceId/tasks"
+            params={{ workspaceId: workspace.id }}
+            activeOptions={activeOptions}
+            className={styles["sidebar-link"]}
+          >
+            <ListTodoIcon aria-hidden className={styles.icon} />
+            全タスク
+          </Link>
+        </nav>
+      )}
+      <div className={styles.footer}>
+        <Link to="/settings" activeOptions={activeOptions} className={styles["sidebar-link"]}>
+          <SettingsIcon aria-hidden className={styles.icon} />
+          設定
         </Link>
-        <Link to="/tasks" activeOptions={activeOptions} className={styles["sidebar-link"]}>
-          <ListTodoIcon aria-hidden className={styles.icon} />
-          全タスク
-        </Link>
-      </nav>
-      <Link to="/settings" activeOptions={activeOptions} className={styles["sidebar-link"]}>
-        <SettingsIcon aria-hidden className={styles.icon} />
-        設定
-      </Link>
-      <div className={styles["sidebar-account"]}>
-        {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
-        <div className={styles.identity}>
-          {nickname && <p className={styles.nickname}>{nickname}</p>}
-          {email && <p className={styles.email}>{email}</p>}
+        <div className={styles["sidebar-account"]}>
+          {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
+          <div className={styles.identity}>
+            {nickname && <p className={styles.nickname}>{nickname}</p>}
+            {email && <p className={styles.email}>{email}</p>}
+          </div>
+          <IconButton
+            icon={LogOutIcon}
+            aria-label="ログアウト"
+            variant="tertiary"
+            isPending={isSigningOut}
+            onPress={() => void logout()}
+          />
         </div>
-        <IconButton
-          icon={LogOutIcon}
-          aria-label="ログアウト"
-          variant="tertiary"
-          isPending={isSigningOut}
-          onPress={() => void logout()}
-        />
       </div>
     </header>
   );

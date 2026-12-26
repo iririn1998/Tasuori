@@ -1,14 +1,18 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
+import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { AppLayout } from "@/layouts/AppLayout/index.tsx";
+import { queryClient } from "@/queryClient.ts";
 
 export const Route = createFileRoute("/_authenticated")({
-  beforeLoad: ({ context }) => {
+  beforeLoad: async ({ context }) => {
     if (!context.isSignedIn) {
       throw redirect({ to: "/login" });
     }
     if (!context.hasNickname) {
       throw redirect({ to: "/account-setup" });
     }
+    // サイドバーで使うため、どの画面でも先に読み込んでおく
+    await queryClient.ensureQueryData(workspacesQuery);
   },
   component: AppLayout,
 });

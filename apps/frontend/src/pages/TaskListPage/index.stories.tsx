@@ -16,6 +16,7 @@ const createMember = (id: string, name: string, color: string): Member => ({
 });
 
 const workspace: Workspace = {
+  id: "workspace-1",
   name: "制作チーム",
   idPrefix: "TSK",
   members: [

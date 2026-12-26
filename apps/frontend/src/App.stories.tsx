@@ -4,8 +4,10 @@ import type { StoryContext } from "@storybook/react-vite";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { expect, fn, mocked, spyOn, waitFor } from "storybook/test";
 import preview from "../.storybook/preview.tsx";
+import { fetchWorkspaces } from "./api/workspaces.ts";
 import { App } from "./App.tsx";
 import { useWorkspace } from "./hooks/useWorkspace.ts";
+import { queryClient } from "./queryClient.ts";
 import { router } from "./router.ts";
 import { createTask } from "./test/createTask.ts";
 
@@ -14,6 +16,9 @@ type AuthValue = ReturnType<typeof useAuth>;
 type UserValue = ReturnType<typeof useUser>;
 type SignInValue = ReturnType<typeof useSignIn>;
 type MockState = { clerk: ClerkValue; auth: AuthValue; user: UserValue };
+
+const team = { id: "workspace-1", name: "制作チーム", idPrefix: "TSK" };
+const teamPath = (path: string) => `/teams/${team.id}${path}`;
 
 const storeListeners = new Set<() => void>();
 let mockState: MockState;
@@ -85,6 +90,9 @@ const meta = preview.meta({
     mocked(useAuth).mockImplementation(useMockAuth);
     mocked(useUser).mockImplementation(useMockUser);
     mocked(useSignIn).mockReturnValue({ signIn: {} } as SignInValue);
+    mocked(fetchWorkspaces).mockResolvedValue([team]);
+    // 前のストーリーで差し替えた戻り値を残さない
+    mocked(useWorkspace).mockReset();
     openPath("/");
     // 画面の読み込み時間で待機がタイムアウトしないよう、先に読み込んでおく
     await Promise.all(
@@ -197,8 +205,7 @@ export const TaskList = meta.story({
   name: "サイドバーから全タスクとマイタスクを切り替え、絞り込みは URL に残す",
   beforeEach: () => {
     mocked(useWorkspace).mockReturnValue({
-      name: "制作チーム",
-      idPrefix: "TSK",
+      ...team,
       members: [],
       tags: [],
       tasks: [
@@ -206,11 +213,13 @@ export const TaskList = meta.story({
         createTask(13, { title: "ログイン画面の作成", status: "done" }),
       ],
     });
+    openPath(teamPath("/my-tasks"));
     mockSession({ id: "user", firstName: "たすおり" });
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("link", { name: "全タスク" }));
-    await expectPage(canvas, { path: "/tasks", heading: "全タスク" });
+    await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
+    await userEvent.click(canvas.getByRole("link", { name: "全タスク" }));
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
     await expect(canvas.getByRole("link", { name: "全タスク" })).toHaveAttribute(
       "aria-current",
       "page",
@@ -221,11 +230,11 @@ export const TaskList = meta.story({
     await waitFor(() => expect(router.state.location.search).toEqual({ groupByStatus: true }));
 
     await userEvent.click(canvas.getByRole("link", { name: "マイタスク" }));
-    await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+    await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
     await expect(canvas.getAllByRole("rowheader")).toHaveLength(1);
 
     router.history.back();
-    await expectPage(canvas, { path: "/tasks", heading: "全タスク" });
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
     await expect(canvas.getByRole("checkbox", { name: "状態別に表示" })).toBeChecked();
   },
 });
@@ -234,8 +243,7 @@ export const TaskDetail = meta.story({
   name: "一覧からタスクを開き、戻ると絞り込み・開閉・選んだ行を元に戻す",
   beforeEach: () => {
     mocked(useWorkspace).mockReturnValue({
-      name: "制作チーム",
-      idPrefix: "TSK",
+      ...team,
       members: [],
       tags: [],
       tasks: [
@@ -249,12 +257,12 @@ export const TaskDetail = meta.story({
         createTask(16, { title: "データの準備", assigneeId: "user" }),
       ],
     });
-    openPath("/my-tasks?keyword=ログ");
+    openPath(teamPath("/my-tasks?keyword=ログ"));
     mockSession({ id: "user", firstName: "たすおり" });
   },
   play: async ({ canvas, userEvent }) => {
     const expectRestored = async () => {
-      await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+      await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
       await waitFor(() =>
         expect(canvas.getAllByRole("rowheader").map((cell) => cell.textContent)).toEqual([
           "ログイン機能の実装",
@@ -269,22 +277,22 @@ export const TaskDetail = meta.story({
       await expect(canvas.getByRole("row", { name: "ログの確認" })).toHaveFocus();
     };
 
-    await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+    await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
     await userEvent.click(await canvas.findByRole("button", { name: /^折りたたむ/ }));
     await waitFor(() => expect(canvas.getAllByRole("rowheader")).toHaveLength(2));
 
     await userEvent.click(canvas.getByRole("rowheader", { name: "ログの確認" }));
-    await expectPage(canvas, { path: "/tasks/task-15", heading: "ログの確認" });
+    await expectPage(canvas, { path: teamPath("/tasks/task-15"), heading: "ログの確認" });
     await userEvent.keyboard("{Escape}");
     await expectRestored();
 
     await userEvent.keyboard("{Enter}");
-    await expectPage(canvas, { path: "/tasks/task-15", heading: "ログの確認" });
+    await expectPage(canvas, { path: teamPath("/tasks/task-15"), heading: "ログの確認" });
     await userEvent.click(canvas.getByRole("link", { name: "一覧に戻る" }));
     await expectRestored();
 
     await userEvent.keyboard("{Enter}");
-    await expectPage(canvas, { path: "/tasks/task-15", heading: "ログの確認" });
+    await expectPage(canvas, { path: teamPath("/tasks/task-15"), heading: "ログの確認" });
     router.history.back();
     await expectRestored();
   },
@@ -294,8 +302,7 @@ export const ParentAndChildTasks = meta.story({
   name: "親子のタスクを行き来しても、開いたときの一覧に戻る",
   beforeEach: () => {
     mocked(useWorkspace).mockReturnValue({
-      name: "制作チーム",
-      idPrefix: "TSK",
+      ...team,
       members: [],
       tags: [],
       tasks: [
@@ -303,19 +310,61 @@ export const ParentAndChildTasks = meta.story({
         createTask(13, { title: "ログイン画面の作成", parentTaskId: "task-12" }),
       ],
     });
-    openPath("/my-tasks");
+    openPath(teamPath("/my-tasks"));
     mockSession({ id: "user", firstName: "たすおり" });
   },
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("rowheader", { name: "ログイン機能の実装" }));
-    await expectPage(canvas, { path: "/tasks/task-12", heading: "ログイン機能の実装" });
+    await expectPage(canvas, { path: teamPath("/tasks/task-12"), heading: "ログイン機能の実装" });
     await userEvent.click(canvas.getByRole("link", { name: "ログイン画面の作成" }));
-    await expectPage(canvas, { path: "/tasks/task-13", heading: "ログイン画面の作成" });
+    await expectPage(canvas, { path: teamPath("/tasks/task-13"), heading: "ログイン画面の作成" });
     await userEvent.click(canvas.getByRole("link", { name: "一覧に戻る" }));
-    await expectPage(canvas, { path: "/my-tasks", heading: "マイタスク" });
+    await expectPage(canvas, { path: teamPath("/my-tasks"), heading: "マイタスク" });
     await waitFor(() =>
       expect(canvas.getByRole("row", { name: "ログイン機能の実装" })).toHaveFocus(),
     );
+  },
+});
+
+export const TeamRoot = meta.story({
+  name: "チームの URL だけを開いたら、そのチームの全タスクへ移る",
+  beforeEach: () => {
+    openPath(teamPath(""));
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+  },
+});
+
+export const TeamNotFound = meta.story({
+  name: "所属していないチームの URL なら、チームが見つからないと表示し、チームの中の項目を出さない",
+  beforeEach: () => {
+    openPath("/teams/workspace-2/tasks");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, {
+      path: "/teams/workspace-2/tasks",
+      heading: "チームが見つかりません",
+    });
+    await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
+    await expect(canvas.getByRole("link", { name: "ホームに戻る" })).toHaveAttribute("href", "/");
+  },
+});
+
+export const LeftTeamWhileOpen = meta.story({
+  name: "開いている間にチームから外れたと分かったら、チームが見つからないと表示する",
+  beforeEach: () => {
+    openPath(teamPath("/tasks"));
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+
+    mocked(fetchWorkspaces).mockResolvedValue([]);
+    await queryClient.invalidateQueries();
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "チームが見つかりません" });
   },
 });
 
@@ -330,6 +379,7 @@ export const Settings = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("link", { name: "設定" }));
     await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
     await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
       "aria-current",
       "page",

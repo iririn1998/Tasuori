@@ -18,6 +18,7 @@ const createDescription = (text: string) => {
 };
 
 const workspace: Workspace = {
+  id: "workspace-1",
   name: "制作チーム",
   idPrefix: "TSK",
   members: [
@@ -275,11 +276,11 @@ export const ChildTask = meta.story({
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("link", { name: "ログイン機能の実装" })).toHaveAttribute(
       "href",
-      "/tasks/task-12",
+      "/teams/workspace-1/tasks/task-12",
     );
     await expect(canvas.getByRole("link", { name: "入力欄の配置" })).toHaveAttribute(
       "href",
-      "/tasks/task-16",
+      "/teams/workspace-1/tasks/task-16",
     );
     await expect(canvas.getByRole("button", { name: "子タスクを追加" })).toBeVisible();
   },
@@ -331,7 +332,7 @@ export const Missing = meta.story({
     ).toBeVisible();
     await expect(canvas.getByRole("link", { name: "一覧に戻る" })).toHaveAttribute(
       "href",
-      "/tasks",
+      "/teams/workspace-1/tasks",
     );
   },
 });

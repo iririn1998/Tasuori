@@ -1,4 +1,4 @@
-import { useLocation, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { sortBy } from "es-toolkit";
 import type { XmlFragment } from "yjs";
 import { useToday } from "@/hooks/useToday.ts";
@@ -14,6 +14,7 @@ import { TaskProperties } from "./components/TaskProperties/index.tsx";
 import { TitleField } from "./components/TitleField/index.tsx";
 import { getAncestors } from "./getAncestors.ts";
 import { useEscapeKey } from "./hooks/useEscapeKey.ts";
+import { useTaskLink } from "./hooks/useTaskLink.ts";
 import { useTaskListLink } from "./hooks/useTaskListLink.ts";
 import styles from "./index.module.css";
 
@@ -33,16 +34,16 @@ export const TaskDetailPage = ({
   description,
 }: TaskDetailPageProps) => {
   const today = useToday();
-  const taskListLink = useTaskListLink();
-  const taskList = useLocation({ select: (location) => location.state.taskList });
+  const taskListLink = useTaskListLink(workspace.id);
+  const taskLink = useTaskLink(workspace.id);
   const navigate = useNavigate();
   useEscapeKey(() => void navigate(taskListLink));
 
-  const { name, idPrefix, members, tags, tasks } = workspace;
+  const { id: workspaceId, name, idPrefix, members, tags, tasks } = workspace;
   const task = tasks.find(({ id }) => id === taskId);
 
   if (!task) {
-    return <TaskMissing />;
+    return <TaskMissing workspaceId={workspaceId} />;
   }
 
   const ancestors = getAncestors(tasks, task);
@@ -56,6 +57,7 @@ export const TaskDetailPage = ({
   return (
     <div className={styles["task-detail-page"]}>
       <DetailHeader
+        workspaceId={workspaceId}
         workspaceName={name}
         displayId={formatDisplayId(task.displayId, idPrefix)}
         title={task.title}
@@ -65,10 +67,7 @@ export const TaskDetailPage = ({
         <div className={styles.title}>
           {parent && (
             <p className={styles.parent}>
-              親タスク{" "}
-              <TextLink to="/tasks/$taskId" params={{ taskId: parent.id }} state={{ taskList }}>
-                {parent.title}
-              </TextLink>
+              親タスク <TextLink {...taskLink(parent.id)}>{parent.title}</TextLink>
             </p>
           )}
           <TitleField
@@ -86,6 +85,7 @@ export const TaskDetailPage = ({
         <TaskDescription fragment={description} />
         {(canAddChild || childTasks.length > 0) && (
           <ChildTasks
+            workspaceId={workspaceId}
             tasks={childTasks}
             idPrefix={idPrefix}
             canAdd={canAddChild}

@@ -2,7 +2,7 @@ import { useRef, useState } from "react";
 import { useRouter } from "@tanstack/react-router";
 import type { TaskListState } from "@/types/taskListState.ts";
 
-export const useOpenTask = (to: TaskListState["to"]) => {
+export const useOpenTask = (to: TaskListState["to"], workspaceId: string) => {
   const router = useRouter();
   const isFocusRestoredRef = useRef(false);
   const [collapsedIds, setCollapsedIds] = useState(
@@ -25,8 +25,12 @@ export const useOpenTask = (to: TaskListState["to"]) => {
     const { search } = router.state.location;
     const state = { taskList: { to, search, openedTaskId: taskId, collapsedIds } };
     // ブラウザの戻るボタンでも元の表示に戻せるよう、一覧の履歴にも残す
-    void router.navigate({ to, search, state, replace: true });
-    void router.navigate({ to: "/tasks/$taskId", params: { taskId }, state });
+    void router.navigate({ to, params: { workspaceId }, search, state, replace: true });
+    void router.navigate({
+      to: "/teams/$workspaceId/tasks/$taskId",
+      params: { workspaceId, taskId },
+      state,
+    });
   };
 
   return { collapsedIds, setCollapsedIds, restoreFocus, openTask };

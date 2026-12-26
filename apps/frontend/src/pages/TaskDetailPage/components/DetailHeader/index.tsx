@@ -8,14 +8,21 @@ import { useTaskListLink } from "../../hooks/useTaskListLink.ts";
 import styles from "./index.module.css";
 
 type DetailHeaderProps = {
+  workspaceId: string;
   workspaceName: string;
   displayId: string;
   title: string;
   onDelete: () => void;
 };
 
-export const DetailHeader = ({ workspaceName, displayId, title, onDelete }: DetailHeaderProps) => {
-  const taskListLink = useTaskListLink();
+export const DetailHeader = ({
+  workspaceId,
+  workspaceName,
+  displayId,
+  title,
+  onDelete,
+}: DetailHeaderProps) => {
+  const taskListLink = useTaskListLink(workspaceId);
   const navigate = useNavigate();
   const [isConfirming, setIsConfirming] = useState(false);
 

@@ -1,5 +1,6 @@
 import { useAuth, useUser } from "@clerk/react";
 import { expect, fn, mocked } from "storybook/test";
+import { fetchWorkspaces } from "@/api/workspaces.ts";
 import preview from "../../../.storybook/preview.tsx";
 import {
   DEFAULT_SIDEBAR_WIDTH,
@@ -42,6 +43,7 @@ const meta = preview.meta({
   parameters: { layout: "fullscreen" },
   beforeEach: () => {
     localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY);
+    mocked(fetchWorkspaces).mockResolvedValue([]);
     mockAuth();
     mockUser({ firstName: "たすおり", email: "user@example.com" });
   },

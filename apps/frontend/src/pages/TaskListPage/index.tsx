@@ -14,7 +14,7 @@ import { useTaskListQuery } from "./hooks/useTaskListQuery.ts";
 import styles from "./index.module.css";
 
 const headings = { all: "全タスク", mine: "マイタスク" };
-const paths = { all: "/tasks", mine: "/my-tasks" } as const;
+const paths = { all: "/teams/$workspaceId/tasks", mine: "/teams/$workspaceId/my-tasks" } as const;
 
 type TaskListPageProps = {
   scope: keyof typeof headings;
@@ -27,7 +27,10 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
   const today = useToday();
   const tableRef = useRef<HTMLTableElement>(null);
   useListShortcuts(tableRef);
-  const { collapsedIds, setCollapsedIds, restoreFocus, openTask } = useOpenTask(paths[scope]);
+  const { collapsedIds, setCollapsedIds, restoreFocus, openTask } = useOpenTask(
+    paths[scope],
+    workspace.id,
+  );
 
   const { idPrefix, members, tags } = workspace;
   const tasks =

@@ -3,6 +3,7 @@ import addonA11y from "@storybook/addon-a11y";
 import addonDocs from "@storybook/addon-docs";
 import "destyle.css";
 import "../src/styles/global.css";
+import { QueryClientProvider } from "@tanstack/react-query";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -12,8 +13,10 @@ import {
 import { I18nProvider } from "react-aria-components";
 import { sb } from "storybook/test";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
+import { queryClient } from "@/queryClient.ts";
 
 sb.mock(import("@clerk/react"));
+sb.mock(import("../src/api/workspaces.ts"), { spy: true });
 sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
 sb.mock(import("../src/hooks/useWorkspace.ts"), { spy: true });
 
@@ -28,13 +31,18 @@ export default definePreview({
     document.addEventListener("click", preventLinkNavigation);
     return () => document.removeEventListener("click", preventLinkNavigation);
   },
+  beforeEach: () => {
+    queryClient.clear();
+  },
   decorators: [
     (Story) => (
-      <I18nProvider locale="ja-JP">
-        <SnackbarProvider>
-          <Story />
-        </SnackbarProvider>
-      </I18nProvider>
+      <QueryClientProvider client={queryClient}>
+        <I18nProvider locale="ja-JP">
+          <SnackbarProvider>
+            <Story />
+          </SnackbarProvider>
+        </I18nProvider>
+      </QueryClientProvider>
     ),
     (Story) => {
       const router = createRouter({

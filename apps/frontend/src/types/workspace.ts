@@ -13,6 +13,7 @@ export type Tag = {
 };
 
 export type Workspace = {
+  id: string;
   name: string;
   idPrefix: string;
   members: Member[];

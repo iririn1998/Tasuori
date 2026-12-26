@@ -5,19 +5,19 @@ import { useWorkspace } from "@/hooks/useWorkspace.ts";
 import { TaskDetailPage } from "@/pages/TaskDetailPage/index.tsx";
 
 const TaskDetailRoute = () => {
-  const { taskId } = Route.useParams();
+  const { workspaceId, taskId } = Route.useParams();
 
   return (
     <TaskDetailPage
       key={taskId}
       taskId={taskId}
-      workspace={useWorkspace()}
+      workspace={useWorkspace(workspaceId)}
       actions={useTaskActions()}
       description={useTaskDescription(taskId)}
     />
   );
 };
 
-export const Route = createFileRoute("/_authenticated/tasks/$taskId")({
+export const Route = createFileRoute("/_authenticated/teams/$workspaceId/tasks/$taskId")({
   component: TaskDetailRoute,
 });
