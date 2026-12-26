@@ -222,6 +222,29 @@ export const GroupByStatus = meta.story({
   },
 });
 
+export const SortColumns = meta.story({
+  name: "どの見出しからも並べ替えられ、状態別の表示では状態の逆順にするとグループも逆に並べる",
+  play: async ({ canvas, userEvent }) => {
+    for (const header of await canvas.findAllByRole("columnheader")) {
+      await userEvent.click(header);
+      await waitFor(() =>
+        expect(header).toHaveAttribute("aria-sort", expect.stringMatching(/ending$/)),
+      );
+    }
+
+    const getGroups = () =>
+      canvas
+        .getAllByRole("row", { name: /件$/ })
+        .map((row) => row.textContent.match(/(Backlog|Todo|In Progress)\d+件$/)?.[1]);
+    await userEvent.click(canvas.getByRole("checkbox", { name: "状態別に表示" }));
+    await waitFor(() => expect(getGroups()).toEqual(["Backlog", "Todo", "In Progress"]));
+    const status = canvas.getByRole("columnheader", { name: "状態" });
+    await userEvent.click(status);
+    await userEvent.click(status);
+    await waitFor(() => expect(getGroups()).toEqual(["In Progress", "Todo", "Backlog"]));
+  },
+});
+
 export const Search = meta.story({
   name: "ID、タスク名、詳細で検索し、子だけが一致しても表示する",
   play: async ({ canvas, userEvent }) => {
