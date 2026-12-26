@@ -37,6 +37,7 @@ const workspace: Workspace = {
       dueDate: "2026-12-20",
       estimate: 3,
       tagIds: ["auth"],
+      updatedBy: "sato",
     }),
     createTask(14, { title: "入力チェックの実装", parentTaskId: "task-12" }),
     createTask(13, { title: "ログイン画面の作成", parentTaskId: "task-12" }),
@@ -109,7 +110,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  name: "属性、本文、直下の子タスク、作成日時と更新日時を表示する",
+  name: "属性、本文、直下の子タスク、作成日時、更新日時、更新者を表示する",
   args: {
     description: createDescription("メールアドレスとパスワードでログインできるようにする。"),
   },
@@ -133,6 +134,7 @@ export const Default = meta.story({
     );
     await expect(canvas.getByText("作成日時")).toBeVisible();
     await expect(canvas.getByText("更新日時")).toBeVisible();
+    await expect(canvas.getByText("更新者").nextElementSibling).toHaveTextContent("佐藤");
     await expect(canvas.queryByText("期限切れ")).not.toBeInTheDocument();
   },
 });
@@ -219,10 +221,11 @@ export const EditEstimate = meta.story({
 });
 
 export const RemovedMemberAndTag = meta.story({
-  name: "担当者がチームを抜けていれば未割当とし、削除されたタグは表示しない",
+  name: "チームを抜けた担当者は未割当、更新者は元メンバーとし、削除されたタグは表示しない",
   args: { workspace: { ...workspace, members: [], tags: [] } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("button", { name: "未割当 担当者" })).toBeVisible();
+    await expect(canvas.getByText("更新者").nextElementSibling).toHaveTextContent("元メンバー");
     await expect(canvas.getByRole("button", { name: "なし タグ" })).toBeVisible();
   },
 });
