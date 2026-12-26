@@ -1,6 +1,13 @@
 import { useAuth, useUser } from "@clerk/react";
 import { expect, fn, mocked } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
+import {
+  DEFAULT_SIDEBAR_WIDTH,
+  MAX_SIDEBAR_WIDTH,
+  MIN_SIDEBAR_WIDTH,
+  SIDEBAR_WIDTH_STEP,
+  SIDEBAR_WIDTH_STORAGE_KEY,
+} from "./hooks/useSidebarWidth.ts";
 import { AppLayout } from "./index.tsx";
 
 type AuthValue = ReturnType<typeof useAuth>;
@@ -34,6 +41,7 @@ const meta = preview.meta({
   component: AppLayout,
   parameters: { layout: "fullscreen" },
   beforeEach: () => {
+    localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY);
     mockAuth();
     mockUser({ firstName: "たすおり", email: "user@example.com" });
   },
@@ -93,5 +101,53 @@ export const SignOutError = meta.story({
       "ログアウトできませんでした。時間をおいて再度お試しください。",
     );
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
+  },
+});
+
+export const ResizeSidebar = meta.story({
+  name: "ドラッグ・キーボードでサイドバーの幅を調整でき、ダブルクリックで初期幅に戻す",
+  play: async ({ canvas, userEvent }) => {
+    const separator = await canvas.findByRole("separator", { name: "サイドバーの幅を調整" });
+    const sidebar = canvas.getByRole("banner");
+    const rect = separator.getBoundingClientRect();
+    const startX = rect.left + rect.width / 2;
+    const startY = rect.top + 100;
+
+    await expect(sidebar.getBoundingClientRect().width).toBe(DEFAULT_SIDEBAR_WIDTH);
+    await expect(separator).toHaveAttribute("aria-valuenow", String(DEFAULT_SIDEBAR_WIDTH));
+
+    await userEvent.pointer([
+      { keys: "[MouseLeft>]", target: separator, coords: { x: startX, y: startY } },
+      { coords: { x: startX + 80, y: startY } },
+      { keys: "[/MouseLeft]" },
+    ]);
+    await expect(sidebar.getBoundingClientRect().width).toBe(DEFAULT_SIDEBAR_WIDTH + 80);
+    await expect(localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY)).toBe(
+      String(DEFAULT_SIDEBAR_WIDTH + 80),
+    );
+
+    separator.focus();
+    await userEvent.keyboard("{ArrowLeft}");
+    await expect(sidebar.getBoundingClientRect().width).toBe(
+      DEFAULT_SIDEBAR_WIDTH + 80 - SIDEBAR_WIDTH_STEP,
+    );
+
+    await userEvent.keyboard("{Home}");
+    await expect(sidebar.getBoundingClientRect().width).toBe(MIN_SIDEBAR_WIDTH);
+    await expect(
+      canvas.getByRole("img", { name: "Tasuori" }).getBoundingClientRect().right,
+    ).toBeLessThanOrEqual(sidebar.getBoundingClientRect().right);
+    await expect(
+      canvas.getByRole("button", { name: "ログアウト" }).getBoundingClientRect().right,
+    ).toBeLessThanOrEqual(sidebar.getBoundingClientRect().right);
+
+    await userEvent.keyboard("{End}");
+    await expect(sidebar.getBoundingClientRect().width).toBe(MAX_SIDEBAR_WIDTH);
+
+    await userEvent.dblClick(separator);
+    await expect(sidebar.getBoundingClientRect().width).toBe(DEFAULT_SIDEBAR_WIDTH);
+    await expect(localStorage.getItem(SIDEBAR_WIDTH_STORAGE_KEY)).toBe(
+      String(DEFAULT_SIDEBAR_WIDTH),
+    );
   },
 });
