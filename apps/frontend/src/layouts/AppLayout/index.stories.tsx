@@ -18,14 +18,14 @@ const mockAuth = (signOut = fn(() => Promise.resolve())) => {
   } as unknown as AuthValue);
 };
 
-const mockUser = ({ firstName, email }: { firstName: string | null; email: string | null }) => {
+const mockUser = ({ firstName, email }: { firstName: string; email: string }) => {
   mocked(useUser).mockReturnValue({
     isLoaded: true,
     isSignedIn: true,
     user: {
       firstName,
       imageUrl: AVATAR_URL,
-      primaryEmailAddress: email ? { emailAddress: email } : null,
+      primaryEmailAddress: { emailAddress: email },
     },
   } as unknown as UserValue);
 };
@@ -50,17 +50,6 @@ export const Default = meta.story({
     await expect(canvas.getByRole("button", { name: "ログアウト" })).toBeVisible();
     await expect(canvas.getByRole("main")).toBeInTheDocument();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
-  },
-});
-
-export const WithoutNickname = meta.story({
-  name: "ユーザー名が未設定なら、メールアドレスだけを表示する",
-  beforeEach: () => {
-    mockUser({ firstName: null, email: "user@example.com" });
-  },
-  play: async ({ canvas }) => {
-    await expect(await canvas.findByText("user@example.com")).toBeVisible();
-    await expect(canvas.queryByText("たすおり")).not.toBeInTheDocument();
   },
 });
 

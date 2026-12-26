@@ -15,6 +15,11 @@ export const Sidebar = () => {
   const nickname = user?.firstName;
   const email = user?.primaryEmailAddress?.emailAddress;
 
+  // ログアウト中は user が一時的になくなるため、user がないだけではエラーにしない
+  if (user && !nickname) {
+    throw new Error("ユーザー名が設定されていません。");
+  }
+
   return (
     <header className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
