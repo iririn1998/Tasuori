@@ -24,11 +24,11 @@ export const Sidebar = () => {
     <header className={styles["app-sidebar"]}>
       <Logo className={styles.logo} />
       <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
-        <Link to="/my-tasks" activeOptions={activeOptions} className={styles.link}>
+        <Link to="/my-tasks" activeOptions={activeOptions} className={styles["sidebar-link"]}>
           <UserRoundIcon aria-hidden className={styles.icon} />
           マイタスク
         </Link>
-        <Link to="/tasks" activeOptions={activeOptions} className={styles.link}>
+        <Link to="/tasks" activeOptions={activeOptions} className={styles["sidebar-link"]}>
           <ListTodoIcon aria-hidden className={styles.icon} />
           全タスク
         </Link>
