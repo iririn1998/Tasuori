@@ -1,8 +1,6 @@
 import { useState } from "react";
-import { ListIcon, ListTreeIcon } from "lucide-react";
 import { Checkbox } from "@/ui/Checkbox/index.tsx";
 import { SearchField } from "@/ui/SearchField/index.tsx";
-import { SegmentedControl } from "@/ui/SegmentedControl/index.tsx";
 import type { FilterField } from "../../createFilterFields.ts";
 import type { ChangeTaskListQuery } from "../../hooks/useTaskListQuery.ts";
 import type { TaskListQuery } from "../../schema/taskListQuerySchema.ts";
@@ -41,15 +39,6 @@ export const TaskToolbar = ({ query, onChange, filterFields }: TaskToolbarProps)
       >
         状態別に表示
       </Checkbox>
-      <SegmentedControl
-        aria-label="階層の表示"
-        items={[
-          { id: "tree", label: "ツリー", icon: ListTreeIcon },
-          { id: "flat", label: "フラット", icon: ListIcon },
-        ]}
-        value={query.layout}
-        onChange={(layout) => onChange({ layout })}
-      />
     </div>
   );
 };

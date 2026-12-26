@@ -174,7 +174,7 @@ export const Overdue = meta.story({
 });
 
 export const Tree = meta.story({
-  name: "ツリー表示では子タスクを字下げして開閉し、フラット表示では同じ階層に並べる",
+  name: "子タスクを字下げし、親タスクごとに開閉する",
   play: async ({ canvas, userEvent }) => {
     await canvas.findByRole("treegrid");
     await expect(getRow(canvas, "ログイン画面の作成")).toHaveAttribute("aria-level", "2");
@@ -186,8 +186,7 @@ export const Tree = meta.story({
       "JWT の有効期限を見直す",
     ]);
 
-    await userEvent.click(canvas.getByRole("radio", { name: "フラット" }));
-    await expect(await canvas.findByRole("grid")).toBeVisible();
+    await userEvent.click(await canvas.findByRole("button", { name: /^展開/ }));
     await expectTitles(canvas, [
       "ログイン機能の実装",
       "ログイン画面の作成",
@@ -195,10 +194,6 @@ export const Tree = meta.story({
       "テスト用データの準備",
       "JWT の有効期限を見直す",
     ]);
-
-    await userEvent.click(canvas.getByRole("radio", { name: "ツリー" }));
-    await userEvent.click(await canvas.findByRole("button", { name: /^展開/ }));
-    await waitFor(() => expect(canvas.getByText("ログイン画面の作成")).toBeVisible());
   },
 });
 

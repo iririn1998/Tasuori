@@ -10,7 +10,7 @@ import { StatusHeading } from "../StatusHeading/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
 import { TaskTableHeader } from "../TaskTableHeader/index.tsx";
 
-type TaskTableProps = Pick<TaskListQuery, "layout" | "groupByStatus" | "sort" | "reverse"> & {
+type TaskTableProps = Pick<TaskListQuery, "groupByStatus" | "sort" | "reverse"> & {
   "aria-label": string;
   tasks: Task[];
   onSort: (sort: TaskSort) => void;
@@ -29,7 +29,6 @@ const COLUMN_COUNT = 7;
 
 export const TaskTable = ({
   tasks,
-  layout,
   groupByStatus,
   sort,
   reverse,
@@ -44,7 +43,6 @@ export const TaskTable = ({
   ...rowProps
 }: TaskTableProps) => {
   const visibleIds = tasks.map((task) => task.id);
-  const isTree = layout === "tree";
 
   const changeExpandedIds = (expandedIds: Set<Key>) => {
     onCollapsedChange([
@@ -53,12 +51,8 @@ export const TaskTable = ({
     ]);
   };
 
-  const renderRows = (rowTasks: Task[]) => {
-    const nodes = isTree
-      ? buildTaskTree(rowTasks)
-      : rowTasks.map((task) => ({ task, children: [] }));
-    return nodes.map((node) => <TaskRow key={node.task.id} node={node} {...rowProps} />);
-  };
+  const renderRows = (rowTasks: Task[]) =>
+    buildTaskTree(rowTasks).map((node) => <TaskRow key={node.task.id} node={node} {...rowProps} />);
 
   const renderGroups = () => {
     const statuses = taskStatusSchema.options;
@@ -78,10 +72,9 @@ export const TaskTable = ({
 
   return (
     <Table
-      key={layout}
       ref={tableRef}
       aria-label={ariaLabel}
-      treeColumn={isTree ? "title" : undefined}
+      treeColumn="title"
       expandedKeys={difference(visibleIds, collapsedIds)}
       onExpandedChange={changeExpandedIds}
       sortDescriptor={{ column: sort, direction: reverse ? "descending" : "ascending" }}
