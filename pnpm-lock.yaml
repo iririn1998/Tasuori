@@ -201,6 +201,9 @@ catalogs:
     '@hono/node-server':
       specifier: ^2.1.13
       version: 2.1.13
+    '@hono/standard-validator':
+      specifier: ^0.4.3
+      version: 0.4.3
     '@internationalized/date':
       specifier: ^3.12.4
       version: 3.12.4
@@ -374,6 +377,9 @@ importers:
       '@hono/node-server':
         specifier: 'catalog:'
         version: 2.1.13(hono@5.0.4)
+      '@hono/standard-validator':
+        specifier: 'catalog:'
+        version: 0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.4)
       drizzle-orm:
         specifier: 'catalog:'
         version: 0.45.4(postgres@4.3.0)
@@ -1429,6 +1435,12 @@ packages:
     peerDependencies:
       hono: ^4 || ^5.0.0-0
 
+  '@hono/standard-validator@0.4.3':
+    resolution: {integrity: sha512-JwGs2ScQ8sVurnvbw++wFdcH9uC/+P+cAeCf4UpBzov8eOUSi+HIFROT/drOfKm2q1y3mxpB0oLEwi7mTL5h+Q==}
+    peerDependencies:
+      '@standard-schema/spec': ^1.0.0
+      hono: '>=4.11.2'
+
   '@inquirer/ansi@2.1.2':
     resolution: {integrity: sha512-gs91nc/KlpNAEWKdSrxZ+Sqwv/IxWMXvGkORdr0gmAz1eDre1o9Y7RCusRMS78TvUyNGiy+nPjQpIsMk2FDZfg==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
@@ -2263,6 +2275,9 @@ packages:
   '@sindresorhus/merge-streams@4.0.0':
     resolution: {integrity: sha512-tlqY9xq5ukxTUZBmoOp+m61cqwQD5pHJtFY3Mn8CA8ps6yghLH/Hw8UPdqg4OLmFW3IFlcXnQNmo/dh8HzXYIQ==}
     engines: {node: '>=18'}
+
+  '@standard-schema/spec@1.1.0':
+    resolution: {integrity: sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w==}
 
   '@storybook/addon-a11y@11.0.7':
     resolution: {integrity: sha512-jIkuC/nZZA5CvjLA690KO9ynRaUO8nfb5ci8Ph/nPchPTw4grRTrO4tFieB16P/lbwL1WFLwPwxsdZgeFkJx7w==}
@@ -5167,6 +5182,11 @@ snapshots:
     dependencies:
       hono: 5.0.4
 
+  '@hono/standard-validator@0.4.3(@standard-schema/spec@1.1.0)(hono@5.0.4)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      hono: 5.0.4
+
   '@inquirer/ansi@2.1.2': {}
 
   '@inquirer/checkbox@5.3.2(@types/node@26.6.12)':
@@ -5674,6 +5694,8 @@ snapshots:
   '@sec-ant/readable-stream@0.4.1': {}
 
   '@sindresorhus/merge-streams@4.0.0': {}
+
+  '@standard-schema/spec@1.1.0': {}
 
   '@storybook/addon-a11y@11.0.7(storybook@11.0.7(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1))':
     dependencies:

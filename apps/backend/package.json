@@ -21,6 +21,7 @@
   "dependencies": {
     "@clerk/hono": "catalog:",
     "@hono/node-server": "catalog:",
+    "@hono/standard-validator": "catalog:",
     "drizzle-orm": "catalog:",
     "hono": "catalog:",
     "postgres": "catalog:",

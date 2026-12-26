@@ -1,0 +1,134 @@
+import { describe, expect, it } from "vitest";
+import { workspaceMembers, workspaces } from "../db/schema.ts";
+import { createTestApp, requestAs } from "../testing/app.ts";
+import { runWithWritesBlocked } from "../testing/concurrency.ts";
+import { useTestDatabase } from "../testing/database.ts";
+
+const db = useTestDatabase();
+const app = createTestApp(db);
+
+const createWorkspace = async (name: string, memberIds: string[]) => {
+  const [workspace] = await db.insert(workspaces).values({ name, idPrefix: "TSK" }).returning();
+  for (const userId of memberIds) {
+    await db.insert(workspaceMembers).values({ workspaceId: workspace.id, userId });
+  }
+  return workspace;
+};
+
+describe("GET /api/workspaces", () => {
+  it("ログインしていなければ、401 を返す", async () => {
+    expect((await requestAs(app, undefined, "/workspaces")).status).toBe(401);
+  });
+
+  it("所属しているチームだけを、参加した順に返す", async () => {
+    const later = await createWorkspace("あとで参加", []);
+    const earlier = await createWorkspace("先に参加", ["user_me"]);
+    await db.insert(workspaceMembers).values({ workspaceId: later.id, userId: "user_me" });
+    await createWorkspace("他人のチーム", ["user_other"]);
+
+    const res = await requestAs(app, "user_me", "/workspaces");
+
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({
+      workspaces: [
+        { id: earlier.id, name: "先に参加", idPrefix: "TSK" },
+        { id: later.id, name: "あとで参加", idPrefix: "TSK" },
+      ],
+    });
+  });
+
+  it("参加した時刻が同じなら、チーム ID の順に返す", async () => {
+    const joinedAt = new Date("2026-12-01T00:00:00Z");
+    const first = await createWorkspace("1", []);
+    const second = await createWorkspace("2", []);
+    await db.insert(workspaceMembers).values([
+      { workspaceId: second.id, userId: "user_me", joinedAt },
+      { workspaceId: first.id, userId: "user_me", joinedAt },
+    ]);
+
+    const res = await requestAs(app, "user_me", "/workspaces");
+    const body = (await res.json()) as { workspaces: { id: string }[] };
+
+    expect(body.workspaces.map(({ id }) => id)).toEqual([first.id, second.id]);
+  });
+
+  it("所属がなければ、空の一覧を返す", async () => {
+    const res = await requestAs(app, "user_me", "/workspaces");
+
+    expect(await res.json()).toEqual({ workspaces: [] });
+  });
+});
+
+describe("POST /api/workspaces", () => {
+  const create = (userId: string, body: unknown) =>
+    requestAs(app, userId, "/workspaces", { method: "POST", body });
+
+  it("チームを作り、作った人を所属に入れる", async () => {
+    const res = await create("user_me", { name: "  開発チーム  ", idPrefix: "DEV" });
+
+    expect(res.status).toBe(201);
+    const workspace = (await res.json()) as { id: string };
+    expect(workspace).toEqual({ id: expect.any(String), name: "開発チーム", idPrefix: "DEV" });
+    expect(await db.select().from(workspaceMembers)).toEqual([
+      { workspaceId: workspace.id, userId: "user_me", joinedAt: expect.any(Date) },
+    ]);
+  });
+
+  it("ログインしていなければ、401 を返す", async () => {
+    const res = await requestAs(app, undefined, "/workspaces", {
+      method: "POST",
+      body: { name: "開発チーム", idPrefix: "DEV" },
+    });
+
+    expect(res.status).toBe(401);
+    expect(await db.select().from(workspaces)).toEqual([]);
+  });
+
+  it.each([
+    ["チーム名が空白だけ", { name: "   ", idPrefix: "DEV" }],
+    ["チーム名が 51 文字", { name: "あ".repeat(51), idPrefix: "DEV" }],
+    ["接頭辞が 1 文字", { name: "開発チーム", idPrefix: "D" }],
+    ["接頭辞が 6 文字", { name: "開発チーム", idPrefix: "DEVOPS" }],
+    ["接頭辞に小文字がある", { name: "開発チーム", idPrefix: "Dev" }],
+    ["接頭辞に数字がある", { name: "開発チーム", idPrefix: "DE1" }],
+    ["接頭辞がない", { name: "開発チーム" }],
+  ])("%s なら、400 を返して作らない", async (_, body) => {
+    const res = await create("user_me", body);
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Bad Request" });
+    expect(await db.select().from(workspaces)).toEqual([]);
+  });
+
+  it("チーム名は 50 文字まで、接頭辞は 2〜5 文字まで作れる", async () => {
+    expect((await create("user_me", { name: "あ".repeat(50), idPrefix: "AB" })).status).toBe(201);
+    expect((await create("user_me", { name: "開発", idPrefix: "ABCDE" })).status).toBe(201);
+  });
+
+  it("所属が 20 チームに達していたら、409 を返して作らない", async () => {
+    for (let i = 0; i < 20; i++) {
+      await createWorkspace(`チーム${i}`, ["user_me"]);
+    }
+
+    const res = await create("user_me", { name: "21 個目", idPrefix: "TSK" });
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toEqual({ error: "Conflict", code: "WORKSPACE_LIMIT_REACHED" });
+    expect(await db.select().from(workspaces)).toHaveLength(20);
+  });
+
+  it("所属が 19 チームのときに同時に作っても、20 チームを超えない", async () => {
+    for (let i = 0; i < 19; i++) {
+      await createWorkspace(`チーム${i}`, ["user_me"]);
+    }
+
+    const results = await runWithWritesBlocked(db, workspaceMembers, 3, () =>
+      Promise.all(
+        Array.from({ length: 3 }, () => create("user_me", { name: "同時", idPrefix: "TSK" })),
+      ),
+    );
+
+    expect(results.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([201, 409, 409]);
+    expect(await db.select().from(workspaceMembers)).toHaveLength(20);
+  });
+});
