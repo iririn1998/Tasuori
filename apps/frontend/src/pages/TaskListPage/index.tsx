@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { useUser } from "@clerk/react";
 import { useToday } from "@/hooks/useToday.ts";
 import type { Workspace } from "@/types/workspace.ts";
+import { AppliedFilters } from "./components/AppliedFilters/index.tsx";
 import { TaskTable } from "./components/TaskTable/index.tsx";
 import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
 import { createFilterFields } from "./createFilterFields.ts";
@@ -45,6 +46,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
     <div className={styles["task-list-page"]}>
       <h1 className={styles.heading}>{headings[scope]}</h1>
       <TaskToolbar query={query} onChange={changeQuery} filterFields={filterFields} />
+      <AppliedFilters query={query} onChange={changeQuery} fields={filterFields} />
       <TaskTable
         aria-label={headings[scope]}
         tasks={sortTasks(filterTasks(tasks, query, today), query.sort)}
