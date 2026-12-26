@@ -23,6 +23,7 @@ export type Task = {
   sortKey: string;
   createdAt: string;
   updatedAt: string;
+  updatedBy: string;
 };
 
 export type TaskChanges = Partial<
