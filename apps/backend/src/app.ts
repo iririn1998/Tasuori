@@ -3,6 +3,7 @@ import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
 import { requireUser } from "./auth/requireUser.ts";
 import type { Database } from "./db/client.ts";
+import { invitationRoutes } from "./invitations/routes.ts";
 import type { UserDirectory } from "./users/directory.ts";
 import { workspaceRoutes } from "./workspaces/routes.ts";
 
@@ -14,7 +15,6 @@ export type AppDependencies = {
   clerk: { secretKey: string; publishableKey: string; jwtKey?: string };
 };
 
-// HTTP API のルート。チーム・招待は /api 配下に追加していく（仕様書 09）。
 export const createApp = ({ appOrigin, clerk, ...dependencies }: AppDependencies) =>
   new Hono()
     .basePath("/api")
@@ -23,6 +23,7 @@ export const createApp = ({ appOrigin, clerk, ...dependencies }: AppDependencies
     .use(requireUser)
     .get("/me", (c) => c.json({ userId: c.var.userId }))
     .route("/workspaces", workspaceRoutes(dependencies))
+    .route("/invitations", invitationRoutes(dependencies))
     .notFound((c) => c.json({ error: "Not Found" }, 404))
     .onError((error, c) => {
       // 壊れた JSON など、Hono が入力を読めなかったとき。入力の内容は返さない
