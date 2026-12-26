@@ -327,9 +327,20 @@ export const RemoveFilter = meta.story({
 });
 
 export const Sort = meta.story({
-  name: "選んだ順に並べ替え、ツリー表示では同じ親の中で並べ替える",
+  name: "見出しを押すたびに順・逆順・手動順と切り替え、ツリー表示では同じ親の中で並べ替える",
   play: async ({ canvas, userEvent }) => {
-    await selectOption({ canvas, userEvent }, { label: "並べ替え", option: "工数" });
+    const manualTitles = [
+      "ログイン機能の実装",
+      "ログイン画面の作成",
+      "入力チェックの実装",
+      "テスト用データの準備",
+      "JWT の有効期限を見直す",
+    ];
+    const estimate = await canvas.findByRole("columnheader", { name: "工数" });
+    await expect(estimate).toHaveAttribute("aria-sort", "none");
+    await expectTitles(canvas, manualTitles);
+
+    await userEvent.click(estimate);
     await expectTitles(canvas, [
       "テスト用データの準備",
       "ログイン機能の実装",
@@ -337,6 +348,29 @@ export const Sort = meta.story({
       "ログイン画面の作成",
       "JWT の有効期限を見直す",
     ]);
+    await expect(estimate).toHaveAttribute("aria-sort", "ascending");
+
+    await userEvent.click(estimate);
+    await expectTitles(canvas, manualTitles);
+    await expect(estimate).toHaveAttribute("aria-sort", "descending");
+
+    const priority = canvas.getByRole("columnheader", { name: "優先度" });
+    await userEvent.click(priority);
+    await expectTitles(canvas, [
+      "JWT の有効期限を見直す",
+      "ログイン機能の実装",
+      "ログイン画面の作成",
+      "入力チェックの実装",
+      "テスト用データの準備",
+    ]);
+    await expect(priority).toHaveAttribute("aria-sort", "descending");
+    await expect(estimate).toHaveAttribute("aria-sort", "none");
+
+    await userEvent.click(priority);
+    await waitFor(() => expect(priority).toHaveAttribute("aria-sort", "ascending"));
+    await userEvent.click(priority);
+    await expectTitles(canvas, manualTitles);
+    await expect(priority).toHaveAttribute("aria-sort", "none");
   },
 });
 
