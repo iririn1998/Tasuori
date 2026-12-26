@@ -35,6 +35,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
       ? workspace.tasks.filter((task) => task.assigneeId === user?.id)
       : workspace.tasks;
   const filterFields = createFilterFields({
+    query,
     tasks,
     members,
     tags,

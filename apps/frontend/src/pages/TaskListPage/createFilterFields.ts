@@ -1,4 +1,4 @@
-import { uniq } from "es-toolkit";
+import { uniq, without } from "es-toolkit";
 import { taskPrioritySchema, taskStatusSchema, type Task } from "@/schema/taskSchema.ts";
 import type { Member, Tag } from "@/types/workspace.ts";
 import type { SelectItem } from "@/ui/Select/index.tsx";
@@ -12,6 +12,7 @@ export type FilterField = {
 };
 
 type FilterFieldsOptions = {
+  query: TaskListQuery;
   tasks: Task[];
   members: Member[];
   tags: Tag[];
@@ -26,14 +27,19 @@ const dueItems: SelectItem<TaskListQuery["due"][number]>[] = [
   { id: UNSET, label: "未設定" },
 ];
 
-const createEstimateItems = (tasks: Task[]) => [
-  ...uniq(tasks.flatMap(({ estimate }) => estimate ?? []))
-    .toSorted((a, b) => a - b)
-    .map((estimate) => ({ id: String(estimate), label: `${estimate}人日` })),
-  { id: UNSET, label: "未設定" },
-];
+const createEstimateItems = (tasks: Task[], selected: string[]) => {
+  const estimates = tasks.flatMap(({ estimate }) => (estimate === null ? [] : String(estimate)));
+  // 選んだ後にその工数のタスクがなくなっても、選択を外せるように残す
+  return [
+    ...uniq([...estimates, ...without(selected, UNSET)])
+      .toSorted((a, b) => Number(a) - Number(b))
+      .map((id) => ({ id, label: `${id}人日` })),
+    { id: UNSET, label: "未設定" },
+  ];
+};
 
 export const createFilterFields = ({
+  query,
   tasks,
   members,
   tags,
@@ -58,6 +64,6 @@ export const createFilterFields = ({
     },
     { key: "due", label: "期限", items: dueItems },
     { key: "priority", label: "優先度", items: priorityItems },
-    { key: "estimate", label: "工数", items: createEstimateItems(tasks) },
+    { key: "estimate", label: "工数", items: createEstimateItems(tasks, query.estimate) },
   ];
 };
