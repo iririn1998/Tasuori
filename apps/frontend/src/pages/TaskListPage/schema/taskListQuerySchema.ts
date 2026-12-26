@@ -22,3 +22,14 @@ export const taskListQuerySchema = v.object({
 export type TaskListQuery = v.InferOutput<typeof taskListQuerySchema>;
 
 export type TaskSort = TaskListQuery["sort"];
+
+export const emptyFilters = {
+  assignee: [],
+  status: [],
+  tag: [],
+  due: [],
+  priority: [],
+  estimate: [],
+} satisfies Partial<TaskListQuery>;
+
+export type TaskFilterKey = keyof typeof emptyFilters;

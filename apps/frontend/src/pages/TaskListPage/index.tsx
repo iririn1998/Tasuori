@@ -5,6 +5,7 @@ import type { Workspace } from "@/types/workspace.ts";
 import { TaskFilters } from "./components/TaskFilters/index.tsx";
 import { TaskTable } from "./components/TaskTable/index.tsx";
 import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
+import { createFilterFields } from "./createFilterFields.ts";
 import { filterTasks } from "./filterTasks.ts";
 import { useListShortcuts } from "./hooks/useListShortcuts.ts";
 import { useOpenTask } from "./hooks/useOpenTask.ts";
@@ -33,19 +34,18 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
     scope === "mine"
       ? workspace.tasks.filter((task) => task.assigneeId === user?.id)
       : workspace.tasks;
+  const filterFields = createFilterFields({
+    tasks,
+    members,
+    tags,
+    hasAssigneeFilter: scope === "all",
+  });
 
   return (
     <div className={styles["task-list-page"]}>
       <h1 className={styles.heading}>{headings[scope]}</h1>
       <TaskToolbar query={query} onChange={changeQuery} />
-      <TaskFilters
-        query={query}
-        onChange={changeQuery}
-        tasks={tasks}
-        members={members}
-        tags={tags}
-        hasAssigneeFilter={scope === "all"}
-      />
+      <TaskFilters query={query} onChange={changeQuery} fields={filterFields} />
       <TaskTable
         aria-label={headings[scope]}
         tasks={sortTasks(filterTasks(tasks, query, today), query.sort)}
