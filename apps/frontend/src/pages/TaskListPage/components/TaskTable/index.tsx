@@ -8,6 +8,7 @@ import { buildTaskTree } from "../../buildTaskTree.ts";
 import type { TaskListQuery } from "../../schema/taskListQuerySchema.ts";
 import { StatusHeading } from "../StatusHeading/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
+import { TaskTableHeader } from "../TaskTableHeader/index.tsx";
 
 type TaskTableProps = Pick<TaskListQuery, "layout" | "groupByStatus"> & {
   "aria-label": string;
@@ -78,17 +79,7 @@ export const TaskTable = ({
       onExpandedChange={changeExpandedIds}
       onRowAction={(key) => onOpenTask(String(key))}
     >
-      <Table.Header>
-        <Table.Column size="xsmall">状態</Table.Column>
-        <Table.Column size="small">ID</Table.Column>
-        <Table.Column id="title" isRowHeader>
-          タスク名
-        </Table.Column>
-        <Table.Column size="xsmall">優先度</Table.Column>
-        <Table.Column size="xsmall">担当</Table.Column>
-        <Table.Column size="small">期限</Table.Column>
-        <Table.Column size="small">工数</Table.Column>
-      </Table.Header>
+      <TaskTableHeader />
       <Table.Body ref={bodyRef} renderEmptyState={() => emptyMessage}>
         {groupByStatus ? renderGroups() : renderRows(tasks)}
       </Table.Body>
