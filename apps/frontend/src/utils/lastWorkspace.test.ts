@@ -1,4 +1,9 @@
-import { forgetLastWorkspace, pickStartWorkspace, rememberLastWorkspace } from "./lastWorkspace.ts";
+import {
+  findStartWorkspace,
+  forgetLastWorkspace,
+  pickStartWorkspace,
+  rememberLastWorkspace,
+} from "./lastWorkspace.ts";
 
 const first = { id: "workspace-1", name: "制作チーム", idPrefix: "TSK" };
 const second = { id: "workspace-2", name: "企画チーム", idPrefix: "PLN" };
@@ -41,5 +46,16 @@ describe("pickStartWorkspace", () => {
     expect(localStorage.length).toBe(0);
 
     expect(pickStartWorkspace("user_1", [first, second])).toEqual(first);
+  });
+});
+
+describe("findStartWorkspace", () => {
+  it("記録したチームを返す", () => {
+    expect(findStartWorkspace([first, second], "workspace-2")).toEqual(second);
+  });
+
+  it("記録がないか、もう所属していなければ、最初に参加したチームを返す", () => {
+    expect(findStartWorkspace([first, second], null)).toEqual(first);
+    expect(findStartWorkspace([first, second], "workspace-3")).toEqual(first);
   });
 });
