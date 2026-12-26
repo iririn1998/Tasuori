@@ -21,6 +21,7 @@
     "@fontsource-variable/noto-sans-jp": "catalog:",
     "@internationalized/date": "catalog:",
     "@tanstack/react-form": "catalog:",
+    "@tanstack/react-query": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@tiptap/core": "catalog:",
     "@tiptap/extension-collaboration": "catalog:",

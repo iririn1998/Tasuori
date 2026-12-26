@@ -1,6 +1,8 @@
 import { act, createElement, useEffect } from "react";
+import type { MockInstance } from "vitest";
 import { createRoot, type Root } from "react-dom/client";
 import type { useAuth, useUser } from "@clerk/react";
+import { queryClient } from "@/queryClient.ts";
 import { router } from "@/router.ts";
 import { useRouterAuthContext } from "./useRouterAuthContext.ts";
 
@@ -15,6 +17,7 @@ vi.mock("@clerk/react", () => ({
 }));
 
 let root: Root;
+let clearQueries: MockInstance<() => void>;
 let current: ReturnType<typeof useRouterAuthContext>;
 
 const UseRouterAuthContext = () => {
@@ -45,6 +48,7 @@ const renderSession = (user: { firstName: string | null } | null) => {
 beforeEach(() => {
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.spyOn(router, "invalidate").mockResolvedValue();
+  clearQueries = vi.spyOn(queryClient, "clear");
   root = createRoot(document.createElement("div"));
 });
 
@@ -59,6 +63,7 @@ describe("useRouterAuthContext", () => {
     renderLoading();
     expect(current).toEqual({ isSignedIn: false, hasNickname: false });
     expect(router.invalidate).not.toHaveBeenCalled();
+    expect(clearQueries).not.toHaveBeenCalled();
   });
 
   it("ログインしていなければ、どちらも false を返す", () => {
@@ -88,6 +93,14 @@ describe("useRouterAuthContext", () => {
 
     renderSession({ firstName: null });
     expect(router.invalidate).toHaveBeenCalledTimes(1);
+  });
+
+  it("ログアウトしたら、取ったデータを消す", () => {
+    renderSession({ firstName: "たすおり" });
+    expect(clearQueries).not.toHaveBeenCalled();
+
+    renderSession(null);
+    expect(clearQueries).toHaveBeenCalledTimes(1);
   });
 
   it("ユーザー名を設定したら、ルーターを更新する", () => {
