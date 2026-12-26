@@ -107,6 +107,9 @@ const selectFilter = async (
   await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
 };
 
+const getAppliedFilters = (canvas: Canvas) =>
+  canvas.queryAllByRole("row", { name: /: / }).map((chip) => chip.textContent);
+
 const meta = preview.meta({
   component: TaskListPage,
   args: { scope: "all", workspace },
@@ -291,6 +294,35 @@ export const FilterAll = meta.story({
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(getTitles(canvas)).toHaveLength(5));
+    await expect(getAppliedFilters(canvas)).toEqual([]);
+  },
+});
+
+export const RemoveFilter = meta.story({
+  name: "適用中の条件だけを一覧に表示し、1 つずつでもまとめてでも解除できる",
+  play: async ({ canvas, userEvent }) => {
+    await canvas.findByRole("heading", { name: "全タスク" });
+    await expect(getAppliedFilters(canvas)).toEqual([]);
+    await expect(canvas.queryByRole("button", { name: "すべて解除" })).not.toBeInTheDocument();
+
+    await selectFilter({ canvas, userEvent }, { label: "担当者", option: "田中" });
+    await selectFilter({ canvas, userEvent }, { label: "状態", option: "Todo" });
+    await selectFilter({ canvas, userEvent }, { label: "状態", option: "In Progress" });
+    await expect(getAppliedFilters(canvas)).toEqual(["担当者: 田中", "状態: Todo、In Progress"]);
+
+    await userEvent.click(canvas.getByRole("button", { name: /^削除 担当者/ }));
+    await expectTitles(canvas, [
+      "ログイン機能の実装",
+      "ログイン画面の作成",
+      "入力チェックの実装",
+      "テスト用データの準備",
+    ]);
+    await expect(getAppliedFilters(canvas)).toEqual(["状態: Todo、In Progress"]);
+
+    await selectFilter({ canvas, userEvent }, { label: "タグ", option: "認証" });
+    await userEvent.click(canvas.getByRole("button", { name: "すべて解除" }));
+    await waitFor(() => expect(getTitles(canvas)).toHaveLength(5));
+    await expect(getAppliedFilters(canvas)).toEqual([]);
   },
 });
 
