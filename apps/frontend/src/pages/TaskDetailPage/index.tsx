@@ -92,7 +92,7 @@ export const TaskDetailPage = ({
             onAdd={(title) => actions.addTask({ title, parentTaskId: taskId })}
           />
         )}
-        <TaskDates createdAt={task.createdAt} updatedAt={task.updatedAt} />
+        <TaskDates task={task} members={members} />
       </div>
     </div>
   );

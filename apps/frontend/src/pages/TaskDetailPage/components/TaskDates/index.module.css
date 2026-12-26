@@ -5,6 +5,11 @@
   border-top: var(--border-width-thin) solid var(--color-border);
   color: var(--color-text-muted);
   font: var(--font-caption);
+  overflow-wrap: anywhere;
+
+  > :not(:last-child) {
+    flex-shrink: 0;
+  }
 
   > dd:not(:last-child) {
     margin-right: var(--space-12);
