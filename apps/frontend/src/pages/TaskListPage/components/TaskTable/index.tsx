@@ -6,7 +6,6 @@ import type { Member } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
 import { buildTaskTree } from "../../buildTaskTree.ts";
 import type { TaskListQuery, TaskSort } from "../../schema/taskListQuerySchema.ts";
-import { createSortDescriptor } from "../../sortTasks.ts";
 import { StatusHeading } from "../StatusHeading/index.tsx";
 import { TaskRow } from "../TaskRow/index.tsx";
 import { TaskTableHeader } from "../TaskTableHeader/index.tsx";
@@ -85,7 +84,7 @@ export const TaskTable = ({
       treeColumn={isTree ? "title" : undefined}
       expandedKeys={difference(visibleIds, collapsedIds)}
       onExpandedChange={changeExpandedIds}
-      sortDescriptor={createSortDescriptor({ sort, reverse })}
+      sortDescriptor={{ column: sort, direction: reverse ? "descending" : "ascending" }}
       onSortChange={({ column }) => onSort(column as TaskSort)}
       onRowAction={(key) => onOpenTask(String(key))}
     >
