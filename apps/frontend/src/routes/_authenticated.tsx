@@ -5,7 +5,8 @@ import { queryClient } from "@/queryClient.ts";
 
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ context }) => {
-    if (!context.isSignedIn) {
+    const { userId } = context;
+    if (!userId) {
       throw redirect({ to: "/login" });
     }
     if (!context.hasNickname) {
@@ -13,6 +14,7 @@ export const Route = createFileRoute("/_authenticated")({
     }
     // サイドバーで使うため、どの画面でも先に読み込んでおく
     await queryClient.ensureQueryData(workspacesQuery);
+    return { userId };
   },
   component: AppLayout,
 });

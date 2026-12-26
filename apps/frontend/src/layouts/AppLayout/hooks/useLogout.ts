@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useAuth } from "@clerk/react";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
+import { forgetLastWorkspace } from "@/utils/lastWorkspace.ts";
 
 export const useLogout = () => {
-  const { signOut } = useAuth();
+  const { userId, signOut } = useAuth();
   const { showSnackbar } = useSnackbar();
   const [isSigningOut, setIsSigningOut] = useState(false);
 
@@ -11,6 +12,9 @@ export const useLogout = () => {
     setIsSigningOut(true);
     try {
       await signOut({ redirectUrl: "/login" });
+      if (userId) {
+        forgetLastWorkspace(userId);
+      }
     } catch {
       showSnackbar({
         status: "error",

@@ -6,7 +6,8 @@ import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 import { queryClient } from "@/queryClient.ts";
 
 export type RouterContext = {
-  isSignedIn: boolean;
+  // ログインしていなければ null
+  userId: string | null;
   hasNickname: boolean;
 };
 

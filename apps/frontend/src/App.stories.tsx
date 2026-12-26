@@ -19,6 +19,7 @@ type SignInValue = ReturnType<typeof useSignIn>;
 type MockState = { clerk: ClerkValue; auth: AuthValue; user: UserValue };
 
 const team = { id: "workspace-1", name: "制作チーム", idPrefix: "TSK" };
+const otherTeam = { id: "workspace-2", name: "企画チーム", idPrefix: "PLN" };
 const teamPath = (path: string) => `/teams/${team.id}${path}`;
 
 const storeListeners = new Set<() => void>();
@@ -59,7 +60,7 @@ const mockSession = (user: MockUser | null) => {
   const session = { isLoaded: true, isSignedIn: user !== null };
   setMockState({
     clerk: { status: "ready" } as ClerkValue,
-    auth: session as AuthValue,
+    auth: { ...session, userId: user && (user.id ?? "user") } as AuthValue,
     user: { ...session, user } as UserValue,
   });
 };
@@ -92,6 +93,7 @@ const meta = preview.meta({
     mocked(useUser).mockImplementation(useMockUser);
     mocked(useSignIn).mockReturnValue({ signIn: {} } as SignInValue);
     mocked(fetchWorkspaces).mockResolvedValue([team]);
+    localStorage.clear();
     // 前のストーリーで差し替えた戻り値を残さない
     mocked(useWorkspace).mockReset();
     openPath("/");
@@ -102,8 +104,8 @@ const meta = preview.meta({
   },
 });
 
-export const LoadingToHome = meta.story({
-  name: "認証状態を読み込み中は読み込み中と表示し、白画面を挟まずにホームへ切り替える",
+export const LoadingToTeam = meta.story({
+  name: "認証状態を読み込み中は読み込み中と表示し、白画面を挟まずにチームの画面へ切り替える",
   render: () => (
     <StrictMode>
       <App />
@@ -124,7 +126,7 @@ export const LoadingToHome = meta.story({
     observer.observe(canvasElement, { childList: true, subtree: true });
 
     mockSession({ firstName: "たすおり" });
-    await expectPage(canvas, { path: "/", heading: "ホーム" });
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
     observer.disconnect();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
     await expect(handleBlank).not.toHaveBeenCalled();
@@ -160,7 +162,7 @@ export const SignIn = meta.story({
 });
 
 export const SetNickname = meta.story({
-  name: "ユーザー名が未設定なら設定画面を表示し、設定するとホームへ進む",
+  name: "ユーザー名が未設定なら設定画面を表示し、設定するとチームの画面へ進む",
   beforeEach: () => {
     mockSession({ firstName: null });
   },
@@ -168,7 +170,7 @@ export const SetNickname = meta.story({
     await expectPage(canvas, { path: "/account-setup", heading: "ユーザー名の設定" });
 
     mockSession({ firstName: "たすおり" });
-    await expectPage(canvas, { path: "/", heading: "ホーム" });
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
   },
 });
 
@@ -178,7 +180,7 @@ export const SignOut = meta.story({
     mockSession({ firstName: "たすおり" });
   },
   play: async ({ canvas }) => {
-    await expectPage(canvas, { path: "/", heading: "ホーム" });
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
 
     // ログアウト中は、Clerk が読み込み済みのまま認証状態だけが一時的に未確定になる
     mockClerk("ready");
@@ -324,6 +326,43 @@ export const ParentAndChildTasks = meta.story({
     await waitFor(() =>
       expect(canvas.getByRole("row", { name: "ログイン機能の実装" })).toHaveFocus(),
     );
+  },
+});
+
+export const StartWithLastTeam = meta.story({
+  name: "チームを開くと覚えておき、次に / を開いたときはそのチームへ移る",
+  beforeEach: () => {
+    mocked(fetchWorkspaces).mockResolvedValue([team, otherTeam]);
+    openPath("/teams/workspace-2/tasks");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/teams/workspace-2/tasks", heading: "全タスク" });
+
+    await router.navigate({ to: "/" });
+    await expectPage(canvas, { path: "/teams/workspace-2/tasks", heading: "全タスク" });
+  },
+});
+
+export const StartWithoutTeam = meta.story({
+  name: "所属チームがなければ、/ からチームを作る画面へ移る",
+  beforeEach: () => {
+    mocked(fetchWorkspaces).mockResolvedValue([]);
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: "/teams/new", heading: "チームを作成" });
+  },
+});
+
+export const TeamsRoot = meta.story({
+  name: "/teams を開いたら、/ と同じく振り分ける",
+  beforeEach: () => {
+    openPath("/teams");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas }) => {
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
   },
 });
 

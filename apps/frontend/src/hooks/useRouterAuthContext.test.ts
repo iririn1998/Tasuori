@@ -36,10 +36,10 @@ const renderLoading = () => {
   act(() => root.render(createElement(UseRouterAuthContext)));
 };
 
-const renderSession = (user: { firstName: string | null } | null) => {
+const renderSession = (user: { id?: string; firstName: string | null } | null) => {
   const session = { isLoaded: true, isSignedIn: user !== null };
   mockState = {
-    auth: session as AuthState,
+    auth: { ...session, userId: user && (user.id ?? "user_1") } as AuthState,
     user: { ...session, user } as UserState,
   };
   act(() => root.render(createElement(UseRouterAuthContext)));
@@ -61,24 +61,24 @@ afterEach(() => {
 describe("useRouterAuthContext", () => {
   it("認証状態の読み込み中は、未ログインとして扱い、ルーターを更新しない", () => {
     renderLoading();
-    expect(current).toEqual({ isSignedIn: false, hasNickname: false });
+    expect(current).toEqual({ userId: null, hasNickname: false });
     expect(router.invalidate).not.toHaveBeenCalled();
     expect(clearQueries).not.toHaveBeenCalled();
   });
 
-  it("ログインしていなければ、どちらも false を返す", () => {
+  it("ログインしていなければ、ユーザー ID を null、ユーザー名を未設定として返す", () => {
     renderSession(null);
-    expect(current).toEqual({ isSignedIn: false, hasNickname: false });
+    expect(current).toEqual({ userId: null, hasNickname: false });
   });
 
   it.each([null, ""])("ユーザー名が %j なら、未設定として返す", (firstName) => {
     renderSession({ firstName });
-    expect(current).toEqual({ isSignedIn: true, hasNickname: false });
+    expect(current).toEqual({ userId: "user_1", hasNickname: false });
   });
 
-  it("ユーザー名が設定済みなら、どちらも true を返す", () => {
+  it("ユーザー名が設定済みなら、ユーザー ID と設定済みを返す", () => {
     renderSession({ firstName: "たすおり" });
-    expect(current).toEqual({ isSignedIn: true, hasNickname: true });
+    expect(current).toEqual({ userId: "user_1", hasNickname: true });
   });
 
   it("認証状態の読み込みが終わったら、ルーターを更新する", () => {
