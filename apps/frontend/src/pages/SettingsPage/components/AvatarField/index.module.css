@@ -1,0 +1,29 @@
+.avatar-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-12) var(--space-16);
+
+  > .heading {
+    grid-column: 1 / -1;
+    font: var(--font-label);
+  }
+
+  > .avatar {
+    width: var(--size-avatar-lg);
+    height: var(--size-avatar-lg);
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  > .control > .actions {
+    display: flex;
+    gap: var(--space-8);
+    margin-bottom: var(--space-6);
+  }
+
+  > .control > .description {
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+  }
+}
