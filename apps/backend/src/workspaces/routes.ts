@@ -8,6 +8,7 @@ import { workspaceMembers, workspaces } from "../db/schema.ts";
 import { workspaceInvitationRoutes } from "../invitations/workspaceRoutes.ts";
 import { memberRoutes } from "../members/routes.ts";
 import type { UserDirectory } from "../users/directory.ts";
+import { rateLimit, type RateLimiter } from "../rateLimit.ts";
 import { rejectInvalidInput } from "../validation.ts";
 import { requireMembership } from "./requireMembership.ts";
 import { MAX_WORKSPACES_PER_USER } from "./limits.ts";
@@ -19,10 +20,15 @@ const workspaceColumns = {
   idPrefix: workspaces.idPrefix,
 };
 
-type Dependencies = { db: Database; users: UserDirectory; invitationEmailKey: Buffer };
+type Dependencies = {
+  db: Database;
+  users: UserDirectory;
+  invitationEmailKey: Buffer;
+  rateLimiters: { workspaceCreation: RateLimiter; invitation: RateLimiter };
+};
 
 // URL のチーム ID のチームに所属している人だけが使えるルート
-const workspaceScopedRoutes = ({ db, users, invitationEmailKey }: Dependencies) =>
+const workspaceScopedRoutes = ({ db, users, invitationEmailKey, rateLimiters }: Dependencies) =>
   new Hono<UserEnv>()
     .use(requireMembership(db))
     .patch("/", sValidator("json", workspaceUpdateSchema, rejectInvalidInput), async (c) => {
@@ -50,7 +56,15 @@ const workspaceScopedRoutes = ({ db, users, invitationEmailKey }: Dependencies) 
       return c.body(null, 204);
     })
     .route("/members", memberRoutes({ db, users }))
-    .route("/invitations", workspaceInvitationRoutes({ db, users, invitationEmailKey }));
+    .route(
+      "/invitations",
+      workspaceInvitationRoutes({
+        db,
+        users,
+        invitationEmailKey,
+        rateLimiter: rateLimiters.invitation,
+      }),
+    );
 
 export const workspaceRoutes = ({ db, ...dependencies }: Dependencies) =>
   new Hono<UserEnv>()
@@ -63,27 +77,32 @@ export const workspaceRoutes = ({ db, ...dependencies }: Dependencies) =>
         .orderBy(asc(workspaceMembers.joinedAt), asc(workspaces.id));
       return c.json({ workspaces: rows });
     })
-    .post("/", sValidator("json", workspaceInputSchema, rejectInvalidInput), async (c) => {
-      const { userId } = c.var;
-      const workspace = await db.transaction(async (tx) => {
-        await lockUser(tx, userId);
-        const [{ joined }] = await tx
-          .select({ joined: count() })
-          .from(workspaceMembers)
-          .where(eq(workspaceMembers.userId, userId));
-        if (joined >= MAX_WORKSPACES_PER_USER) {
-          return undefined;
+    .post(
+      "/",
+      sValidator("json", workspaceInputSchema, rejectInvalidInput),
+      rateLimit(dependencies.rateLimiters.workspaceCreation),
+      async (c) => {
+        const { userId } = c.var;
+        const workspace = await db.transaction(async (tx) => {
+          await lockUser(tx, userId);
+          const [{ joined }] = await tx
+            .select({ joined: count() })
+            .from(workspaceMembers)
+            .where(eq(workspaceMembers.userId, userId));
+          if (joined >= MAX_WORKSPACES_PER_USER) {
+            return undefined;
+          }
+          const [created] = await tx
+            .insert(workspaces)
+            .values(c.req.valid("json"))
+            .returning(workspaceColumns);
+          await tx.insert(workspaceMembers).values({ workspaceId: created.id, userId });
+          return created;
+        });
+        if (!workspace) {
+          return c.json({ error: "Conflict", code: "WORKSPACE_LIMIT_REACHED" }, 409);
         }
-        const [created] = await tx
-          .insert(workspaces)
-          .values(c.req.valid("json"))
-          .returning(workspaceColumns);
-        await tx.insert(workspaceMembers).values({ workspaceId: created.id, userId });
-        return created;
-      });
-      if (!workspace) {
-        return c.json({ error: "Conflict", code: "WORKSPACE_LIMIT_REACHED" }, 409);
-      }
-      return c.json(workspace, 201);
-    })
+        return c.json(workspace, 201);
+      },
+    )
     .route("/:workspaceId", workspaceScopedRoutes({ db, ...dependencies }));

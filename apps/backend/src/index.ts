@@ -3,6 +3,7 @@ import { createApp } from "./app.ts";
 import { readConfig } from "./config.ts";
 import { connectDatabase } from "./db/client.ts";
 import { deleteExpiredInvitations } from "./invitations/cleanup.ts";
+import { createRateLimiter, HOUR, RATE_LIMITS } from "./rateLimit.ts";
 import { createClerkUserDirectory } from "./users/directory.ts";
 
 const config = readConfig(process.env);
@@ -12,6 +13,10 @@ const app = createApp({
   db: database.db,
   users: createClerkUserDirectory({ secretKey: config.clerk.secretKey }),
   invitationEmailKey: config.invitationEmailKey,
+  rateLimiters: {
+    workspaceCreation: createRateLimiter(RATE_LIMITS.workspaceCreation),
+    invitation: createRateLimiter(RATE_LIMITS.invitation),
+  },
   clerk: config.clerk,
 });
 
@@ -21,7 +26,7 @@ const cleanUpInvitations = () => {
   });
 };
 cleanUpInvitations();
-const cleanupTimer = setInterval(cleanUpInvitations, 60 * 60 * 1000);
+const cleanupTimer = setInterval(cleanUpInvitations, HOUR);
 
 const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
   console.log(`API server listening on http://localhost:${info.port}`);

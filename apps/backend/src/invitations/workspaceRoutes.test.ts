@@ -1,6 +1,7 @@
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { workspaceInvitations, workspaceMembers, workspaces } from "../db/schema.ts";
+import { createRateLimiter, RATE_LIMITS } from "../rateLimit.ts";
 import { createTestApp, requestAs, TEST_INVITATION_EMAIL_KEY } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
@@ -276,5 +277,71 @@ describe("deleteExpiredInvitations", () => {
     await deleteExpiredInvitations(db);
 
     expect((await db.select().from(workspaceInvitations)).map(({ id }) => id)).toEqual([valid.id]);
+  });
+});
+
+describe("POST /api/workspaces/:workspaceId/invitations の回数制限", () => {
+  const limitedApp = () =>
+    createTestApp(db, {
+      users: createFakeUserDirectory({
+        user_me: { name: "わたし", imageUrl: null, verifiedEmails: ["me@example.com"] },
+        user_other: { name: "ほか", imageUrl: null, verifiedEmails: ["other@example.com"] },
+      }),
+      rateLimiters: {
+        workspaceCreation: { attempt: () => true },
+        invitation: createRateLimiter(RATE_LIMITS.invitation),
+      },
+    });
+
+  const inviteWith = (
+    target: ReturnType<typeof createTestApp>,
+    workspaceId: string,
+    email: string,
+  ) =>
+    requestAs(target, "user_me", `/workspaces/${workspaceId}/invitations`, {
+      method: "POST",
+      body: { email },
+    });
+
+  it("メンバーのアドレスで断られた回も数え、21 回目は 429 を返す", async () => {
+    const target = limitedApp();
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+
+    for (let i = 0; i < 20; i++) {
+      expect((await inviteWith(target, workspaceId, "other@example.com")).status).toBe(409);
+    }
+    const res = await inviteWith(target, workspaceId, "other@example.com");
+
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "Too Many Requests" });
+  });
+
+  it("チームを変えても、同じ人なら合わせて数える", async () => {
+    const target = limitedApp();
+    const first = await createWorkspace(["user_me"]);
+    const second = await createWorkspace(["user_me"]);
+
+    for (let i = 0; i < 20; i++) {
+      await inviteWith(target, first, `user${i}@example.com`);
+    }
+
+    expect((await inviteWith(target, second, "new@example.com")).status).toBe(429);
+    expect(
+      await db
+        .select()
+        .from(workspaceInvitations)
+        .where(eq(workspaceInvitations.workspaceId, second)),
+    ).toEqual([]);
+  });
+
+  it("形式が違う入力は数えない", async () => {
+    const target = limitedApp();
+    const workspaceId = await createWorkspace(["user_me"]);
+
+    for (let i = 0; i < 20; i++) {
+      expect((await inviteWith(target, workspaceId, "invalid")).status).toBe(400);
+    }
+
+    expect((await inviteWith(target, workspaceId, "taro@example.com")).status).toBe(201);
   });
 });

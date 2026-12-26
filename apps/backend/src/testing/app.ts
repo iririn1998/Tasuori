@@ -3,17 +3,21 @@ import type { Database } from "../db/client.ts";
 import { createSessionToken, TEST_APP_ORIGIN, testClerkKeys } from "./session.ts";
 import { createFakeUserDirectory } from "./users.ts";
 
+export const TEST_INVITATION_EMAIL_KEY = Buffer.alloc(32, 7);
+
+// 回数制限を確かめるテスト以外では、制限しない
+const unlimited = { attempt: () => true };
+
 export const createTestApp = (db: Database, overrides: Partial<AppDependencies> = {}) =>
   createApp({
     appOrigin: TEST_APP_ORIGIN,
     db,
     users: createFakeUserDirectory(),
     invitationEmailKey: TEST_INVITATION_EMAIL_KEY,
+    rateLimiters: { workspaceCreation: unlimited, invitation: unlimited },
     clerk: testClerkKeys,
     ...overrides,
   });
-
-export const TEST_INVITATION_EMAIL_KEY = Buffer.alloc(32, 7);
 
 type TestApp = ReturnType<typeof createTestApp>;
 

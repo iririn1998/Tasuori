@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
+import { createRateLimiter, RATE_LIMITS } from "../rateLimit.ts";
 import { createTestApp, requestAs } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
@@ -228,5 +229,52 @@ describe("DELETE /api/workspaces/:workspaceId", () => {
 
     expect(res.status).toBe(404);
     expect(await db.select().from(workspaces)).toHaveLength(1);
+  });
+});
+
+describe("POST /api/workspaces の回数制限", () => {
+  const createLimitedApp = () =>
+    createTestApp(db, {
+      rateLimiters: {
+        workspaceCreation: createRateLimiter(RATE_LIMITS.workspaceCreation),
+        invitation: { attempt: () => true },
+      },
+    });
+
+  const create = (target: ReturnType<typeof createTestApp>, userId: string, body: unknown) =>
+    requestAs(target, userId, "/workspaces", { method: "POST", body });
+
+  it("1 人あたり 1 時間に 5 回まで作れ、6 回目は 429 を返して作らない", async () => {
+    const limitedApp = createLimitedApp();
+    const body = { name: "開発チーム", idPrefix: "TSK" };
+
+    for (let i = 0; i < 5; i++) {
+      expect((await create(limitedApp, "user_me", body)).status).toBe(201);
+    }
+    const res = await create(limitedApp, "user_me", body);
+
+    expect(res.status).toBe(429);
+    expect(await res.json()).toEqual({ error: "Too Many Requests" });
+    expect(await db.select().from(workspaces)).toHaveLength(5);
+    expect((await create(limitedApp, "user_other", body)).status).toBe(201);
+  });
+
+  it("形式が違う入力は数えず、所属の上限で断られた回は数える", async () => {
+    const limitedApp = createLimitedApp();
+    for (let i = 0; i < 20; i++) {
+      await createWorkspace(`チーム${i}`, ["user_me"]);
+    }
+
+    for (let i = 0; i < 5; i++) {
+      expect((await create(limitedApp, "user_me", { name: "" })).status).toBe(400);
+    }
+    for (let i = 0; i < 5; i++) {
+      expect((await create(limitedApp, "user_me", { name: "開発", idPrefix: "TSK" })).status).toBe(
+        409,
+      );
+    }
+    expect((await create(limitedApp, "user_me", { name: "開発", idPrefix: "TSK" })).status).toBe(
+      429,
+    );
   });
 });

@@ -4,6 +4,7 @@ import { HTTPException } from "hono/http-exception";
 import { requireUser } from "./auth/requireUser.ts";
 import type { Database } from "./db/client.ts";
 import { invitationRoutes } from "./invitations/routes.ts";
+import type { RateLimiter } from "./rateLimit.ts";
 import type { UserDirectory } from "./users/directory.ts";
 import { workspaceRoutes } from "./workspaces/routes.ts";
 
@@ -12,6 +13,7 @@ export type AppDependencies = {
   db: Database;
   users: UserDirectory;
   invitationEmailKey: Buffer;
+  rateLimiters: { workspaceCreation: RateLimiter; invitation: RateLimiter };
   clerk: { secretKey: string; publishableKey: string; jwtKey?: string };
 };
 
