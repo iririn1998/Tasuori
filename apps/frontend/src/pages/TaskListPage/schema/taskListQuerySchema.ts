@@ -11,10 +11,7 @@ export const taskListQuerySchema = v.object({
   due: v.optional(v.array(v.picklist(["overdue", "today", UNSET])), []),
   priority: v.optional(v.array(taskPrioritySchema), []),
   estimate: v.optional(v.array(v.string()), []),
-  sort: v.optional(
-    v.picklist(["manual", "dueDate", "priority", "estimate", "updatedAt"]),
-    "manual",
-  ),
+  sort: v.optional(v.picklist(["manual", "dueDate", "priority", "estimate"]), "manual"),
   reverse: v.optional(v.boolean(), false),
   layout: v.optional(v.picklist(["tree", "flat"]), "tree"),
   groupByStatus: v.optional(v.boolean(), false),

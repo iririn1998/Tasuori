@@ -3,10 +3,9 @@ import { ListIcon, ListTreeIcon } from "lucide-react";
 import { Checkbox } from "@/ui/Checkbox/index.tsx";
 import { SearchField } from "@/ui/SearchField/index.tsx";
 import { SegmentedControl } from "@/ui/SegmentedControl/index.tsx";
-import { Select, type SelectItem } from "@/ui/Select/index.tsx";
 import type { FilterField } from "../../createFilterFields.ts";
 import type { ChangeTaskListQuery } from "../../hooks/useTaskListQuery.ts";
-import type { TaskListQuery, TaskSort } from "../../schema/taskListQuerySchema.ts";
+import type { TaskListQuery } from "../../schema/taskListQuerySchema.ts";
 import { TaskFilters } from "../TaskFilters/index.tsx";
 import styles from "./index.module.css";
 
@@ -15,14 +14,6 @@ type TaskToolbarProps = {
   onChange: ChangeTaskListQuery;
   filterFields: FilterField[];
 };
-
-const sortItems: SelectItem<TaskSort>[] = [
-  { id: "manual", label: "手動順" },
-  { id: "dueDate", label: "期限" },
-  { id: "priority", label: "優先度" },
-  { id: "estimate", label: "工数" },
-  { id: "updatedAt", label: "更新日時" },
-];
 
 export const TaskToolbar = ({ query, onChange, filterFields }: TaskToolbarProps) => {
   // URL への反映を待つと日本語の変換が途切れるため、入力中は手元の値を表示する
@@ -58,12 +49,6 @@ export const TaskToolbar = ({ query, onChange, filterFields }: TaskToolbarProps)
         ]}
         value={query.layout}
         onChange={(layout) => onChange({ layout })}
-      />
-      <Select
-        label="並べ替え"
-        items={sortItems}
-        value={query.sort}
-        onChange={(sort) => onChange({ sort })}
       />
     </div>
   );

@@ -66,15 +66,6 @@ describe("sortTasks", () => {
     ];
     expect(sortIds(tasks, "priority", true)).toEqual(["TSK-2", "TSK-3", "TSK-1"]);
   });
-
-  it("更新日時は新しい順に並べる", () => {
-    const tasks = [
-      createTask(1, { updatedAt: "2026-12-14T06:30:00Z" }),
-      createTask(2, { updatedAt: "2026-12-14T16:00:00+09:00" }),
-      createTask(3, { updatedAt: "2026-12-13T23:00:00Z" }),
-    ];
-    expect(sortIds(tasks, "updatedAt")).toEqual(["TSK-2", "TSK-1", "TSK-3"]);
-  });
 });
 
 describe("getNextSort", () => {

@@ -10,7 +10,6 @@ const sortValues: Record<TaskSort, (task: Task) => string | number | null> = {
   dueDate: (task) => task.dueDate,
   priority: (task) => taskPrioritySchema.options.indexOf(task.priority),
   estimate: (task) => task.estimate,
-  updatedAt: (task) => -Date.parse(task.updatedAt),
 };
 
 export const sortTasks = (tasks: Task[], { sort, reverse }: SortQuery) => {
