@@ -1,8 +1,10 @@
 import { clerkMiddleware, getAuth } from "@clerk/hono";
 import { Hono } from "hono";
+import type { Database } from "./db/client.ts";
 
 export type AppDependencies = {
   appOrigin: string;
+  db: Database;
   clerk: { secretKey: string; publishableKey: string; jwtKey?: string };
 };
 

@@ -1,4 +1,5 @@
 import { createSign, generateKeyPairSync } from "node:crypto";
+import { drizzle } from "drizzle-orm/postgres-js";
 import { describe, expect, it } from "vitest";
 import { createApp } from "./app.ts";
 
@@ -34,6 +35,7 @@ const createSessionToken = (origin: string) => {
 const createTestApp = (appOrigin = "http://localhost:5173") =>
   createApp({
     appOrigin,
+    db: drizzle.mock(),
     clerk: {
       secretKey: "sk_test_dummy",
       publishableKey: `pk_test_${btoa("example.clerk.accounts.dev$")}`,

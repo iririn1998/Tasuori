@@ -12,6 +12,7 @@ const required = (env: Env, name: string) => {
 export const readConfig = (env: Env) => ({
   port: Number(env.PORT ?? 3000),
   appOrigin: env.APP_ORIGIN ?? "http://localhost:5173",
+  databaseUrl: required(env, "DATABASE_URL"),
   clerk: {
     secretKey: required(env, "CLERK_SECRET_KEY"),
     publishableKey: required(env, "CLERK_PUBLISHABLE_KEY"),

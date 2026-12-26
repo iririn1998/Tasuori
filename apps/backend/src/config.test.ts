@@ -4,6 +4,7 @@ import { readConfig } from "./config.ts";
 const env = {
   CLERK_SECRET_KEY: "sk_test_dummy",
   CLERK_PUBLISHABLE_KEY: "pk_test_dummy",
+  DATABASE_URL: "postgres://localhost:5432/tasuori",
 };
 
 describe("readConfig", () => {
@@ -18,6 +19,7 @@ describe("readConfig", () => {
     ).toEqual({
       port: 4000,
       appOrigin: "https://example.com",
+      databaseUrl: "postgres://localhost:5432/tasuori",
       clerk: {
         secretKey: "sk_test_dummy",
         publishableKey: "pk_test_dummy",
@@ -34,7 +36,10 @@ describe("readConfig", () => {
     expect(readConfig(env).clerk.jwtKey).toBeUndefined();
   });
 
-  it.each(["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY"])("%s がなければ、例外を投げる", (name) => {
-    expect(() => readConfig({ ...env, [name]: "" })).toThrow(`${name} が設定されていません`);
-  });
+  it.each(["CLERK_SECRET_KEY", "CLERK_PUBLISHABLE_KEY", "DATABASE_URL"])(
+    "%s がなければ、例外を投げる",
+    (name) => {
+      expect(() => readConfig({ ...env, [name]: "" })).toThrow(`${name} が設定されていません`);
+    },
+  );
 });

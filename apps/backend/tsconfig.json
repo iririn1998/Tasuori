@@ -20,5 +20,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tsdown.config.ts", "oxlint.config.ts"]
+  "include": ["src", "drizzle.config.ts", "oxfmt.config.ts", "oxlint.config.ts", "tsdown.config.ts"]
 }

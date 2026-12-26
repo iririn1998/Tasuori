@@ -39,6 +39,8 @@ catalog:
     clsx: ^2.1.1
     css-modules-content-mapper: ^1.0.1
     destyle.css: ^4.0.1
+    drizzle-kit: ^0.31.11
+    drizzle-orm: ^0.45.4
     es-toolkit: ^1.54.0
     happy-dom: ^21.0.4
     hono: ^5.0.4
@@ -47,6 +49,7 @@ catalog:
     oxlint: ^1.98.0
     oxlint-tsgolint: ^7.0.2009
     playwright: ^1.66.1
+    postgres: ^4.3.0
     react: ^19.3.1
     react-aria-components: ^1.23.0
     react-dom: ^19.3.1
