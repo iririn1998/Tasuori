@@ -20,9 +20,9 @@ describe("useTaskListQuery", () => {
 
   it("デフォルト値に戻した条件は、URL から取り除く", () => {
     const result = renderHook(useTaskListQuery);
-    act(() => result.current.changeQuery({ keyword: "", status: [], layout: "tree" }));
+    act(() => result.current.changeQuery({ keyword: "", status: [], sort: "manual" }));
     expect(setQuery).toHaveBeenLastCalledWith(
-      { keyword: undefined, status: undefined, layout: undefined },
+      { keyword: undefined, status: undefined, sort: undefined },
       { replace: true },
     );
   });
