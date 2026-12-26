@@ -1,5 +1,5 @@
 import { drizzle } from "drizzle-orm/postgres-js";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createTestApp } from "./testing/app.ts";
 import { createSessionToken } from "./testing/session.ts";
 
@@ -45,5 +45,38 @@ describe("GET /api/me", () => {
 
     expect((await requestMe(configuredApp, "https://example.com")).status).toBe(200);
     expect((await requestMe(configuredApp, "http://localhost:5173")).status).toBe(401);
+  });
+});
+
+describe("エラーの応答", () => {
+  const headers = { Authorization: `Bearer ${createSessionToken("user_123")}` };
+
+  it("存在しないパスなら、JSON で 404 を返す", async () => {
+    const res = await app.request("/api/unknown", { headers });
+
+    expect(res.status).toBe(404);
+    expect(await res.json()).toEqual({ error: "Not Found" });
+  });
+
+  it("本文の JSON が壊れていたら、入力を返さずに JSON で 400 を返す", async () => {
+    const res = await app.request("/api/workspaces", {
+      method: "POST",
+      headers: { ...headers, "Content-Type": "application/json" },
+      body: '{"name": "taro@example.com"',
+    });
+
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "Bad Request" });
+  });
+
+  it("予期しないエラーなら、ログに出して JSON で 500 を返す", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+
+    const res = await app.request("/api/workspaces", { headers });
+
+    expect(res.status).toBe(500);
+    expect(await res.json()).toEqual({ error: "Internal Server Error" });
+    expect(consoleError).toHaveBeenCalledOnce();
+    consoleError.mockRestore();
   });
 });
