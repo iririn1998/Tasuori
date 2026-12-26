@@ -17,6 +17,7 @@ import { queryClient } from "@/queryClient.ts";
 
 sb.mock(import("@clerk/react"));
 sb.mock(import("../src/api/workspaces.ts"), { spy: true });
+sb.mock(import("../src/pages/NewTeamPage/api/createWorkspace.ts"), { spy: true });
 sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
 sb.mock(import("../src/hooks/useWorkspace.ts"), { spy: true });
 

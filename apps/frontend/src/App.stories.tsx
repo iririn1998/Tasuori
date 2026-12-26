@@ -7,6 +7,7 @@ import preview from "../.storybook/preview.tsx";
 import { fetchWorkspaces } from "./api/workspaces.ts";
 import { App } from "./App.tsx";
 import { useWorkspace } from "./hooks/useWorkspace.ts";
+import { createWorkspace } from "./pages/NewTeamPage/api/createWorkspace.ts";
 import { queryClient } from "./queryClient.ts";
 import { router } from "./router.ts";
 import { createTask } from "./test/createTask.ts";
@@ -365,6 +366,32 @@ export const LeftTeamWhileOpen = meta.story({
     mocked(fetchWorkspaces).mockResolvedValue([]);
     await queryClient.invalidateQueries();
     await expectPage(canvas, { path: teamPath("/tasks"), heading: "チームが見つかりません" });
+  },
+});
+
+export const CreateTeam = meta.story({
+  name: "チームを作ると、そのチームの全タスクを開く",
+  beforeEach: () => {
+    mocked(createWorkspace).mockResolvedValue({
+      id: "workspace-2",
+      name: "企画チーム",
+      idPrefix: "PLN",
+    });
+    openPath("/teams/new");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: "/teams/new", heading: "チームを作成" });
+    await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
+
+    await userEvent.type(canvas.getByLabelText("チーム名"), "企画チーム");
+    await userEvent.type(canvas.getByLabelText("ID の接頭辞"), "PLN");
+    await userEvent.click(canvas.getByRole("button", { name: "作成する" }));
+    await expectPage(canvas, { path: "/teams/workspace-2/tasks", heading: "全タスク" });
+    await expect(canvas.getByRole("link", { name: "全タスク" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   },
 });
 

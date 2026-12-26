@@ -1,0 +1,10 @@
+.team-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+  max-width: var(--size-field-lg);
+
+  > .submit {
+    align-self: flex-start;
+  }
+}

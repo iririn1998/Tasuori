@@ -18,6 +18,7 @@ import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as GuestPasswordResetRouteImport } from './routes/_guest/password-reset'
 import { Route as GuestSignupRouteImport } from './routes/_guest/signup'
 import { Route as AuthenticatedTeamsWorkspaceIdRouteImport } from './routes/_authenticated/teams/$workspaceId'
+import { Route as AuthenticatedTeamsNewRouteImport } from './routes/_authenticated/teams/new'
 import { Route as AuthenticatedTeamsWorkspaceIdIndexRouteImport } from './routes/_authenticated/teams/$workspaceId/index'
 import { Route as AuthenticatedTeamsWorkspaceIdMyTasksRouteImport } from './routes/_authenticated/teams/$workspaceId/my-tasks'
 import { Route as AuthenticatedTeamsWorkspaceIdTasksIndexRouteImport } from './routes/_authenticated/teams/$workspaceId/tasks/index'
@@ -67,6 +68,11 @@ const AuthenticatedTeamsWorkspaceIdRoute =
     path: '/teams/$workspaceId',
     getParentRoute: () => AuthenticatedRoute,
   } as any)
+const AuthenticatedTeamsNewRoute = AuthenticatedTeamsNewRouteImport.update({
+  id: '/teams/new',
+  path: '/teams/new',
+  getParentRoute: () => AuthenticatedRoute,
+} as any)
 const AuthenticatedTeamsWorkspaceIdIndexRoute =
   AuthenticatedTeamsWorkspaceIdIndexRouteImport.update({
     id: '/',
@@ -100,6 +106,7 @@ export interface FileRoutesByFullPath {
   '/password-reset': typeof GuestPasswordResetRoute
   '/signup': typeof GuestSignupRoute
   '/teams/$workspaceId': typeof AuthenticatedTeamsWorkspaceIdRouteWithChildren
+  '/teams/new': typeof AuthenticatedTeamsNewRoute
   '/teams/$workspaceId/my-tasks': typeof AuthenticatedTeamsWorkspaceIdMyTasksRoute
   '/teams/$workspaceId/': typeof AuthenticatedTeamsWorkspaceIdIndexRoute
   '/teams/$workspaceId/tasks/$taskId': typeof AuthenticatedTeamsWorkspaceIdTasksTaskIdRoute
@@ -112,6 +119,7 @@ export interface FileRoutesByTo {
   '/login': typeof GuestLoginRoute
   '/password-reset': typeof GuestPasswordResetRoute
   '/signup': typeof GuestSignupRoute
+  '/teams/new': typeof AuthenticatedTeamsNewRoute
   '/teams/$workspaceId/my-tasks': typeof AuthenticatedTeamsWorkspaceIdMyTasksRoute
   '/teams/$workspaceId': typeof AuthenticatedTeamsWorkspaceIdIndexRoute
   '/teams/$workspaceId/tasks/$taskId': typeof AuthenticatedTeamsWorkspaceIdTasksTaskIdRoute
@@ -128,6 +136,7 @@ export interface FileRoutesById {
   '/_guest/signup': typeof GuestSignupRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/teams/$workspaceId': typeof AuthenticatedTeamsWorkspaceIdRouteWithChildren
+  '/_authenticated/teams/new': typeof AuthenticatedTeamsNewRoute
   '/_authenticated/teams/$workspaceId/my-tasks': typeof AuthenticatedTeamsWorkspaceIdMyTasksRoute
   '/_authenticated/teams/$workspaceId/': typeof AuthenticatedTeamsWorkspaceIdIndexRoute
   '/_authenticated/teams/$workspaceId/tasks/$taskId': typeof AuthenticatedTeamsWorkspaceIdTasksTaskIdRoute
@@ -143,6 +152,7 @@ export interface FileRouteTypes {
     | '/password-reset'
     | '/signup'
     | '/teams/$workspaceId'
+    | '/teams/new'
     | '/teams/$workspaceId/my-tasks'
     | '/teams/$workspaceId/'
     | '/teams/$workspaceId/tasks/$taskId'
@@ -155,6 +165,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/password-reset'
     | '/signup'
+    | '/teams/new'
     | '/teams/$workspaceId/my-tasks'
     | '/teams/$workspaceId'
     | '/teams/$workspaceId/tasks/$taskId'
@@ -170,6 +181,7 @@ export interface FileRouteTypes {
     | '/_guest/signup'
     | '/_authenticated/'
     | '/_authenticated/teams/$workspaceId'
+    | '/_authenticated/teams/new'
     | '/_authenticated/teams/$workspaceId/my-tasks'
     | '/_authenticated/teams/$workspaceId/'
     | '/_authenticated/teams/$workspaceId/tasks/$taskId'
@@ -247,6 +259,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTeamsWorkspaceIdRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
+    '/_authenticated/teams/new': {
+      id: '/_authenticated/teams/new'
+      path: '/teams/new'
+      fullPath: '/teams/new'
+      preLoaderRoute: typeof AuthenticatedTeamsNewRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
     '/_authenticated/teams/$workspaceId/': {
       id: '/_authenticated/teams/$workspaceId/'
       path: '/'
@@ -306,6 +325,7 @@ interface AuthenticatedRouteChildren {
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTeamsWorkspaceIdRoute: typeof AuthenticatedTeamsWorkspaceIdRouteWithChildren
+  AuthenticatedTeamsNewRoute: typeof AuthenticatedTeamsNewRoute
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
@@ -313,6 +333,7 @@ const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTeamsWorkspaceIdRoute:
     AuthenticatedTeamsWorkspaceIdRouteWithChildren,
+  AuthenticatedTeamsNewRoute: AuthenticatedTeamsNewRoute,
 }
 
 const AuthenticatedRouteWithChildren = AuthenticatedRoute._addFileChildren(
