@@ -9,6 +9,7 @@ import { workspaceInvitationRoutes } from "../invitations/workspaceRoutes.ts";
 import { memberRoutes } from "../members/routes.ts";
 import type { UserDirectory } from "../users/directory.ts";
 import { rateLimit, type RateLimiter } from "../rateLimit.ts";
+import { taskRoutes } from "../tasks/routes.ts";
 import { rejectInvalidInput } from "../validation.ts";
 import { requireMembership } from "./requireMembership.ts";
 import { MAX_WORKSPACES_PER_USER } from "./limits.ts";
@@ -56,6 +57,7 @@ const workspaceScopedRoutes = ({ db, users, invitationEmailKey, rateLimiters }: 
       return c.body(null, 204);
     })
     .route("/members", memberRoutes({ db, users }))
+    .route("/tasks", taskRoutes({ db }))
     .route(
       "/invitations",
       workspaceInvitationRoutes({
