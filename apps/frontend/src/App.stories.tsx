@@ -4,6 +4,8 @@ import type { StoryContext } from "@storybook/react-vite";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { expect, fn, mocked, screen, spyOn, waitFor } from "storybook/test";
 import preview from "../.storybook/preview.tsx";
+import { fetchMembers } from "./api/members.ts";
+import { fetchTasks } from "./api/tasks.ts";
 import { fetchWorkspaces } from "./api/workspaces.ts";
 import { App } from "./App.tsx";
 import { useWorkspace } from "./hooks/useWorkspace.ts";
@@ -93,6 +95,8 @@ const meta = preview.meta({
     mocked(useUser).mockImplementation(useMockUser);
     mocked(useSignIn).mockReturnValue({ signIn: {} } as SignInValue);
     mocked(fetchWorkspaces).mockResolvedValue([team]);
+    mocked(fetchTasks).mockResolvedValue([]);
+    mocked(fetchMembers).mockResolvedValue([]);
     localStorage.clear();
     // 前のストーリーで差し替えた戻り値を残さない
     mocked(useWorkspace).mockReset();

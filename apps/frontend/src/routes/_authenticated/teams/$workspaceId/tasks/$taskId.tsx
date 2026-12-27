@@ -11,7 +11,7 @@ const TaskDetailRoute = () => {
       key={taskId}
       taskId={taskId}
       workspace={useWorkspace(workspaceId)}
-      actions={useTaskActions()}
+      actions={useTaskActions(workspaceId)}
     />
   );
 };

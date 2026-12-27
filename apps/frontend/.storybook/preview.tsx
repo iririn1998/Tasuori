@@ -14,9 +14,12 @@ import { I18nProvider } from "react-aria-components";
 import { sb } from "storybook/test";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 import { queryClient } from "@/queryClient.ts";
+import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 
 sb.mock(import("@clerk/react"));
 sb.mock(import("../src/api/workspaces.ts"), { spy: true });
+sb.mock(import("../src/api/tasks.ts"), { spy: true });
+sb.mock(import("../src/api/members.ts"), { spy: true });
 sb.mock(import("../src/pages/NewTeamPage/api/createWorkspace.ts"), { spy: true });
 sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
 sb.mock(import("../src/hooks/useWorkspace.ts"), { spy: true });
@@ -34,6 +37,7 @@ export default definePreview({
   },
   beforeEach: () => {
     queryClient.clear();
+    disposeTaskSyncRegistries();
   },
   decorators: [
     (Story) => (

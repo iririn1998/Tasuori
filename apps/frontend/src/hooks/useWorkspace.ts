@@ -1,9 +1,11 @@
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
+import { useLiveSuspenseQuery } from "@tanstack/react-db";
+import { membersQuery } from "@/api/membersQuery.ts";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import type { Workspace } from "@/types/workspace.ts";
+import { useTaskSync } from "./useTaskSync.ts";
 
-// タスクの同期が未実装のため、チーム名と ID の接頭辞のほかは空にする
 export const useWorkspace = (workspaceId: string): Workspace => {
   const { data: workspaces } = useSuspenseQuery(workspacesQuery);
   const workspace = workspaces.find(({ id }) => id === workspaceId);
@@ -11,5 +13,7 @@ export const useWorkspace = (workspaceId: string): Workspace => {
   if (!workspace) {
     throw notFound({ routeId: "/_authenticated/teams/$workspaceId" });
   }
-  return { ...workspace, members: [], tasks: [] };
+  const { data: tasks } = useLiveSuspenseQuery(useTaskSync(workspaceId).open());
+  const { data: members } = useSuspenseQuery(membersQuery(workspaceId));
+  return { ...workspace, members, tasks };
 };

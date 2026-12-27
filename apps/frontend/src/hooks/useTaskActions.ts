@@ -1,10 +1,3 @@
-import type { TaskActions } from "@/types/workspace.ts";
+import { useTaskSync } from "./useTaskSync.ts";
 
-// タスクの保存と同期が未実装のため、何も変更しない
-const actions: TaskActions = {
-  addTask: () => {},
-  updateTask: () => {},
-  deleteTask: () => {},
-};
-
-export const useTaskActions = () => actions;
+export const useTaskActions = (workspaceId: string) => useTaskSync(workspaceId).actions;

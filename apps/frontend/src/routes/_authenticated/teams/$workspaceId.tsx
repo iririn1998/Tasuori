@@ -1,7 +1,9 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { membersQuery } from "@/api/membersQuery.ts";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { TeamNotFoundPage } from "@/pages/TeamNotFoundPage/index.tsx";
 import { queryClient } from "@/queryClient.ts";
+import { getTaskSyncRegistry } from "@/sync/taskSyncRegistries.ts";
 import { rememberLastWorkspace } from "@/utils/lastWorkspace.ts";
 
 export const Route = createFileRoute("/_authenticated/teams/$workspaceId")({
@@ -12,6 +14,14 @@ export const Route = createFileRoute("/_authenticated/teams/$workspaceId")({
       throw notFound();
     }
     rememberLastWorkspace(context.userId, params.workspaceId);
+  },
+  // 初めて開くチームは、タスクとメンバーを取り終えてから表示する
+  loader: async ({ context, params }) => {
+    const taskSync = getTaskSyncRegistry(context.userId).get(params.workspaceId);
+    await Promise.all([
+      taskSync.open().preload(),
+      queryClient.ensureQueryData(membersQuery(params.workspaceId)),
+    ]);
   },
   notFoundComponent: TeamNotFoundPage,
 });

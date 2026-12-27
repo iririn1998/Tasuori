@@ -3,6 +3,12 @@ import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { AppLayout } from "@/layouts/AppLayout/index.tsx";
 import { queryClient } from "@/queryClient.ts";
 
+const AuthenticatedLayout = () => {
+  const { userId } = Route.useRouteContext();
+
+  return <AppLayout userId={userId} />;
+};
+
 export const Route = createFileRoute("/_authenticated")({
   beforeLoad: async ({ context }) => {
     const { userId } = context;
@@ -16,5 +22,5 @@ export const Route = createFileRoute("/_authenticated")({
     await queryClient.ensureQueryData(workspacesQuery);
     return { userId };
   },
-  component: AppLayout,
+  component: AuthenticatedLayout,
 });

@@ -40,6 +40,7 @@ const mockUser = ({ firstName, email }: { firstName: string; email: string }) =>
 
 const meta = preview.meta({
   component: AppLayout,
+  args: { userId: "user" },
   parameters: { layout: "fullscreen" },
   beforeEach: () => {
     localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY);
