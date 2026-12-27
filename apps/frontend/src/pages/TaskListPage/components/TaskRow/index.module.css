@@ -1,9 +1,38 @@
+.title-cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
 .task-title {
   display: block;
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.sync-icon {
+  flex-shrink: 0;
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+  color: var(--color-text-muted);
+
+  &[data-sync="failed"] {
+    color: var(--color-danger);
+  }
+
+  /* 通信できていればすぐ送れるので、送れずにいるときだけ出す */
+  &[data-sync="unsent"] {
+    animation: sync-icon-reveal 0s 1s backwards;
+  }
+}
+
+@keyframes sync-icon-reveal {
+  from {
+    visibility: hidden;
+  }
 }
 
 .assignee-avatar {

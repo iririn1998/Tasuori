@@ -83,6 +83,7 @@ const meta = preview.meta({
     taskId: "task-12",
     workspace,
     actions: { addTask: fn(), updateTask: fn(), deleteTask: fn() },
+    syncStatus: { unsentTaskIds: [], failedTaskId: null, isReadOnly: false },
   },
   render: (args) => (
     <>
@@ -287,6 +288,55 @@ export const Delete = meta.story({
     const dialog = within(await screen.findByRole("alertdialog"));
     await userEvent.click(dialog.getByRole("button", { name: "削除する" }));
     await expect(args.actions.deleteTask).toHaveBeenCalledExactlyOnceWith("task-12");
+  },
+});
+
+export const FailedNotice = meta.story({
+  name: "サーバーのエラーで保存できずにいる変更があれば、上部で知らせる",
+  args: {
+    syncStatus: { unsentTaskIds: ["task-12"], failedTaskId: "task-12", isReadOnly: false },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        "このタスクへの変更を、サーバーのエラーで保存できずにいます。サイドバーから、もう一度試すか破棄できます。",
+      ),
+    ).toBeVisible();
+  },
+});
+
+export const UnsentNotice = meta.story({
+  name: "未送信の変更があれば上部で知らせる。通信できていればすぐ送れるので、少し待ってから出す",
+  args: {
+    syncStatus: { unsentTaskIds: ["task-12"], failedTaskId: null, isReadOnly: false },
+  },
+  play: async ({ canvas }) => {
+    const notice = await canvas.findByText(
+      "このタスクへの変更は、まだサーバーに保存されていません。",
+    );
+    await expect(notice).not.toBeVisible();
+    await waitFor(() => expect(notice).toBeVisible(), { timeout: 3000 });
+  },
+});
+
+export const ReadOnly = meta.story({
+  name: "このタブで編集できない間は、理由を出し、どの項目も変えられないようにする",
+  args: {
+    syncStatus: { unsentTaskIds: [], failedTaskId: null, isReadOnly: true },
+  },
+  play: async ({ canvas }) => {
+    await expect(
+      await canvas.findByText(
+        "このチームを別のタブでも開いているため、このタブでは通信が戻るまで編集できません。",
+      ),
+    ).toBeVisible();
+    await expect(canvas.getByRole("textbox", { name: "タスク名" })).toBeDisabled();
+    for (const label of ["ステータス", "優先度", "担当者", "期限"]) {
+      await expect(canvas.getByRole("button", { name: new RegExp(` ${label}$`) })).toBeDisabled();
+    }
+    await expect(canvas.getByRole("textbox", { name: "工数（人日）" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "子タスクを追加" })).toBeDisabled();
+    await expect(canvas.getByRole("button", { name: "タスクを削除" })).toBeDisabled();
   },
 });
 

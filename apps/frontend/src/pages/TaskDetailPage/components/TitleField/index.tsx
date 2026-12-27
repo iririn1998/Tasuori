@@ -5,10 +5,11 @@ import styles from "./index.module.css";
 
 type TitleFieldProps = {
   title: string;
+  isDisabled: boolean;
   onSave: (title: string) => void;
 };
 
-export const TitleField = ({ title, onSave }: TitleFieldProps) => {
+export const TitleField = ({ title, isDisabled, onSave }: TitleFieldProps) => {
   const { fieldProps, errorMessage } = useDraftField({
     value: title,
     schema: taskTitleSchema.entries.title,
@@ -19,6 +20,7 @@ export const TitleField = ({ title, onSave }: TitleFieldProps) => {
     <TextField
       {...fieldProps}
       aria-label="タスク名"
+      isDisabled={isDisabled}
       onChange={(value) => fieldProps.onChange(value.replaceAll("\n", " "))}
       className={styles["title-field"]}
     >

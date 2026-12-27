@@ -106,7 +106,11 @@ const getAppliedFilters = (canvas: Canvas) =>
 
 const meta = preview.meta({
   component: TaskListPage,
-  args: { scope: "all", workspace },
+  args: {
+    scope: "all",
+    workspace,
+    syncStatus: { unsentTaskIds: [], failedTaskId: null, isReadOnly: false },
+  },
   beforeEach: () => {
     mocked(useToday).mockReturnValue("2026-12-18");
     mocked(useUser).mockReturnValue({
@@ -162,6 +166,33 @@ export const Overdue = meta.story({
     ).toBeVisible();
     await expect(
       within(getRow(canvas, "ログイン画面の作成")).queryByRole("img", { name: "期限切れ" }),
+    ).not.toBeInTheDocument();
+  },
+});
+
+export const SyncIcons = meta.story({
+  name: "サーバーに保存できていない変更があるタスクには、未送信か保存失敗の印を付ける",
+  args: {
+    syncStatus: {
+      unsentTaskIds: ["task-12", "task-15"],
+      failedTaskId: "task-12",
+      isReadOnly: false,
+    },
+  },
+  play: async ({ canvas }) => {
+    await canvas.findByRole("treegrid");
+    const failed = within(getRow(canvas, "ログイン機能の実装"));
+    await expect(failed.getByRole("img", { name: "保存失敗" })).toBeVisible();
+    await expect(failed.queryByRole("img", { name: "未送信" })).not.toBeInTheDocument();
+
+    // 通信できていればすぐ送れるので、未送信の印は少し待ってから出す
+    const unsent = within(getRow(canvas, "テスト用データの準備"));
+    await expect(unsent.queryByRole("img", { name: "未送信" })).not.toBeInTheDocument();
+    await expect(
+      await unsent.findByRole("img", { name: "未送信" }, { timeout: 3000 }),
+    ).toBeVisible();
+    await expect(
+      within(getRow(canvas, "ログイン画面の作成")).queryByRole("img", { name: /未送信|保存失敗/ }),
     ).not.toBeInTheDocument();
   },
 });

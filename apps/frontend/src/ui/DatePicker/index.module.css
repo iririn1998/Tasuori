@@ -30,6 +30,11 @@
     outline-offset: var(--space-2);
   }
 
+  > .trigger[data-disabled] {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
   > .trigger > .value {
     flex: 1;
     text-align: left;

@@ -15,6 +15,7 @@ type TaskPropertiesProps = {
   task: Task;
   members: Member[];
   today: string;
+  isDisabled: boolean;
   onChange: (changes: TaskChanges) => void;
 };
 
@@ -23,7 +24,13 @@ const UNASSIGNED = "unassigned";
 const statusItems = taskStatusSchema.options.map((id) => ({ id, label: statusLabels[id] }));
 const priorityItems = taskPrioritySchema.options.map((id) => ({ id, label: priorityLabels[id] }));
 
-export const TaskProperties = ({ task, members, today, onChange }: TaskPropertiesProps) => {
+export const TaskProperties = ({
+  task,
+  members,
+  today,
+  isDisabled,
+  onChange,
+}: TaskPropertiesProps) => {
   const { status, priority, assigneeId, dueDate, estimate } = task;
   const assignee = members.find(({ id }) => id === assigneeId);
 
@@ -34,6 +41,7 @@ export const TaskProperties = ({ task, members, today, onChange }: TaskPropertie
         labelPosition="top"
         items={statusItems}
         value={status}
+        isDisabled={isDisabled}
         onChange={(status) => onChange({ status })}
       />
       <Select
@@ -41,6 +49,7 @@ export const TaskProperties = ({ task, members, today, onChange }: TaskPropertie
         labelPosition="top"
         items={priorityItems}
         value={priority}
+        isDisabled={isDisabled}
         onChange={(priority) => onChange({ priority })}
       />
       <Select
@@ -51,15 +60,21 @@ export const TaskProperties = ({ task, members, today, onChange }: TaskPropertie
           ...members.map(({ id, name }) => ({ id, label: name })),
         ]}
         value={assignee?.id ?? UNASSIGNED}
+        isDisabled={isDisabled}
         onChange={(id) => onChange({ assigneeId: id === UNASSIGNED ? null : id })}
       />
       <DatePicker
         label="期限"
         value={dueDate}
         warning={dueDate !== null && dueDate < today ? "期限切れ" : undefined}
+        isDisabled={isDisabled}
         onChange={(dueDate) => onChange({ dueDate })}
       />
-      <EstimateField estimate={estimate} onSave={(estimate) => onChange({ estimate })} />
+      <EstimateField
+        estimate={estimate}
+        isDisabled={isDisabled}
+        onSave={(estimate) => onChange({ estimate })}
+      />
     </div>
   );
 };

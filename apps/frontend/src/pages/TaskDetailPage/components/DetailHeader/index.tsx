@@ -12,6 +12,7 @@ type DetailHeaderProps = {
   workspaceName: string;
   displayId: string;
   title: string;
+  isDisabled: boolean;
   onDelete: () => void;
 };
 
@@ -20,6 +21,7 @@ export const DetailHeader = ({
   workspaceName,
   displayId,
   title,
+  isDisabled,
   onDelete,
 }: DetailHeaderProps) => {
   const taskListLink = useTaskListLink(workspaceId);
@@ -43,6 +45,7 @@ export const DetailHeader = ({
           aria-label="タスクを削除"
           variant="tertiary"
           size="small"
+          isDisabled={isDisabled}
           onPress={() => setIsConfirming(true)}
         />
       </div>

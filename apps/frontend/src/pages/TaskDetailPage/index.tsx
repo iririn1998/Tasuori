@@ -1,11 +1,12 @@
 import { useNavigate } from "@tanstack/react-router";
 import { sortBy } from "es-toolkit";
 import { useToday } from "@/hooks/useToday.ts";
-import type { TaskActions, Workspace } from "@/types/workspace.ts";
+import type { TaskActions, TaskSyncStatus, Workspace } from "@/types/workspace.ts";
 import { TextLink } from "@/ui/TextLink/index.tsx";
 import { formatDisplayId } from "@/utils/formatDisplayId.ts";
 import { ChildTasks } from "./components/ChildTasks/index.tsx";
 import { DetailHeader } from "./components/DetailHeader/index.tsx";
+import { SyncNotice } from "./components/SyncNotice/index.tsx";
 import { TaskDates } from "./components/TaskDates/index.tsx";
 import { TaskMissing } from "./components/TaskMissing/index.tsx";
 import { TaskProperties } from "./components/TaskProperties/index.tsx";
@@ -22,9 +23,10 @@ type TaskDetailPageProps = {
   taskId: string;
   workspace: Workspace;
   actions: TaskActions;
+  syncStatus: TaskSyncStatus;
 };
 
-export const TaskDetailPage = ({ taskId, workspace, actions }: TaskDetailPageProps) => {
+export const TaskDetailPage = ({ taskId, workspace, actions, syncStatus }: TaskDetailPageProps) => {
   const today = useToday();
   const taskListLink = useTaskListLink(workspace.id);
   const taskLink = useTaskLink(workspace.id);
@@ -53,8 +55,10 @@ export const TaskDetailPage = ({ taskId, workspace, actions }: TaskDetailPagePro
         workspaceName={name}
         displayId={formatDisplayId(task.displayId, idPrefix)}
         title={task.title}
+        isDisabled={syncStatus.isReadOnly}
         onDelete={() => actions.deleteTask(taskId)}
       />
+      <SyncNotice taskId={taskId} syncStatus={syncStatus} />
       <div className={styles.content}>
         <div className={styles.title}>
           {parent && (
@@ -64,6 +68,7 @@ export const TaskDetailPage = ({ taskId, workspace, actions }: TaskDetailPagePro
           )}
           <TitleField
             title={task.title}
+            isDisabled={syncStatus.isReadOnly}
             onSave={(title) => actions.updateTask(taskId, { title })}
           />
         </div>
@@ -71,6 +76,7 @@ export const TaskDetailPage = ({ taskId, workspace, actions }: TaskDetailPagePro
           task={task}
           members={members}
           today={today}
+          isDisabled={syncStatus.isReadOnly}
           onChange={(changes) => actions.updateTask(taskId, changes)}
         />
         {(canAddChild || childTasks.length > 0) && (
@@ -79,6 +85,7 @@ export const TaskDetailPage = ({ taskId, workspace, actions }: TaskDetailPagePro
             tasks={childTasks}
             idPrefix={idPrefix}
             canAdd={canAddChild}
+            isDisabled={syncStatus.isReadOnly}
             onAdd={(title) => actions.addTask({ title, parentTaskId: taskId })}
           />
         )}

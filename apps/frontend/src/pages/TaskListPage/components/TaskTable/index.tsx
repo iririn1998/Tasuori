@@ -2,7 +2,7 @@ import type { Ref, RefObject } from "react";
 import { difference } from "es-toolkit";
 import type { Key } from "react-aria-components";
 import type { Task } from "@/schema/taskSchema.ts";
-import type { Member } from "@/types/workspace.ts";
+import type { Member, TaskSyncStatus } from "@/types/workspace.ts";
 import { Table } from "@/ui/Table/index.tsx";
 import { buildTaskTree } from "../../buildTaskTree.ts";
 import type { TaskListQuery, TaskSort } from "../../schema/taskListQuerySchema.ts";
@@ -16,6 +16,7 @@ type TaskTableProps = Pick<TaskListQuery, "sort" | "reverse"> & {
   idPrefix: string;
   members: Member[];
   today: string;
+  syncStatus: TaskSyncStatus;
   emptyMessage: string;
   collapsedIds: string[];
   onCollapsedChange: (collapsedIds: string[]) => void;

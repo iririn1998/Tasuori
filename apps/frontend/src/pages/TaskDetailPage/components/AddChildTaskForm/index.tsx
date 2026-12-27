@@ -6,11 +6,12 @@ import { useAddChildTaskForm } from "../../hooks/useAddChildTaskForm.ts";
 import styles from "./index.module.css";
 
 type AddChildTaskFormProps = {
+  isDisabled: boolean;
   onAdd: (title: string) => void;
   onClose: () => void;
 };
 
-export const AddChildTaskForm = ({ onAdd, onClose }: AddChildTaskFormProps) => {
+export const AddChildTaskForm = ({ isDisabled, onAdd, onClose }: AddChildTaskFormProps) => {
   const { form } = useAddChildTaskForm(onAdd);
 
   return (
@@ -44,7 +45,9 @@ export const AddChildTaskForm = ({ onAdd, onClose }: AddChildTaskFormProps) => {
         )}
       </form.Field>
       <div className={styles.actions}>
-        <Button type="submit">追加する</Button>
+        <Button type="submit" isDisabled={isDisabled}>
+          追加する
+        </Button>
         <Button variant="secondary" onPress={onClose}>
           閉じる
         </Button>

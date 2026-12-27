@@ -8,10 +8,11 @@ type DatePickerProps = {
   label: string;
   value: string | null;
   warning?: string;
+  isDisabled?: boolean;
   onChange: (value: string | null) => void;
 };
 
-export const DatePicker = ({ label, value, warning, onChange }: DatePickerProps) => {
+export const DatePicker = ({ label, value, warning, isDisabled, onChange }: DatePickerProps) => {
   const labelId = useId();
   const valueId = useId();
   const warningId = useId();
@@ -26,6 +27,7 @@ export const DatePicker = ({ label, value, warning, onChange }: DatePickerProps)
           aria-labelledby={`${valueId} ${labelId}`}
           aria-describedby={warning && warningId}
           data-warning={warning && true}
+          isDisabled={isDisabled}
           className={styles.trigger}
         >
           <span id={valueId} className={styles.value}>

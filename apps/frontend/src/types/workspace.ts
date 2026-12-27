@@ -14,6 +14,12 @@ export type Workspace = {
   tasks: Task[];
 };
 
+export type TaskSyncStatus = {
+  unsentTaskIds: string[];
+  failedTaskId: string | null;
+  isReadOnly: boolean;
+};
+
 export type TaskActions = {
   addTask: (task: Pick<Task, "title" | "parentTaskId">) => void;
   updateTask: (id: string, changes: TaskChanges) => void;

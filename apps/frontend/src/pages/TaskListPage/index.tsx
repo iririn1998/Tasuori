@@ -1,7 +1,7 @@
 import { useRef } from "react";
 import { useUser } from "@clerk/react";
 import { useToday } from "@/hooks/useToday.ts";
-import type { Workspace } from "@/types/workspace.ts";
+import type { TaskSyncStatus, Workspace } from "@/types/workspace.ts";
 import { AppliedFilters } from "./components/AppliedFilters/index.tsx";
 import { TaskTable } from "./components/TaskTable/index.tsx";
 import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
@@ -20,9 +20,10 @@ const paths = { all: "/teams/$workspaceId/tasks", mine: "/teams/$workspaceId/my-
 type TaskListPageProps = {
   scope: keyof typeof headings;
   workspace: Workspace;
+  syncStatus: TaskSyncStatus;
 };
 
-export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
+export const TaskListPage = ({ scope, workspace, syncStatus }: TaskListPageProps) => {
   const { user } = useUser();
   const { query, changeQuery } = useTaskListQuery();
   const today = useToday();
@@ -59,6 +60,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
         idPrefix={idPrefix}
         members={members}
         today={today}
+        syncStatus={syncStatus}
         emptyMessage={
           tasks.length > 0 ? "条件に一致するタスクはありません。" : "タスクはありません。"
         }

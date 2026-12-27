@@ -1,0 +1,27 @@
+.sync-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-8);
+  color: var(--color-text-muted);
+
+  &[data-notice="failed"] {
+    color: var(--color-danger);
+  }
+
+  /* 通信できていればすぐ送れるので、送れずにいるときだけ出す */
+  &[data-notice="unsent"] {
+    animation: sync-notice-reveal 0s 1s backwards;
+  }
+
+  > .icon {
+    flex-shrink: 0;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+  }
+}
+
+@keyframes sync-notice-reveal {
+  from {
+    visibility: hidden;
+  }
+}

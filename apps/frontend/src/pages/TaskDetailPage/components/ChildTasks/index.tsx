@@ -13,10 +13,18 @@ type ChildTasksProps = {
   tasks: Task[];
   idPrefix: string;
   canAdd: boolean;
+  isDisabled: boolean;
   onAdd: (title: string) => void;
 };
 
-export const ChildTasks = ({ workspaceId, tasks, idPrefix, canAdd, onAdd }: ChildTasksProps) => {
+export const ChildTasks = ({
+  workspaceId,
+  tasks,
+  idPrefix,
+  canAdd,
+  isDisabled,
+  onAdd,
+}: ChildTasksProps) => {
   const headingId = useId();
   const taskLink = useTaskLink(workspaceId);
   const [formState, setFormState] = useState<"initial" | "open" | "closed">("initial");
@@ -38,12 +46,17 @@ export const ChildTasks = ({ workspaceId, tasks, idPrefix, canAdd, onAdd }: Chil
       )}
       {canAdd &&
         (formState === "open" ? (
-          <AddChildTaskForm onAdd={onAdd} onClose={() => setFormState("closed")} />
+          <AddChildTaskForm
+            isDisabled={isDisabled}
+            onAdd={onAdd}
+            onClose={() => setFormState("closed")}
+          />
         ) : (
           <div className={styles.action}>
             <Button
               variant="secondary"
               autoFocus={formState === "closed"}
+              isDisabled={isDisabled}
               onPress={() => setFormState("open")}
               className={styles.add}
             >
