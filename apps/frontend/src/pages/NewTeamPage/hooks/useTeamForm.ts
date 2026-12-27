@@ -2,13 +2,12 @@ import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
 import { ApiError } from "@/api/requestApi.ts";
+import { MAX_WORKSPACES_PER_USER } from "@/api/workspaces.ts";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { queryClient } from "@/queryClient.ts";
 import { createWorkspace } from "../api/createWorkspace.ts";
 import { teamSchema, type TeamValues } from "../schema/teamSchema.ts";
-
-const MAX_WORKSPACES_PER_USER = 20;
 
 const defaultValues: TeamValues = { name: "", idPrefix: "" };
 
