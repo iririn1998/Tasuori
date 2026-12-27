@@ -24,6 +24,7 @@
     "@hono/node-server": "catalog:",
     "@hono/standard-validator": "catalog:",
     "drizzle-orm": "catalog:",
+    "fractional-indexing": "catalog:",
     "hono": "catalog:",
     "postgres": "catalog:",
     "valibot": "catalog:"

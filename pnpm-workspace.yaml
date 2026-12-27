@@ -45,6 +45,7 @@ catalog:
     drizzle-kit: ^0.31.11
     drizzle-orm: ^0.45.4
     es-toolkit: ^1.54.0
+    fractional-indexing: ^4.0.0
     happy-dom: ^21.0.4
     hono: ^5.0.4
     lucide-react: ^1.94.0
