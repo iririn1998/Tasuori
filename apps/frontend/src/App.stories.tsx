@@ -504,8 +504,8 @@ export const KeepTeamOutsideTeam = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expectPage(canvas, { path: "/teams/workspace-2/tasks", heading: "全タスク" });
 
-    await userEvent.click(canvas.getByRole("link", { name: "設定" }));
-    await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await userEvent.click(canvas.getByRole("link", { name: "アカウント設定" }));
+    await expectPage(canvas, { path: "/settings", heading: "アカウント設定" });
     await expect(canvas.getByRole("button", { name: "企画チーム" })).toBeVisible();
     await expect(canvas.getByRole("link", { name: "全タスク" })).toHaveAttribute(
       "href",
@@ -525,7 +525,7 @@ export const CreateTeamFromSwitcher = meta.story({
     mockSession({ firstName: "たすおり" });
   },
   play: async ({ canvas, userEvent }) => {
-    await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await expectPage(canvas, { path: "/settings", heading: "アカウント設定" });
     await expect(canvas.queryByRole("link", { name: "全タスク" })).not.toBeInTheDocument();
     await userEvent.click(canvas.getByRole("button", { name: "チームを選択" }));
 
@@ -543,9 +543,9 @@ export const Settings = meta.story({
     });
   },
   play: async ({ canvas, userEvent }) => {
-    await userEvent.click(await canvas.findByRole("link", { name: "設定" }));
-    await expectPage(canvas, { path: "/settings", heading: "設定" });
-    await expect(canvas.getByRole("link", { name: "設定" })).toHaveAttribute(
+    await userEvent.click(await canvas.findByRole("link", { name: "アカウント設定" }));
+    await expectPage(canvas, { path: "/settings", heading: "アカウント設定" });
+    await expect(canvas.getByRole("link", { name: "アカウント設定" })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -556,7 +556,7 @@ export const Settings = meta.story({
     await userEvent.click(canvas.getByRole("button", { name: "保存する" }));
     await expect(await canvas.findByText("おりたす")).toBeVisible();
     await expect(await canvas.findByRole("status")).toHaveTextContent("ユーザー名を保存しました。");
-    await expectPage(canvas, { path: "/settings", heading: "設定" });
+    await expectPage(canvas, { path: "/settings", heading: "アカウント設定" });
   },
 });
 

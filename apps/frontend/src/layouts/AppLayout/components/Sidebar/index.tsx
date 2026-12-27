@@ -64,7 +64,7 @@ export const Sidebar = ({ id }: { id?: string }) => {
       <div className={styles.footer}>
         {workspace && <SyncStatus workspaceId={workspace.id} />}
         <SidebarLink to="/settings" icon={SettingsIcon}>
-          設定
+          アカウント設定
         </SidebarLink>
         <div className={styles["sidebar-account"]}>
           {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}

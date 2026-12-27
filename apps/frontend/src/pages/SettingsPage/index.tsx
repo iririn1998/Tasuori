@@ -8,7 +8,7 @@ export const SettingsPage = () => {
 
   return (
     <div className={styles["settings-page"]}>
-      <h1 className={styles.heading}>設定</h1>
+      <h1 className={styles.heading}>アカウント設定</h1>
       {/* ログアウト中は user が一時的になくなる */}
       {user && (
         <>

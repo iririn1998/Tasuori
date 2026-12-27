@@ -73,12 +73,12 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  name: "ロゴ、チームの切り替え、設定へのリンク、ログイン中のユーザーのアイコンと名前、ログアウトボタンを表示する",
+  name: "ロゴ、チームの切り替え、アカウント設定へのリンク、ログイン中のユーザーのアイコンと名前、ログアウトボタンを表示する",
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("banner")).toBeVisible();
     await expect(canvas.getByRole("img", { name: "Tasuori" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "チームを選択" })).toBeVisible();
-    await expect(canvas.getByRole("link", { name: "設定" })).toBeVisible();
+    await expect(canvas.getByRole("link", { name: "アカウント設定" })).toBeVisible();
     await expect(canvas.getByRole("presentation")).toHaveAttribute("src", AVATAR_URL);
     await expect(canvas.getByText("たすおり")).toBeVisible();
     await expect(canvas.getByText("user@example.com")).toBeVisible();

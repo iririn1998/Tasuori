@@ -60,7 +60,9 @@ const meta = preview.meta({
 export const Default = meta.story({
   name: "今のアイコン画像とユーザー名を表示する",
   play: async ({ canvas }) => {
-    await expect(await canvas.findByRole("heading", { level: 1, name: "設定" })).toBeVisible();
+    await expect(
+      await canvas.findByRole("heading", { level: 1, name: "アカウント設定" }),
+    ).toBeVisible();
     await expect(canvas.getByRole("img", { name: "現在のアイコン画像" })).toHaveAttribute(
       "src",
       AVATAR_URL,
