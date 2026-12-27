@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { useTestDatabase } from "../testing/database.ts";
 import {
+  tasks,
   workspaceInvitationDismissals,
   workspaceInvitations,
   workspaceMembers,
@@ -48,6 +49,31 @@ describe("workspaces", () => {
     expect(await db.select().from(workspaceMembers)).toEqual([]);
     expect(await db.select().from(workspaceInvitations)).toEqual([]);
     expect(await db.select().from(workspaceInvitationDismissals)).toEqual([]);
+  });
+
+  it("チームを消すと、親子になったタスクも消える", async () => {
+    const { workspace } = await insertWorkspaceWithInvitation();
+    const task = {
+      workspaceId: workspace.id,
+      numberPrefix: "TSK",
+      title: "設計",
+      status: "todo",
+      priority: "none",
+      sortKey: "a0",
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      createdBy: "user_owner",
+      updatedBy: "user_owner",
+    } as const;
+    const parentId = crypto.randomUUID();
+    await db.insert(tasks).values({ ...task, id: parentId, number: 1 });
+    await db
+      .insert(tasks)
+      .values({ ...task, id: crypto.randomUUID(), number: 2, parentTaskId: parentId });
+
+    await db.delete(workspaces).where(eq(workspaces.id, workspace.id));
+
+    expect(await db.select().from(tasks)).toEqual([]);
   });
 
   it("招待を消すと、非表示の記録も消える", async () => {

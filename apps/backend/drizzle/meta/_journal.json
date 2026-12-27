@@ -8,6 +8,13 @@
       "when": 1798265372887,
       "tag": "0000_workspaces",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798336437545,
+      "tag": "0001_tasks",
+      "breakpoints": true
     }
   ]
 }

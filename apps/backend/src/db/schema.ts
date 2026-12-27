@@ -1,8 +1,10 @@
 import { sql } from "drizzle-orm";
 import {
+  date,
   foreignKey,
   index,
   integer,
+  numeric,
   pgTable,
   primaryKey,
   text,
@@ -70,5 +72,41 @@ export const workspaceInvitationDismissals = pgTable(
       columns: [table.invitationId],
       foreignColumns: [workspaceInvitations.id],
     }).onDelete("cascade"),
+  ],
+);
+
+export const TASK_STATUSES = ["backlog", "todo", "in_progress", "done", "canceled"] as const;
+
+export const TASK_PRIORITIES = ["urgent", "high", "medium", "low", "none"] as const;
+
+// 番号の接頭辞は振ったときのものを残し、チームの接頭辞を変えても振った ID は変えない（仕様書 08）
+export const tasks = pgTable(
+  "tasks",
+  {
+    id: uuid("id").primaryKey(),
+    workspaceId: uuid("workspace_id")
+      .notNull()
+      .references(() => workspaces.id, { onDelete: "cascade" }),
+    number: integer("number").notNull(),
+    numberPrefix: text("number_prefix").notNull(),
+    title: text("title").notNull(),
+    status: text("status", { enum: TASK_STATUSES }).notNull(),
+    priority: text("priority", { enum: TASK_PRIORITIES }).notNull(),
+    assigneeId: text("assignee_id"),
+    dueDate: date("due_date"),
+    estimate: numeric("estimate", { mode: "number" }),
+    parentTaskId: uuid("parent_task_id"),
+    sortKey: text("sort_key").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull(),
+    createdBy: text("created_by").notNull(),
+    updatedBy: text("updated_by").notNull(),
+    savedAt: timestampColumn("saved_at").$onUpdate(() => sql`now()`),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  },
+  (table) => [
+    unique().on(table.workspaceId, table.number),
+    foreignKey({ columns: [table.parentTaskId], foreignColumns: [table.id] }),
+    index().on(table.parentTaskId),
   ],
 );
