@@ -14,7 +14,7 @@
     height: var(--size-logo);
   }
 
-  /* 設定とアカウントは、チームの中の項目がない画面でも下に寄せる */
+  /* 招待・設定・アカウントは、チームの中の項目がない画面でも下に寄せる */
   > .footer {
     display: flex;
     flex-direction: column;

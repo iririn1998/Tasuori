@@ -457,6 +457,22 @@ export const AcceptInvitation = meta.story({
     await userEvent.click(await canvas.findByRole("button", { name: "制作チームに参加する" }));
     await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
     await expect(canvas.getByRole("button", { name: "制作チーム" })).toBeVisible();
+    await waitFor(() =>
+      expect(canvas.queryByRole("link", { name: /届いた招待/ })).not.toBeInTheDocument(),
+    );
+  },
+});
+
+export const OpenInvitations = meta.story({
+  name: "サイドバーから、届いた招待を開く",
+  beforeEach: () => {
+    mocked(fetchInvitations).mockResolvedValue([createReceivedInvitation(2)]);
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "届いた招待（1 件）" }));
+    await expectPage(canvas, { path: "/invitations", heading: "届いた招待" });
+    await expect(canvas.getByRole("button", { name: "チーム 2に参加する" })).toBeVisible();
   },
 });
 

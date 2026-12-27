@@ -6,6 +6,7 @@ import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
 import { findStartWorkspace } from "@/utils/lastWorkspace.ts";
 import { useLastWorkspaceId } from "../../hooks/useLastWorkspaceId.ts";
+import { InvitationsLink } from "../InvitationsLink/index.tsx";
 import { LogoutButton } from "../LogoutButton/index.tsx";
 import { SidebarLink } from "../SidebarLink/index.tsx";
 import { SyncStatus } from "../SyncStatus/index.tsx";
@@ -63,9 +64,12 @@ export const Sidebar = ({ id }: { id?: string }) => {
       )}
       <div className={styles.footer}>
         {workspace && <SyncStatus workspaceId={workspace.id} />}
-        <SidebarLink to="/settings" icon={SettingsIcon}>
-          アカウント設定
-        </SidebarLink>
+        <div className={styles["sidebar-nav"]}>
+          <InvitationsLink />
+          <SidebarLink to="/settings" icon={SettingsIcon}>
+            アカウント設定
+          </SidebarLink>
+        </div>
         <div className={styles["sidebar-account"]}>
           {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
           <div className={styles.identity}>

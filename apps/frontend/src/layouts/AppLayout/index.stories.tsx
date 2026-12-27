@@ -1,7 +1,9 @@
 import { useAuth, useUser } from "@clerk/react";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
+import { fetchInvitations } from "@/api/invitations.ts";
 import { fetchWorkspaces } from "@/api/workspaces.ts";
 import { clearOutboxes, countOutboxes } from "@/sync/outbox.ts";
+import { createReceivedInvitation } from "@/test/createReceivedInvitation.ts";
 import preview from "../../../.storybook/preview.tsx";
 import {
   DEFAULT_SIDEBAR_WIDTH,
@@ -63,6 +65,7 @@ const meta = preview.meta({
   beforeEach: () => {
     localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY);
     mocked(fetchWorkspaces).mockResolvedValue([]);
+    mocked(fetchInvitations).mockResolvedValue([]);
     // 前のストーリーで差し替えた戻り値を残さない
     mocked(useSyncStatus).mockReset();
     mocked(countOutboxes).mockResolvedValue(0);
@@ -85,6 +88,34 @@ export const Default = meta.story({
     await expect(canvas.getByRole("button", { name: "ログアウト" })).toBeVisible();
     await expect(canvas.getByRole("main")).toBeInTheDocument();
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("link", { name: /届いた招待/ })).not.toBeInTheDocument();
+  },
+});
+
+export const Invitations = meta.story({
+  name: "招待が届いていれば、非表示にしたものを除いた件数を出す",
+  beforeEach: () => {
+    mocked(fetchInvitations).mockResolvedValue([
+      createReceivedInvitation(1),
+      createReceivedInvitation(2),
+      createReceivedInvitation(3, { dismissed: true }),
+    ]);
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("link", { name: "届いた招待（2 件）" })).toHaveAttribute(
+      "href",
+      "/invitations",
+    );
+  },
+});
+
+export const DismissedInvitations = meta.story({
+  name: "非表示にした招待だけなら、件数を出さずにリンクを残す",
+  beforeEach: () => {
+    mocked(fetchInvitations).mockResolvedValue([createReceivedInvitation(1, { dismissed: true })]);
+  },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("link", { name: "届いた招待" })).toBeVisible();
   },
 });
 
