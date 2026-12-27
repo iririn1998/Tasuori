@@ -1,6 +1,7 @@
 import { useAuth, useUser } from "@clerk/react";
 import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import { fetchWorkspaces } from "@/api/workspaces.ts";
+import { clearOutboxes, countOutboxes } from "@/sync/outbox.ts";
 import preview from "../../../.storybook/preview.tsx";
 import {
   DEFAULT_SIDEBAR_WIDTH,
@@ -64,6 +65,8 @@ const meta = preview.meta({
     mocked(fetchWorkspaces).mockResolvedValue([]);
     // 前のストーリーで差し替えた戻り値を残さない
     mocked(useSyncStatus).mockReset();
+    mocked(countOutboxes).mockResolvedValue(0);
+    mocked(clearOutboxes).mockClear();
     mockAuth();
     mockUser({ firstName: "たすおり", email: "user@example.com" });
   },
@@ -110,6 +113,29 @@ export const SigningOut = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "ログアウト" }));
     await expect(await canvas.findByRole("progressbar", { name: "処理中" })).toBeVisible();
+  },
+});
+
+export const ConfirmUnsentLogout = meta.story({
+  name: "未送信の変更があれば、件数を示して確かめてからログアウトし、端末に残った変更を消す",
+  beforeEach: () => {
+    mocked(countOutboxes).mockResolvedValue(2);
+  },
+  play: async ({ canvas, userEvent }) => {
+    const signOut = mocked(useAuth)().signOut;
+    await userEvent.click(await canvas.findByRole("button", { name: "ログアウト" }));
+    const dialog = await screen.findByRole("alertdialog", { name: "ログアウトしますか？" });
+    await expect(dialog).toHaveTextContent(
+      "まだサーバーに保存されていない変更が 2 件あります。ログアウトすると、これらの変更は破棄されます。",
+    );
+    await userEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
+    await expect(signOut).not.toHaveBeenCalled();
+
+    await userEvent.click(canvas.getByRole("button", { name: "ログアウト" }));
+    await userEvent.click(await screen.findByRole("button", { name: "ログアウトする" }));
+    await expect(signOut).toHaveBeenCalledExactlyOnceWith({ redirectUrl: "/login" });
+    await waitFor(() => expect(clearOutboxes).toHaveBeenCalledExactlyOnceWith("user"));
   },
 });
 

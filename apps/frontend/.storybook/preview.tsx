@@ -24,6 +24,7 @@ sb.mock(import("../src/pages/NewTeamPage/api/createWorkspace.ts"), { spy: true }
 sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
 sb.mock(import("../src/hooks/useWorkspace.ts"), { spy: true });
 sb.mock(import("../src/layouts/AppLayout/hooks/useSyncStatus.ts"), { spy: true });
+sb.mock(import("../src/sync/outbox.ts"), { spy: true });
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],

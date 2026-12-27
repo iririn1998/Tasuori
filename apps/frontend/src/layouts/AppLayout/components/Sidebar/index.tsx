@@ -1,13 +1,12 @@
 import { useAuth, useUser } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { Link, useParams } from "@tanstack/react-router";
-import { ListTodoIcon, LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
+import { ListTodoIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
-import { IconButton } from "@/ui/IconButton/index.tsx";
 import { findStartWorkspace } from "@/utils/lastWorkspace.ts";
 import { useLastWorkspaceId } from "../../hooks/useLastWorkspaceId.ts";
-import { useLogout } from "../../hooks/useLogout.ts";
+import { LogoutButton } from "../LogoutButton/index.tsx";
 import { SyncStatus } from "../SyncStatus/index.tsx";
 import { TeamSwitcher } from "../TeamSwitcher/index.tsx";
 import styles from "./index.module.css";
@@ -18,7 +17,6 @@ const activeOptions = { exact: true, includeSearch: false };
 export const Sidebar = ({ id }: { id?: string }) => {
   const { userId } = useAuth();
   const { user } = useUser();
-  const { logout, isSigningOut } = useLogout();
   const { data: workspaces } = useSuspenseQuery(workspacesQuery);
   const workspaceId = useParams({ strict: false, select: (params) => params.workspaceId });
   const lastWorkspaceId = useLastWorkspaceId(userId);
@@ -74,13 +72,7 @@ export const Sidebar = ({ id }: { id?: string }) => {
             {nickname && <p className={styles.nickname}>{nickname}</p>}
             {email && <p className={styles.email}>{email}</p>}
           </div>
-          <IconButton
-            icon={LogOutIcon}
-            aria-label="ログアウト"
-            variant="tertiary"
-            isPending={isSigningOut}
-            onPress={() => void logout()}
-          />
+          <LogoutButton />
         </div>
       </div>
     </header>

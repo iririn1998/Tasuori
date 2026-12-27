@@ -36,3 +36,8 @@ export const countOutboxes = async (userId: string) => {
   );
   return sum(counts);
 };
+
+export const clearOutboxes = async (userId: string) => {
+  const workspaceIds = await findOutboxWorkspaceIds(userId);
+  await Promise.all(workspaceIds.map((workspaceId) => clearOutbox(userId, workspaceId)));
+};
