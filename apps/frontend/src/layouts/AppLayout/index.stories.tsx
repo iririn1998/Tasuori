@@ -23,6 +23,7 @@ const mockAuth = (signOut = fn(() => Promise.resolve())) => {
   mocked(useAuth).mockReturnValue({
     isLoaded: true,
     isSignedIn: true,
+    userId: "user",
     signOut,
   } as unknown as AuthValue);
 };

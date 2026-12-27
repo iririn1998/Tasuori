@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { useAuth } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
@@ -12,9 +13,17 @@ type TaskSyncProviderProps = {
 };
 
 export const TaskSyncProvider = ({ userId, children }: TaskSyncProviderProps) => {
-  const registry = getTaskSyncRegistry(userId);
+  const { isLoaded, userId: signedInUserId } = useAuth();
   const { data: workspaces } = useSuspenseQuery(workspacesQuery);
   const { showSnackbar } = useSnackbar();
+
+  // ログアウトした後、ログイン画面へ移る前に描き直されても、止めた同期を作り直さない。
+  // ログアウトの途中で認証状態が一時的に未確定になる間は、そのまま出す
+  if (isLoaded && signedInUserId !== userId) {
+    return null;
+  }
+
+  const registry = getTaskSyncRegistry(userId);
   registry.resume(workspaces.map(({ id }) => id));
   registry.setRejectionListener((change) =>
     showSnackbar({ status: "error", message: rejectionMessage(change) }),

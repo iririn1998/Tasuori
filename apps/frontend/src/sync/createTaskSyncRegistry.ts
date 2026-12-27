@@ -10,6 +10,7 @@ export const createTaskSyncRegistry = (
   const syncs = new Map<string, TaskSync>();
   let resumed = false;
   let onRejected: ((change: ChangedTask) => void) | undefined;
+  let disposed = false;
 
   const get = (workspaceId: string) => {
     const existing = syncs.get(workspaceId);
@@ -39,12 +40,16 @@ export const createTaskSyncRegistry = (
       }
       resumed = true;
       void findOutboxWorkspaceIds(options.userId).then((outboxWorkspaceIds) => {
+        if (disposed) {
+          return;
+        }
         for (const workspaceId of intersection(outboxWorkspaceIds, workspaceIds)) {
           get(workspaceId);
         }
       });
     },
     dispose: () => {
+      disposed = true;
       for (const sync of syncs.values()) {
         sync.dispose();
       }

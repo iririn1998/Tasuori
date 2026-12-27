@@ -3,6 +3,7 @@ import { useAuth, useUser } from "@clerk/react";
 import { queryClient } from "@/queryClient.ts";
 import { router } from "@/router.ts";
 import type { RouterContext } from "@/routes/__root.tsx";
+import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 
 export const useRouterAuthContext = (): RouterContext => {
   const { isLoaded, userId } = useAuth();
@@ -11,9 +12,11 @@ export const useRouterAuthContext = (): RouterContext => {
 
   useEffect(() => {
     if (isLoaded) {
-      // 別のタブでのログアウトも含め、次にログインする人へ前の人のデータを見せない
+      // 別のタブでのログアウトやセッション切れも含め、次にログインする人へ前の人のデータを見せず、
+      // 前の人の変更を送らない。未送信の変更は端末に残し、同じ人がログインし直したら送る
       if (!userId) {
         queryClient.clear();
+        disposeTaskSyncRegistries();
       }
       void router.invalidate();
     }
