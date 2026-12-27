@@ -1,7 +1,7 @@
 import { useAuth, useUser } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useParams } from "@tanstack/react-router";
-import { ListTodoIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
+import { ListTodoIcon, SettingsIcon, UserRoundIcon, UsersRoundIcon } from "lucide-react";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
 import { findStartWorkspace } from "@/utils/lastWorkspace.ts";
@@ -51,6 +51,13 @@ export const Sidebar = ({ id }: { id?: string }) => {
             icon={ListTodoIcon}
           >
             全タスク
+          </SidebarLink>
+          <SidebarLink
+            to="/teams/$workspaceId/settings"
+            params={{ workspaceId: workspace.id }}
+            icon={UsersRoundIcon}
+          >
+            チーム設定
           </SidebarLink>
         </nav>
       )}

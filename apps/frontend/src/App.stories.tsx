@@ -460,6 +460,21 @@ export const AcceptInvitation = meta.story({
   },
 });
 
+export const TeamSettings = meta.story({
+  name: "サイドバーからチーム設定を開き、チームから外れたと分かったら、チームが見つからないと表示する",
+  beforeEach: () => {
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("link", { name: "チーム設定" }));
+    await expectPage(canvas, { path: teamPath("/settings"), heading: "チーム設定" });
+
+    mocked(fetchWorkspaces).mockResolvedValue([]);
+    await queryClient.invalidateQueries();
+    await expectPage(canvas, { path: teamPath("/settings"), heading: "チームが見つかりません" });
+  },
+});
+
 export const SwitchTeam = meta.story({
   name: "サイドバーでチームを切り替えると、絞り込みを引き継がずにそのチームの全タスクを開く",
   beforeEach: () => {
