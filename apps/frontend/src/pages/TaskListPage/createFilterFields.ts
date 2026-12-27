@@ -1,6 +1,6 @@
 import { uniq, without } from "es-toolkit";
 import { taskPrioritySchema, taskStatusSchema, type Task } from "@/schema/taskSchema.ts";
-import type { Member, Tag } from "@/types/workspace.ts";
+import type { Member } from "@/types/workspace.ts";
 import type { SelectItem } from "@/ui/Select/index.tsx";
 import { priorityLabels, statusLabels } from "@/utils/taskLabels.ts";
 import { UNSET, type TaskFilterKey, type TaskListQuery } from "./schema/taskListQuerySchema.ts";
@@ -15,7 +15,6 @@ type FilterFieldsOptions = {
   query: TaskListQuery;
   tasks: Task[];
   members: Member[];
-  tags: Tag[];
   hasAssigneeFilter: boolean;
 };
 
@@ -42,7 +41,6 @@ export const createFilterFields = ({
   query,
   tasks,
   members,
-  tags,
   hasAssigneeFilter,
 }: FilterFieldsOptions): FilterField[] => {
   const assigneeField: FilterField = {
@@ -57,11 +55,6 @@ export const createFilterFields = ({
   return [
     ...(hasAssigneeFilter ? [assigneeField] : []),
     { key: "status", label: "状態", items: statusItems },
-    {
-      key: "tag",
-      label: "タグ",
-      items: tags.map(({ id, name, color }) => ({ id, label: name, color })),
-    },
     { key: "due", label: "期限", items: dueItems },
     { key: "priority", label: "優先度", items: priorityItems },
     { key: "estimate", label: "工数", items: createEstimateItems(tasks, query.estimate) },

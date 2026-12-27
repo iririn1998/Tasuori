@@ -32,7 +32,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
     workspace.id,
   );
 
-  const { idPrefix, members, tags } = workspace;
+  const { idPrefix, members } = workspace;
   const tasks =
     scope === "mine"
       ? workspace.tasks.filter((task) => task.assigneeId === user?.id)
@@ -41,7 +41,6 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
     query,
     tasks,
     members,
-    tags,
     hasAssigneeFilter: scope === "all",
   });
 

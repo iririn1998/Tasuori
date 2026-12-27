@@ -11,5 +11,5 @@ export const useWorkspace = (workspaceId: string): Workspace => {
   if (!workspace) {
     throw notFound({ routeId: "/_authenticated/teams/$workspaceId" });
   }
-  return { ...workspace, members: [], tags: [], tasks: [] };
+  return { ...workspace, members: [], tasks: [] };
 };

@@ -17,8 +17,6 @@ export type Task = {
   assigneeId: string | null;
   dueDate: string | null;
   estimate: number | null;
-  description: string;
-  tagIds: string[];
   parentTaskId: string | null;
   sortKey: string;
   createdAt: string;
@@ -27,5 +25,5 @@ export type Task = {
 };
 
 export type TaskChanges = Partial<
-  Pick<Task, "title" | "status" | "priority" | "assigneeId" | "dueDate" | "estimate" | "tagIds">
+  Pick<Task, "title" | "status" | "priority" | "assigneeId" | "dueDate" | "estimate">
 >;

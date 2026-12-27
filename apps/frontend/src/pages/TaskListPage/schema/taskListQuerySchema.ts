@@ -7,7 +7,6 @@ export const taskListQuerySchema = v.object({
   keyword: v.optional(v.string(), ""),
   assignee: v.optional(v.array(v.string()), []),
   status: v.optional(v.array(taskStatusSchema), []),
-  tag: v.optional(v.array(v.string()), []),
   due: v.optional(v.array(v.picklist(["overdue", "today", UNSET])), []),
   priority: v.optional(v.array(taskPrioritySchema), []),
   estimate: v.optional(v.array(v.string()), []),
@@ -34,7 +33,6 @@ export type TaskSort = TaskListQuery["sort"];
 export const emptyFilters = {
   assignee: [],
   status: [],
-  tag: [],
   due: [],
   priority: [],
   estimate: [],

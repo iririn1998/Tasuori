@@ -1,11 +1,10 @@
-import { intersection } from "es-toolkit";
 import {
   taskPrioritySchema,
   taskStatusSchema,
   type Task,
   type TaskChanges,
 } from "@/schema/taskSchema.ts";
-import type { Member, Tag } from "@/types/workspace.ts";
+import type { Member } from "@/types/workspace.ts";
 import { DatePicker } from "@/ui/DatePicker/index.tsx";
 import { Select } from "@/ui/Select/index.tsx";
 import { priorityLabels, statusLabels } from "@/utils/taskLabels.ts";
@@ -15,7 +14,6 @@ import styles from "./index.module.css";
 type TaskPropertiesProps = {
   task: Task;
   members: Member[];
-  tags: Tag[];
   today: string;
   onChange: (changes: TaskChanges) => void;
 };
@@ -25,8 +23,8 @@ const UNASSIGNED = "unassigned";
 const statusItems = taskStatusSchema.options.map((id) => ({ id, label: statusLabels[id] }));
 const priorityItems = taskPrioritySchema.options.map((id) => ({ id, label: priorityLabels[id] }));
 
-export const TaskProperties = ({ task, members, tags, today, onChange }: TaskPropertiesProps) => {
-  const { status, priority, assigneeId, dueDate, estimate, tagIds } = task;
+export const TaskProperties = ({ task, members, today, onChange }: TaskPropertiesProps) => {
+  const { status, priority, assigneeId, dueDate, estimate } = task;
   const assignee = members.find(({ id }) => id === assigneeId);
 
   return (
@@ -62,18 +60,6 @@ export const TaskProperties = ({ task, members, tags, today, onChange }: TaskPro
         onChange={(dueDate) => onChange({ dueDate })}
       />
       <EstimateField estimate={estimate} onSave={(estimate) => onChange({ estimate })} />
-      <Select
-        label="タグ"
-        labelPosition="top"
-        selectionMode="multiple"
-        placeholder="なし"
-        items={tags.map(({ id, name, color }) => ({ id, label: name, color }))}
-        value={intersection(
-          tagIds,
-          tags.map(({ id }) => id),
-        )}
-        onChange={(tagIds) => onChange({ tagIds })}
-      />
     </div>
   );
 };

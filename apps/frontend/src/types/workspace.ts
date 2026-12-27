@@ -6,18 +6,11 @@ export type Member = {
   imageUrl: string;
 };
 
-export type Tag = {
-  id: string;
-  name: string;
-  color: string;
-};
-
 export type Workspace = {
   id: string;
   name: string;
   idPrefix: string;
   members: Member[];
-  tags: Tag[];
   tasks: Task[];
 };
 

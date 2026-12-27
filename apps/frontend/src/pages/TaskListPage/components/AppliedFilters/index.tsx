@@ -13,7 +13,7 @@ type AppliedFiltersProps = {
 };
 
 const createLabel = ({ label, items }: FilterField, selected: string[]) => {
-  // 選んだ後に消えた担当者やタグも、条件としては効いているため表示する
+  // 選んだ後に消えた担当者も、条件としては効いているため表示する
   const names = selected.map((id) => items.find((item) => item.id === id)?.label ?? "不明");
   return `${label}: ${names.join("、")}`;
 };

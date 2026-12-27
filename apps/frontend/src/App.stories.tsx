@@ -210,7 +210,6 @@ export const TaskList = meta.story({
     mocked(useWorkspace).mockReturnValue({
       ...team,
       members: [],
-      tags: [],
       tasks: [
         createTask(12, { title: "ログイン機能の実装", assigneeId: "user" }),
         createTask(13, { title: "ログイン画面の作成", status: "done" }),
@@ -248,7 +247,6 @@ export const TaskDetail = meta.story({
     mocked(useWorkspace).mockReturnValue({
       ...team,
       members: [],
-      tags: [],
       tasks: [
         createTask(12, { title: "ログイン機能の実装", assigneeId: "user" }),
         createTask(13, {
@@ -307,7 +305,6 @@ export const ParentAndChildTasks = meta.story({
     mocked(useWorkspace).mockReturnValue({
       ...team,
       members: [],
-      tags: [],
       tasks: [
         createTask(12, { title: "ログイン機能の実装", assigneeId: "user" }),
         createTask(13, { title: "ログイン画面の作成", parentTaskId: "task-12" }),

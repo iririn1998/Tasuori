@@ -1,6 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
 import { sortBy } from "es-toolkit";
-import type { XmlFragment } from "yjs";
 import { useToday } from "@/hooks/useToday.ts";
 import type { TaskActions, Workspace } from "@/types/workspace.ts";
 import { TextLink } from "@/ui/TextLink/index.tsx";
@@ -8,7 +7,6 @@ import { formatDisplayId } from "@/utils/formatDisplayId.ts";
 import { ChildTasks } from "./components/ChildTasks/index.tsx";
 import { DetailHeader } from "./components/DetailHeader/index.tsx";
 import { TaskDates } from "./components/TaskDates/index.tsx";
-import { TaskDescription } from "./components/TaskDescription/index.tsx";
 import { TaskMissing } from "./components/TaskMissing/index.tsx";
 import { TaskProperties } from "./components/TaskProperties/index.tsx";
 import { TitleField } from "./components/TitleField/index.tsx";
@@ -24,22 +22,16 @@ type TaskDetailPageProps = {
   taskId: string;
   workspace: Workspace;
   actions: TaskActions;
-  description: XmlFragment | null;
 };
 
-export const TaskDetailPage = ({
-  taskId,
-  workspace,
-  actions,
-  description,
-}: TaskDetailPageProps) => {
+export const TaskDetailPage = ({ taskId, workspace, actions }: TaskDetailPageProps) => {
   const today = useToday();
   const taskListLink = useTaskListLink(workspace.id);
   const taskLink = useTaskLink(workspace.id);
   const navigate = useNavigate();
   useEscapeKey(() => void navigate(taskListLink));
 
-  const { id: workspaceId, name, idPrefix, members, tags, tasks } = workspace;
+  const { id: workspaceId, name, idPrefix, members, tasks } = workspace;
   const task = tasks.find(({ id }) => id === taskId);
 
   if (!task) {
@@ -78,11 +70,9 @@ export const TaskDetailPage = ({
         <TaskProperties
           task={task}
           members={members}
-          tags={tags}
           today={today}
           onChange={(changes) => actions.updateTask(taskId, changes)}
         />
-        <TaskDescription fragment={description} />
         {(canAddChild || childTasks.length > 0) && (
           <ChildTasks
             workspaceId={workspaceId}

@@ -2,20 +2,11 @@ import { useState, type ComponentProps } from "react";
 import { useRouter } from "@tanstack/react-router";
 import type { StoryContext } from "@storybook/react-vite";
 import { expect, fn, mocked, screen, waitFor, within } from "storybook/test";
-import { Doc, XmlElement, XmlText } from "yjs";
 import { useToday } from "@/hooks/useToday.ts";
 import { createTask } from "@/test/createTask.ts";
 import type { Workspace } from "@/types/workspace.ts";
 import preview from "../../../.storybook/preview.tsx";
 import { TaskDetailPage } from "./index.tsx";
-
-const createDescription = (text: string) => {
-  const fragment = new Doc().getXmlFragment("description");
-  const paragraph = new XmlElement("paragraph");
-  paragraph.insert(0, [new XmlText(text)]);
-  fragment.insert(0, [paragraph]);
-  return fragment;
-};
 
 const workspace: Workspace = {
   id: "workspace-1",
@@ -25,10 +16,6 @@ const workspace: Workspace = {
     { id: "tanaka", name: "田中", imageUrl: "" },
     { id: "sato", name: "佐藤", imageUrl: "" },
   ],
-  tags: [
-    { id: "auth", name: "認証", color: "#0d7a61" },
-    { id: "test", name: "テスト", color: "#b45309" },
-  ],
   tasks: [
     createTask(12, {
       title: "ログイン機能の実装",
@@ -37,7 +24,6 @@ const workspace: Workspace = {
       assigneeId: "tanaka",
       dueDate: "2026-12-20",
       estimate: 3,
-      tagIds: ["auth"],
       updatedBy: "sato",
     }),
     createTask(14, { title: "入力チェックの実装", parentTaskId: "task-12" }),
@@ -97,7 +83,6 @@ const meta = preview.meta({
     taskId: "task-12",
     workspace,
     actions: { addTask: fn(), updateTask: fn(), deleteTask: fn() },
-    description: null,
   },
   render: (args) => (
     <>
@@ -111,10 +96,7 @@ const meta = preview.meta({
 });
 
 export const Default = meta.story({
-  name: "属性、本文、直下の子タスク、作成日時、更新日時、更新者を表示する",
-  args: {
-    description: createDescription("メールアドレスとパスワードでログインできるようにする。"),
-  },
+  name: "属性、直下の子タスク、作成日時、更新日時、更新者を表示し、まだ使えない本文とタグの欄は出さない",
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("textbox", { name: "タスク名" })).toHaveValue(
       "ログイン機能の実装",
@@ -126,10 +108,8 @@ export const Default = meta.story({
     await expect(canvas.getByRole("button", { name: "田中 担当者" })).toBeVisible();
     await expect(canvas.getByRole("button", { name: "2026/12/20 期限" })).toBeVisible();
     await expect(canvas.getByRole("textbox", { name: "工数（人日）" })).toHaveValue("3");
-    await expect(canvas.getByRole("button", { name: "認証 タグ" })).toBeVisible();
-    await expect(canvas.getByRole("textbox", { name: "詳細" })).toHaveTextContent(
-      "メールアドレスとパスワードでログインできるようにする。",
-    );
+    await expect(canvas.queryByRole("button", { name: /タグ$/ })).not.toBeInTheDocument();
+    await expect(canvas.queryByRole("heading", { name: "詳細" })).not.toBeInTheDocument();
     await expect(canvas.getAllByRole("listitem").map((childTask) => childTask.textContent)).toEqual(
       ["TSK-13ログイン画面の作成", "TSK-14入力チェックの実装"],
     );
@@ -152,9 +132,7 @@ export const EditProperties = meta.story({
     await expect(updateTask).toHaveBeenLastCalledWith("task-12", { assigneeId: "sato" });
     await selectOption({ canvas, userEvent }, { label: "担当者", option: "未割当" });
     await expect(updateTask).toHaveBeenLastCalledWith("task-12", { assigneeId: null });
-    await selectOption({ canvas, userEvent }, { label: "タグ", option: "テスト" });
-    await expect(updateTask).toHaveBeenLastCalledWith("task-12", { tagIds: ["auth", "test"] });
-    await expect(updateTask).toHaveBeenCalledTimes(5);
+    await expect(updateTask).toHaveBeenCalledTimes(4);
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
@@ -221,13 +199,12 @@ export const EditEstimate = meta.story({
   },
 });
 
-export const RemovedMemberAndTag = meta.story({
-  name: "チームを抜けた担当者は未割当、更新者は元メンバーとし、削除されたタグは表示しない",
-  args: { workspace: { ...workspace, members: [], tags: [] } },
+export const RemovedMember = meta.story({
+  name: "チームを抜けた担当者は未割当、更新者は元メンバーとする",
+  args: { workspace: { ...workspace, members: [] } },
   play: async ({ canvas }) => {
     await expect(await canvas.findByRole("button", { name: "未割当 担当者" })).toBeVisible();
     await expect(canvas.getByText("更新者").nextElementSibling).toHaveTextContent("元メンバー");
-    await expect(canvas.getByRole("button", { name: "なし タグ" })).toBeVisible();
   },
 });
 
@@ -310,16 +287,6 @@ export const Delete = meta.story({
     const dialog = within(await screen.findByRole("alertdialog"));
     await userEvent.click(dialog.getByRole("button", { name: "削除する" }));
     await expect(args.actions.deleteTask).toHaveBeenCalledExactlyOnceWith("task-12");
-  },
-});
-
-export const DescriptionPending = meta.story({
-  name: "本文を取得するまでは、空欄と区別して編集を止める",
-  play: async ({ canvas }) => {
-    await expect(
-      await canvas.findByText("本文を取得しています。取得が終わるまで編集できません。"),
-    ).toBeVisible();
-    await expect(canvas.queryByRole("textbox", { name: "詳細" })).not.toBeInTheDocument();
   },
 });
 

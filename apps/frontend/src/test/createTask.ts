@@ -9,8 +9,6 @@ export const createTask = (number: number, task: Partial<Task> = {}): Task => ({
   assigneeId: null,
   dueDate: null,
   estimate: null,
-  description: "",
-  tagIds: [],
   parentTaskId: null,
   sortKey: String(number).padStart(4, "0"),
   createdAt: "2026-12-10T01:00:00Z",

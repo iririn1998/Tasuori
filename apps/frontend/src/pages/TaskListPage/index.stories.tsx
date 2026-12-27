@@ -24,10 +24,6 @@ const workspace: Workspace = {
     createMember("sato", "佐藤", "#b45309"),
     createMember("suzuki", "鈴木", "#4f4bd6"),
   ],
-  tags: [
-    { id: "auth", name: "認証", color: "#0d7a61" },
-    { id: "test", name: "テスト", color: "#b45309" },
-  ],
   tasks: [
     createTask(12, {
       title: "ログイン機能の実装",
@@ -36,8 +32,6 @@ const workspace: Workspace = {
       assigneeId: "tanaka",
       dueDate: "2026-12-20",
       estimate: 3,
-      description: "メールアドレスとパスワードでログインできるようにする。",
-      tagIds: ["auth"],
     }),
     createTask(13, {
       title: "ログイン画面の作成",
@@ -62,7 +56,6 @@ const workspace: Workspace = {
       assigneeId: "suzuki",
       dueDate: "2026-12-16",
       estimate: 1,
-      tagIds: ["test"],
     }),
     createTask(16, {
       displayId: null,
@@ -210,7 +203,7 @@ export const SortColumns = meta.story({
 });
 
 export const Search = meta.story({
-  name: "ID、タスク名、詳細で検索し、子だけが一致しても表示する",
+  name: "ID とタスク名で検索し、子だけが一致しても表示する",
   play: async ({ canvas, userEvent }) => {
     const search = await canvas.findByRole("searchbox", { name: "タスクを検索" });
     await userEvent.type(search, "画面");
@@ -220,10 +213,6 @@ export const Search = meta.story({
     await userEvent.clear(search);
     await userEvent.type(search, "tsk-15");
     await expectTitles(canvas, ["テスト用データの準備"]);
-
-    await userEvent.clear(search);
-    await userEvent.type(search, "パスワード");
-    await expectTitles(canvas, ["ログイン機能の実装"]);
 
     await userEvent.type(search, "と一致しない");
     await expect(await canvas.findByText("条件に一致するタスクはありません。")).toBeVisible();
@@ -258,7 +247,7 @@ export const FilterAll = meta.story({
   name: "どの項目も「すべて」から始まり、ほかを選ぶと外れ、選び直すと条件をなくす",
   play: async ({ canvas, userEvent }) => {
     const panel = await openFilters({ canvas, userEvent });
-    for (const label of ["担当者", "状態", "タグ", "期限", "優先度", "工数"]) {
+    for (const label of ["担当者", "状態", "期限", "優先度", "工数"]) {
       await userEvent.click(panel.getByRole("button", { name: `すべて ${label}` }));
       const [all, ...others] = await screen.findAllByRole("option");
       await expect(all).toHaveAccessibleName("すべて");
@@ -306,7 +295,7 @@ export const RemoveFilter = meta.story({
     ]);
     await expect(getAppliedFilters(canvas)).toEqual(["状態: Todo、In Progress"]);
 
-    await selectFilter({ canvas, userEvent }, { label: "タグ", option: "認証" });
+    await selectFilter({ canvas, userEvent }, { label: "期限", option: "未設定" });
     await userEvent.click(canvas.getByRole("button", { name: "すべて解除" }));
     await waitFor(() => expect(getTitles(canvas)).toHaveLength(5));
     await expect(getAppliedFilters(canvas)).toEqual([]);

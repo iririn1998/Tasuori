@@ -21,7 +21,7 @@ export const TaskToolbar = ({ query, onChange, filterFields }: TaskToolbarProps)
       <div className={styles.search}>
         <SearchField
           aria-label="タスクを検索"
-          placeholder="ID、タスク名、詳細を検索"
+          placeholder="ID、タスク名を検索"
           value={draftKeyword ?? query.keyword}
           onFocus={() => setDraftKeyword(query.keyword)}
           onBlur={() => setDraftKeyword(null)}

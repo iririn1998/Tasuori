@@ -8,7 +8,6 @@ const createFields = (options: Partial<Parameters<typeof createFilterFields>[0]>
     query: v.parse(taskListQuerySchema, {}),
     tasks: [],
     members: [],
-    tags: [],
     hasAssigneeFilter: true,
     ...options,
   });
@@ -21,7 +20,7 @@ const getEstimateLabels = (options: Parameters<typeof createFields>[0]) =>
 describe("createFilterFields", () => {
   it("担当者での絞り込みがいらなければ、担当者だけを除く", () => {
     const labels = createFields().map(({ label }) => label);
-    expect(labels).toEqual(["担当者", "状態", "タグ", "期限", "優先度", "工数"]);
+    expect(labels).toEqual(["担当者", "状態", "期限", "優先度", "工数"]);
     expect(createFields({ hasAssigneeFilter: false }).map(({ label }) => label)).toEqual(
       labels.slice(1),
     );

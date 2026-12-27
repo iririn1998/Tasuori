@@ -21,13 +21,9 @@ describe("filterTasks", () => {
   it.each([
     ["ID", "tsk-1"],
     ["タスク名", "LOGIN"],
-    ["詳細", "パスワード"],
     ["前後に空白がある語", " login "],
   ])("%sで検索する", (_, keyword) => {
-    const tasks = [
-      createTask(1, { title: "Login 画面", description: "メールとパスワード" }),
-      createTask(2),
-    ];
+    const tasks = [createTask(1, { title: "Login 画面" }), createTask(2)];
     expect(filterIds(tasks, { keyword })).toEqual(["TSK-1"]);
   });
 
@@ -56,15 +52,6 @@ describe("filterTasks", () => {
     expect(filterIds(tasks, { due: ["overdue"] })).toEqual(["TSK-1"]);
     expect(filterIds(tasks, { due: ["today"] })).toEqual(["TSK-2"]);
     expect(filterIds(tasks, { due: ["unset"] })).toEqual(["TSK-4"]);
-  });
-
-  it("タグは、選んだもののいずれかが付いていれば残す", () => {
-    const tasks = [
-      createTask(1, { tagIds: ["a", "b"] }),
-      createTask(2, { tagIds: ["c"] }),
-      createTask(3),
-    ];
-    expect(filterIds(tasks, { tag: ["b", "c"] })).toEqual(["TSK-1", "TSK-2"]);
   });
 
   it("工数で絞り込み、未設定も選べる", () => {

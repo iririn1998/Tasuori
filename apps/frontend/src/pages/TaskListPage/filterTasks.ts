@@ -14,11 +14,9 @@ const dueValues = (dueDate: string | null, today: string) => {
   return dueDate < today ? ["overdue"] : [];
 };
 
-const matchesKeyword = ({ displayId, title, description }: Task, keyword: string) => {
+const matchesKeyword = ({ displayId, title }: Task, keyword: string) => {
   const normalizedKeyword = keyword.trim().toLowerCase();
-  return [displayId ?? "", title, description].some((text) =>
-    text.toLowerCase().includes(normalizedKeyword),
-  );
+  return [displayId ?? "", title].some((text) => text.toLowerCase().includes(normalizedKeyword));
 };
 
 export const filterTasks = (tasks: Task[], query: TaskListQuery, today: string) =>
@@ -27,7 +25,6 @@ export const filterTasks = (tasks: Task[], query: TaskListQuery, today: string) 
       matchesKeyword(task, query.keyword) &&
       includesSome(query.assignee, [task.assigneeId ?? UNSET]) &&
       includesSome(query.status, [task.status]) &&
-      includesSome(query.tag, task.tagIds) &&
       includesSome(query.due, dueValues(task.dueDate, today)) &&
       includesSome(query.priority, [task.priority]) &&
       includesSome(query.estimate, [String(task.estimate ?? UNSET)]),
