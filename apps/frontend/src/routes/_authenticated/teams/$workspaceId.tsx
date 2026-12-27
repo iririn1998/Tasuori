@@ -1,4 +1,5 @@
 import { createFileRoute, notFound } from "@tanstack/react-router";
+import { confirmMembership } from "@/api/confirmMembership.ts";
 import { membersQuery } from "@/api/membersQuery.ts";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { TeamNotFoundPage } from "@/pages/TeamNotFoundPage/index.tsx";
@@ -21,7 +22,13 @@ export const Route = createFileRoute("/_authenticated/teams/$workspaceId")({
     await Promise.all([
       taskSync.open().preload(),
       queryClient.ensureQueryData(membersQuery(params.workspaceId)),
-    ]);
+    ]).catch(async (error: unknown) => {
+      // 前に取った一覧には残っていても、すでにチームから外れていたら、所属していないチームと同じ画面にする
+      if (!(await confirmMembership(params.workspaceId))) {
+        throw notFound();
+      }
+      throw error;
+    });
   },
   notFoundComponent: TeamNotFoundPage,
 });
