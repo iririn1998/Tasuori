@@ -4,6 +4,7 @@ import type { ChangedTask, SyncTracker } from "./createSyncTracker.ts";
 import { toChangedTask } from "./createSyncTracker.ts";
 import { isRejected } from "./isRejected.ts";
 import { isServerError } from "./isServerError.ts";
+import { TeamLeftError } from "./TeamLeftError.ts";
 
 type MutationFns = OfflineConfig["mutationFns"];
 
@@ -31,7 +32,10 @@ export const trackMutationFns = <T extends MutationFns>(
       await mutationFn(params);
       tracker.finish(id);
     } catch (error) {
-      if (isRejected(error)) {
+      // チームから外れて取り消した変更は、チームごとにまとめて知らせる
+      if (error instanceof TeamLeftError) {
+        tracker.finish(id);
+      } else if (isRejected(error)) {
         if (tracker.finish(id)) {
           onRejected(change);
         }

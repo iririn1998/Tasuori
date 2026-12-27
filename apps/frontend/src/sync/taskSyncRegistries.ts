@@ -1,3 +1,4 @@
+import { confirmMembership } from "@/api/confirmMembership.ts";
 import * as api from "@/api/tasks.ts";
 import { queryClient } from "@/queryClient.ts";
 import { createTaskSyncRegistry, type TaskSyncRegistry } from "./createTaskSyncRegistry.ts";
@@ -10,7 +11,12 @@ export const getTaskSyncRegistry = (userId: string) => {
   if (existing) {
     return existing;
   }
-  const registry = createTaskSyncRegistry({ userId, api, queryClient });
+  const registry = createTaskSyncRegistry({
+    userId,
+    api,
+    queryClient,
+    isMember: confirmMembership,
+  });
   registries.set(userId, registry);
   return registry;
 };

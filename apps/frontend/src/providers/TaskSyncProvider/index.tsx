@@ -24,10 +24,15 @@ export const TaskSyncProvider = ({ userId, children }: TaskSyncProviderProps) =>
   }
 
   const registry = getTaskSyncRegistry(userId);
-  registry.resume(workspaces.map(({ id }) => id));
-  registry.setRejectionListener((change) =>
-    showSnackbar({ status: "error", message: rejectionMessage(change) }),
-  );
+  registry.applyWorkspaceIds(workspaces.map(({ id }) => id));
+  registry.setListeners({
+    onRejected: (change) => showSnackbar({ status: "error", message: rejectionMessage(change) }),
+    onTeamLeft: () =>
+      showSnackbar({
+        status: "error",
+        message: "チームから外れたため、送れなかった変更は破棄されました。",
+      }),
+  });
 
   return <TaskSyncContext value={registry}>{children}</TaskSyncContext>;
 };
