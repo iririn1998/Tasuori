@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteImport } from './routes/_authenticated'
 import { Route as GuestRouteImport } from './routes/_guest'
 import { Route as AccountSetupRouteImport } from './routes/account-setup'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedInvitationsRouteImport } from './routes/_authenticated/invitations'
 import { Route as AuthenticatedSettingsRouteImport } from './routes/_authenticated/settings'
 import { Route as GuestLoginRouteImport } from './routes/_guest/login'
 import { Route as GuestPasswordResetRouteImport } from './routes/_guest/password-reset'
@@ -44,6 +45,12 @@ const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedRoute,
 } as any)
+const AuthenticatedInvitationsRoute =
+  AuthenticatedInvitationsRouteImport.update({
+    id: '/invitations',
+    path: '/invitations',
+    getParentRoute: () => AuthenticatedRoute,
+  } as any)
 const AuthenticatedSettingsRoute = AuthenticatedSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
@@ -114,6 +121,7 @@ const AuthenticatedTeamsWorkspaceIdTasksTaskIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/account-setup': typeof AccountSetupRoute
+  '/invitations': typeof AuthenticatedInvitationsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/login': typeof GuestLoginRoute
   '/password-reset': typeof GuestPasswordResetRoute
@@ -130,6 +138,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/account-setup': typeof AccountSetupRoute
+  '/invitations': typeof AuthenticatedInvitationsRoute
   '/settings': typeof AuthenticatedSettingsRoute
   '/login': typeof GuestLoginRoute
   '/password-reset': typeof GuestPasswordResetRoute
@@ -147,6 +156,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteWithChildren
   '/_guest': typeof GuestRouteWithChildren
   '/account-setup': typeof AccountSetupRoute
+  '/_authenticated/invitations': typeof AuthenticatedInvitationsRoute
   '/_authenticated/settings': typeof AuthenticatedSettingsRoute
   '/_guest/login': typeof GuestLoginRoute
   '/_guest/password-reset': typeof GuestPasswordResetRoute
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/account-setup'
+    | '/invitations'
     | '/settings'
     | '/login'
     | '/password-reset'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/account-setup'
+    | '/invitations'
     | '/settings'
     | '/login'
     | '/password-reset'
@@ -198,6 +210,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/_guest'
     | '/account-setup'
+    | '/_authenticated/invitations'
     | '/_authenticated/settings'
     | '/_guest/login'
     | '/_guest/password-reset'
@@ -247,6 +260,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRoute
+    }
+    '/_authenticated/invitations': {
+      id: '/_authenticated/invitations'
+      path: '/invitations'
+      fullPath: '/invitations'
+      preLoaderRoute: typeof AuthenticatedInvitationsRouteImport
       parentRoute: typeof AuthenticatedRoute
     }
     '/_authenticated/settings': {
@@ -364,6 +384,7 @@ const AuthenticatedTeamsWorkspaceIdRouteWithChildren =
   )
 
 interface AuthenticatedRouteChildren {
+  AuthenticatedInvitationsRoute: typeof AuthenticatedInvitationsRoute
   AuthenticatedSettingsRoute: typeof AuthenticatedSettingsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
   AuthenticatedTeamsWorkspaceIdRoute: typeof AuthenticatedTeamsWorkspaceIdRouteWithChildren
@@ -372,6 +393,7 @@ interface AuthenticatedRouteChildren {
 }
 
 const AuthenticatedRouteChildren: AuthenticatedRouteChildren = {
+  AuthenticatedInvitationsRoute: AuthenticatedInvitationsRoute,
   AuthenticatedSettingsRoute: AuthenticatedSettingsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
   AuthenticatedTeamsWorkspaceIdRoute:

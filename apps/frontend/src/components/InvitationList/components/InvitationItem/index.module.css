@@ -1,0 +1,25 @@
+.invitation-item {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+
+  > .detail {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > .detail > .team {
+    font: var(--font-label);
+  }
+
+  > .detail > .note {
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+  }
+
+  > .actions {
+    display: flex;
+    gap: var(--space-8);
+  }
+}
