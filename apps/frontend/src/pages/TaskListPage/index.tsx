@@ -11,6 +11,7 @@ import { getNextSort } from "./getNextSort.ts";
 import { useListShortcuts } from "./hooks/useListShortcuts.ts";
 import { useOpenTask } from "./hooks/useOpenTask.ts";
 import { useTaskListQuery } from "./hooks/useTaskListQuery.ts";
+import { sortTasks } from "./sortTasks.ts";
 import styles from "./index.module.css";
 
 const headings = { all: "全タスク", mine: "マイタスク" };
@@ -51,7 +52,7 @@ export const TaskListPage = ({ scope, workspace }: TaskListPageProps) => {
       <AppliedFilters query={query} onChange={changeQuery} fields={filterFields} />
       <TaskTable
         aria-label={headings[scope]}
-        tasks={filterTasks(tasks, query, today)}
+        tasks={sortTasks(filterTasks(tasks, query, today), query, members)}
         sort={query.sort}
         reverse={query.reverse}
         onSort={(sort) => changeQuery(getNextSort(query, sort))}
