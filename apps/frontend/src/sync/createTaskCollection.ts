@@ -16,6 +16,8 @@ const REFETCH_INTERVAL_MS = 30_000;
 
 const toTask = (savedTask: SavedTask): Task => omit(savedTask, ["deletedAt"]);
 
+export const tasksQueryKey = (workspaceId: string) => ["workspaces", workspaceId, "tasks"];
+
 // チームのタスクを、画面に戻ったとき・通信が戻ったとき・一定の間隔で全件取り直す
 export const createTaskCollection = ({
   workspaceId,
@@ -29,7 +31,7 @@ export const createTaskCollection = ({
   const collection = createCollection(
     queryCollectionOptions({
       id: `tasks:${workspaceId}`,
-      queryKey: ["workspaces", workspaceId, "tasks"],
+      queryKey: tasksQueryKey(workspaceId),
       queryFn: async () => (await api.fetchTasks(workspaceId)).map(toTask),
       queryClient,
       getKey: (task: Task) => task.id,

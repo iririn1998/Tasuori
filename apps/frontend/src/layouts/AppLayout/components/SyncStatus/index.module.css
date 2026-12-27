@@ -1,0 +1,50 @@
+.sync-status {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  padding: 0 var(--space-12);
+
+  > .state {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+    color: var(--color-text-muted);
+    font: var(--font-label);
+  }
+
+  &[data-state="failed"] > .state {
+    color: var(--color-danger);
+  }
+
+  > .state > .icon {
+    flex-shrink: 0;
+    width: var(--size-icon-md);
+    height: var(--size-icon-md);
+  }
+
+  &[data-state="syncing"] > .state > .icon {
+    animation: sync-status-spin 1s linear infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+      animation: none;
+    }
+  }
+
+  > .description {
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+    overflow-wrap: anywhere;
+  }
+
+  > .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+  }
+}
+
+@keyframes sync-status-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

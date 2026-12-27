@@ -1,5 +1,5 @@
 import { useAuth, useUser } from "@clerk/react";
-import { expect, fn, mocked } from "storybook/test";
+import { expect, fn, mocked, screen, waitFor } from "storybook/test";
 import { fetchWorkspaces } from "@/api/workspaces.ts";
 import preview from "../../../.storybook/preview.tsx";
 import {
@@ -9,6 +9,7 @@ import {
   SIDEBAR_WIDTH_STEP,
   SIDEBAR_WIDTH_STORAGE_KEY,
 } from "./hooks/useSidebarWidth.ts";
+import { useSyncStatus } from "./hooks/useSyncStatus.ts";
 import { AppLayout } from "./index.tsx";
 
 type AuthValue = ReturnType<typeof useAuth>;
@@ -38,6 +39,21 @@ const mockUser = ({ firstName, email }: { firstName: string; email: string }) =>
   } as unknown as UserValue);
 };
 
+const team = { id: "workspace-1", name: "制作チーム", idPrefix: "TSK" };
+
+const mockSyncStatus = (status: Partial<ReturnType<typeof useSyncStatus>>) => {
+  mocked(fetchWorkspaces).mockResolvedValue([team]);
+  mocked(useSyncStatus).mockReturnValue({
+    state: "synced",
+    unsentCount: 0,
+    failedTitle: null,
+    isReadOnly: false,
+    retry: fn(),
+    discard: fn(),
+    ...status,
+  });
+};
+
 const meta = preview.meta({
   component: AppLayout,
   args: { userId: "user" },
@@ -45,6 +61,8 @@ const meta = preview.meta({
   beforeEach: () => {
     localStorage.removeItem(SIDEBAR_WIDTH_STORAGE_KEY);
     mocked(fetchWorkspaces).mockResolvedValue([]);
+    // 前のストーリーで差し替えた戻り値を残さない
+    mocked(useSyncStatus).mockReset();
     mockAuth();
     mockUser({ firstName: "たすおり", email: "user@example.com" });
   },
@@ -105,6 +123,79 @@ export const SignOutError = meta.story({
       "ログアウトできませんでした。時間をおいて再度お試しください。",
     );
     await expect(canvas.queryByRole("progressbar")).not.toBeInTheDocument();
+  },
+});
+
+export const Synced = meta.story({
+  name: "チームの中では、同期の状態を出す",
+  beforeEach: () => {
+    mockSyncStatus({});
+  },
+  play: async ({ canvas }) => {
+    const status = await canvas.findByRole("region", { name: "同期の状態" });
+    await expect(status).toHaveTextContent(/^同期済み$/);
+  },
+});
+
+export const Syncing = meta.story({
+  name: "取得や送信の途中は、同期中と出す",
+  beforeEach: () => {
+    mockSyncStatus({ state: "syncing", unsentCount: 1 });
+  },
+  play: async ({ canvas }) => {
+    const status = await canvas.findByRole("region", { name: "同期の状態" });
+    await expect(status).toHaveTextContent(/^同期中$/);
+  },
+});
+
+export const Offline = meta.story({
+  name: "オフラインでは、未送信の変更の件数も出す",
+  beforeEach: () => {
+    mockSyncStatus({ state: "offline", unsentCount: 2 });
+  },
+  play: async ({ canvas }) => {
+    const status = await canvas.findByRole("region", { name: "同期の状態" });
+    await expect(status).toHaveTextContent(/^オフライン（未送信 2 件）$/);
+  },
+});
+
+export const ReadOnly = meta.story({
+  name: "このタブで編集できない間は、その理由を出す",
+  beforeEach: () => {
+    mockSyncStatus({ state: "offline", isReadOnly: true });
+  },
+  play: async ({ canvas }) => {
+    const status = await canvas.findByRole("region", { name: "同期の状態" });
+    await expect(status).toHaveTextContent(
+      "オフラインこのチームを別のタブでも開いているため、このタブでは通信が戻るまで編集できません。",
+    );
+  },
+});
+
+export const SaveFailed = meta.story({
+  name: "保存失敗では、送れずにいる変更を示し、もう一度試すか、確認してから破棄できる",
+  beforeEach: () => {
+    mockSyncStatus({ state: "failed", unsentCount: 2, failedTitle: "ログイン機能の実装" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    const status = await canvas.findByRole("region", { name: "同期の状態" });
+    await expect(status).toHaveTextContent(
+      "保存失敗「ログイン機能の実装」への変更を、サーバーのエラーで保存できずにいます。",
+    );
+    const { retry, discard } = mocked(useSyncStatus).mock.results[0].value as ReturnType<
+      typeof useSyncStatus
+    >;
+    await userEvent.click(canvas.getByRole("button", { name: "もう一度試す" }));
+    await expect(retry).toHaveBeenCalledOnce();
+
+    await userEvent.click(canvas.getByRole("button", { name: "この変更を破棄" }));
+    await screen.findByRole("alertdialog", {
+      name: "「ログイン機能の実装」への変更を破棄しますか？",
+    });
+    await expect(discard).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "破棄する" }));
+    await expect(discard).toHaveBeenCalledOnce();
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument());
   },
 });
 

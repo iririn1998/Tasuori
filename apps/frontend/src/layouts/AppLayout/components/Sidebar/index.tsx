@@ -8,6 +8,7 @@ import { IconButton } from "@/ui/IconButton/index.tsx";
 import { findStartWorkspace } from "@/utils/lastWorkspace.ts";
 import { useLastWorkspaceId } from "../../hooks/useLastWorkspaceId.ts";
 import { useLogout } from "../../hooks/useLogout.ts";
+import { SyncStatus } from "../SyncStatus/index.tsx";
 import { TeamSwitcher } from "../TeamSwitcher/index.tsx";
 import styles from "./index.module.css";
 
@@ -62,6 +63,7 @@ export const Sidebar = ({ id }: { id?: string }) => {
         </nav>
       )}
       <div className={styles.footer}>
+        {workspace && <SyncStatus workspaceId={workspace.id} />}
         <Link to="/settings" activeOptions={activeOptions} className={styles["sidebar-link"]}>
           <SettingsIcon aria-hidden className={styles.icon} />
           設定
