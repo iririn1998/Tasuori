@@ -2,7 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { Hono } from "hono";
 import type { Database } from "../db/client.ts";
 import { lockWorkspace } from "../db/locks.ts";
-import { workspaceInvitations, workspaceMembers } from "../db/schema.ts";
+import { tasks, workspaceInvitations, workspaceMembers } from "../db/schema.ts";
 import { isUnexpired } from "../invitations/conditions.ts";
 import { missingProfile, type UserDirectory } from "../users/directory.ts";
 import { MAX_SEATS_PER_WORKSPACE } from "../workspaces/limits.ts";
@@ -43,7 +43,8 @@ export const memberRoutes = ({ db, users }: { db: Database; users: UserDirectory
         seats: { used: members.length + invitations.length, limit: MAX_SEATS_PER_WORKSPACE },
       });
     })
-    // 自分なら脱退、他の人なら除名。最後の 1 人は抜けられない（チームの削除へ案内する）
+    // 自分なら脱退、他の人なら除名。最後の 1 人は抜けられない（チームの削除へ案内する）。
+    // 抜けた人の担当は未割当に戻す。編集ではないので、更新日時と更新者は変えない
     .delete("/:userId", async (c) => {
       const { workspaceId, userId } = c.var;
       const targetId = c.req.param("userId");
@@ -69,6 +70,10 @@ export const memberRoutes = ({ db, users }: { db: Database; users: UserDirectory
               eq(workspaceMembers.userId, targetId),
             ),
           );
+        await tx
+          .update(tasks)
+          .set({ assigneeId: null })
+          .where(and(eq(tasks.workspaceId, workspaceId), eq(tasks.assigneeId, targetId)));
         return "removed";
       });
       if (result === "not_found") {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { workspaceInvitations, workspaceMembers, workspaces } from "../db/schema.ts";
+import { tasks, workspaceInvitations, workspaceMembers, workspaces } from "../db/schema.ts";
 import { createTestApp, requestAs } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
@@ -149,6 +149,44 @@ describe("DELETE /api/workspaces/:workspaceId/members/:userId", () => {
 
     expect(res.status).toBe(204);
     expect(await memberIdsOf()).toEqual(["user_me"]);
+  });
+
+  it("抜けた人の担当を未割当に戻し、更新日時と更新者は変えない", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const updatedAt = new Date(Date.UTC(2026, 11, 1));
+    const task = {
+      workspaceId,
+      numberPrefix: "TSK",
+      title: "設計",
+      status: "todo",
+      priority: "none",
+      sortKey: "a0",
+      createdAt: updatedAt,
+      updatedAt,
+      createdBy: "user_me",
+      updatedBy: "user_me",
+    } as const;
+    await db.insert(tasks).values([
+      { ...task, id: crypto.randomUUID(), number: 1, assigneeId: "user_other" },
+      { ...task, id: crypto.randomUUID(), number: 2, assigneeId: "user_me" },
+    ]);
+
+    await remove("user_me", workspaceId, "user_other");
+
+    expect(
+      (
+        await db
+          .select({
+            assigneeId: tasks.assigneeId,
+            updatedAt: tasks.updatedAt,
+            updatedBy: tasks.updatedBy,
+          })
+          .from(tasks)
+      ).toSorted((a, b) => (a.assigneeId ?? "").localeCompare(b.assigneeId ?? "")),
+    ).toEqual([
+      { assigneeId: null, updatedAt, updatedBy: "user_me" },
+      { assigneeId: "user_me", updatedAt, updatedBy: "user_me" },
+    ]);
   });
 
   it("最後の 1 人なら、409 を返して抜けさせない", async () => {

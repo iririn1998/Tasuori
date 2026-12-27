@@ -478,6 +478,22 @@ describe("PATCH /api/workspaces/:workspaceId/tasks/:taskId", () => {
 
     expect(res.status).toBe(400);
   });
+
+  it("担当者にする変更と除名が同時に届いても、担当は残らない", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const task = await insertTask(workspaceId);
+
+    await runWithWritesBlocked(db, tasks, 2, () =>
+      Promise.all([
+        update("user_me", workspaceId, task.id, { assigneeId: "user_other", updatedAt: LATER }),
+        requestAs(app, "user_me", `/workspaces/${workspaceId}/members/user_other`, {
+          method: "DELETE",
+        }),
+      ]),
+    );
+
+    expect((await taskOf(task.id)).assigneeId).toBeNull();
+  });
 });
 
 describe("DELETE /api/workspaces/:workspaceId/tasks/:taskId", () => {
