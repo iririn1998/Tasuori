@@ -234,6 +234,18 @@ catalogs:
     '@stryker-mutator/vitest-runner':
       specifier: ^10.2.0
       version: 10.2.0
+    '@tanstack/db':
+      specifier: ^1.0.0-rc.1.10
+      version: 1.0.0-rc.1.10
+    '@tanstack/offline-transactions':
+      specifier: ^1.2.1
+      version: 1.2.1
+    '@tanstack/query-db-collection':
+      specifier: ^1.5.5
+      version: 1.5.5
+    '@tanstack/react-db':
+      specifier: ^1.0.0-rc.1.10
+      version: 1.0.0-rc.1.10
     '@tanstack/react-form':
       specifier: ^1.33.6
       version: 1.33.6
@@ -354,6 +366,9 @@ catalogs:
     typescript:
       specifier: ~7.1.2
       version: 7.1.2
+    uuid:
+      specifier: ^14.0.3
+      version: 14.0.3
     valibot:
       specifier: ^1.6.0
       version: 1.6.0
@@ -450,6 +465,18 @@ importers:
       '@internationalized/date':
         specifier: 'catalog:'
         version: 3.12.4
+      '@tanstack/db':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.1.10(typescript@7.1.2)
+      '@tanstack/offline-transactions':
+        specifier: 'catalog:'
+        version: 1.2.1(@tanstack/db@1.0.0-rc.1.10(typescript@7.1.2))
+      '@tanstack/query-db-collection':
+        specifier: 'catalog:'
+        version: 1.5.5(@tanstack/db@1.0.0-rc.1.10(typescript@7.1.2))(@tanstack/query-core@5.108.9)(typescript@7.1.2)
+      '@tanstack/react-db':
+        specifier: 'catalog:'
+        version: 1.0.0-rc.1.10(react@19.3.1)(typescript@7.1.2)
       '@tanstack/react-form':
         specifier: 'catalog:'
         version: 1.33.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -486,6 +513,9 @@ importers:
       es-toolkit:
         specifier: 'catalog:'
         version: 1.54.0
+      fractional-indexing:
+        specifier: 'catalog:'
+        version: 4.0.0
       lucide-react:
         specifier: 'catalog:'
         version: 1.94.0(@types/react@19.3.4)(react@19.3.1)
@@ -501,6 +531,9 @@ importers:
       react-error-boundary:
         specifier: 'catalog:'
         version: 6.1.7(@types/react@19.3.4)(react@19.3.1)
+      uuid:
+        specifier: 'catalog:'
+        version: 14.0.3
       valibot:
         specifier: 'catalog:'
         version: 1.6.0(typescript@7.1.2)
@@ -2474,6 +2507,22 @@ packages:
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
 
+  '@tanstack/db-ivm@1.0.0-rc.1.7':
+    resolution: {integrity: sha512-zkCAJirgTy+EU/VFtrtxEDb3u0D9iHDiGpIKq1jr3PPRafUlqESzJpTBTvbXuey6gGDUSSxlm4vhrOqfXhbosQ==}
+    peerDependencies:
+      typescript: '>=4.7'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@tanstack/db@1.0.0-rc.1.10':
+    resolution: {integrity: sha512-rUBQ0PhbZo5DeLLmxq4D3ObDpdaZLBLYXNQw2TYQtMhqZ3vENYZlhvDgRCbSuIoHKtANR06wprUN167LOcRzsQ==}
+    peerDependencies:
+      typescript: '>=4.7'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
   '@tanstack/devtools-event-client@0.5.2':
     resolution: {integrity: sha512-FKOQ6l5f8W7NtV2E+lrzI3cShSP4zYGTjypI1Zf1dQChD0txt6i7/qpdS3q05Fcfqff29VD/WNFPnVO6lvxX4g==}
     engines: {node: '>=18'}
@@ -2485,12 +2534,43 @@ packages:
     resolution: {integrity: sha512-w1+YvwmTkwt5n8yUqEH3IWZ9DsmorCZW/EQ3KYHnqEgIkOZpH54NvW6/Epq3Dzb8H0ifIeYX8PExvrNLIH5FIA==}
     engines: {node: '>=20.19'}
 
+  '@tanstack/offline-transactions@1.2.1':
+    resolution: {integrity: sha512-/tOkmOis4xu56ARlCSvSzCkng1YjCrixv9EFRPZZ8qeBz8mr5PAcUuMZWJB1jwD2/ypgjuTiCNFHQz5M/wBWbA==}
+    peerDependencies:
+      '@react-native-community/netinfo': '>=11.0.0'
+      '@tanstack/db': ^1.0.0-rc.0
+      react-native: '>=0.70.0'
+    peerDependenciesMeta:
+      '@react-native-community/netinfo':
+        optional: true
+      react-native:
+        optional: true
+
   '@tanstack/pacer-lite@0.1.1':
     resolution: {integrity: sha512-y/xtNPNt/YeyoVxE/JCx+T7yjEzpezmbb+toK8DDD1P4m7Kzs5YR956+7OKexG3f8aXgC3rLZl7b1V+yNUSy5w==}
     engines: {node: '>=18'}
 
+  '@tanstack/pacer-lite@0.3.0':
+    resolution: {integrity: sha512-+YeHKWX5Zd1Irga2smwAolGtzOcf8VVYhM2QI5XEA5TN58iKKufTjhvrbTCEgLLglR1ynHMGVT/l4m5PkwOdaw==}
+    engines: {node: '>=20'}
+
   '@tanstack/query-core@5.108.9':
     resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
+
+  '@tanstack/query-db-collection@1.5.5':
+    resolution: {integrity: sha512-JzJrJbBPP9zUtfAQncGZcE1bsvn1BnBoqJ+MQ5TPU70WudJ69X/wr0DQXhkA2fcIY7XHagaCxN5FjCdf7E3yTA==}
+    peerDependencies:
+      '@tanstack/db': ^1.0.0-rc.0
+      '@tanstack/query-core': ^5.90.15
+      typescript: '>=4.7'
+    peerDependenciesMeta:
+      typescript:
+        optional: true
+
+  '@tanstack/react-db@1.0.0-rc.1.10':
+    resolution: {integrity: sha512-gEa3ug161kc84OZwHYXTLd3NqwunsqKlOhy+QXZiTb2UFbIsbh3HOx2TZrK1mdhdOJepjWD0cA4/7DCNx8BqqQ==}
+    peerDependencies:
+      react: '>=18.0.0'
 
   '@tanstack/react-form@1.33.6':
     resolution: {integrity: sha512-4JRcQZ0uQrsvkVEd2uZ/d6xIb711Jj/+MQjBLCFpK29xvSIRzz1h6YrA+BsQ+ZjQZNYoOugp1idLmoWpelUSgQ==}
@@ -4309,6 +4389,10 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
+  uuid@14.0.3:
+    resolution: {integrity: sha512-Sc5u1VVln93y1Xnz4R+CunOZc7R9LUcTmhj7Rc7Eg3HVcf7rVn2FOoa812fe0W8p3jD7xeoGSYbfqCGGH2B6xw==}
+    hasBin: true
+
   valibot@1.6.0:
     resolution: {integrity: sha512-r8Cpu38zehdfONp8KbtWDDAFR3S3sklmSm0hAn61yC5WUKJvMr4LTds+c3kQqkjw4bKliHlo29doqZk0mbiTXQ==}
     peerDependencies:
@@ -5928,6 +6012,18 @@ snapshots:
 
   '@swc/helpers@0.5.24': {}
 
+  '@tanstack/db-ivm@1.0.0-rc.1.7(typescript@7.1.2)':
+    optionalDependencies:
+      typescript: 7.1.2
+
+  '@tanstack/db@1.0.0-rc.1.10(typescript@7.1.2)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@tanstack/db-ivm': 1.0.0-rc.1.7(typescript@7.1.2)
+      '@tanstack/pacer-lite': 0.3.0
+    optionalDependencies:
+      typescript: 7.1.2
+
   '@tanstack/devtools-event-client@0.5.2': {}
 
   '@tanstack/form-core@1.33.6':
@@ -5938,9 +6034,30 @@ snapshots:
 
   '@tanstack/history@1.162.5': {}
 
+  '@tanstack/offline-transactions@1.2.1(@tanstack/db@1.0.0-rc.1.10(typescript@7.1.2))':
+    dependencies:
+      '@tanstack/db': 1.0.0-rc.1.10(typescript@7.1.2)
+
   '@tanstack/pacer-lite@0.1.1': {}
 
+  '@tanstack/pacer-lite@0.3.0': {}
+
   '@tanstack/query-core@5.108.9': {}
+
+  '@tanstack/query-db-collection@1.5.5(@tanstack/db@1.0.0-rc.1.10(typescript@7.1.2))(@tanstack/query-core@5.108.9)(typescript@7.1.2)':
+    dependencies:
+      '@standard-schema/spec': 1.1.0
+      '@tanstack/db': 1.0.0-rc.1.10(typescript@7.1.2)
+      '@tanstack/query-core': 5.108.9
+    optionalDependencies:
+      typescript: 7.1.2
+
+  '@tanstack/react-db@1.0.0-rc.1.10(react@19.3.1)(typescript@7.1.2)':
+    dependencies:
+      '@tanstack/db': 1.0.0-rc.1.10(typescript@7.1.2)
+      react: 19.3.1
+    transitivePeerDependencies:
+      - typescript
 
   '@tanstack/react-form@1.33.6(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
@@ -7666,6 +7783,8 @@ snapshots:
       react: 19.3.1
 
   util-deprecate@1.0.2: {}
+
+  uuid@14.0.3: {}
 
   valibot@1.6.0(typescript@7.1.2):
     optionalDependencies:
