@@ -4,6 +4,7 @@ import type { StoryContext } from "@storybook/react-vite";
 import { createMemoryHistory } from "@tanstack/react-router";
 import { expect, fn, mocked, screen, spyOn, waitFor } from "storybook/test";
 import preview from "../.storybook/preview.tsx";
+import { acceptInvitation, fetchInvitations } from "./api/invitations.ts";
 import { fetchMembers } from "./api/members.ts";
 import { fetchTasks } from "./api/tasks.ts";
 import { fetchWorkspaces } from "./api/workspaces.ts";
@@ -12,6 +13,7 @@ import { useWorkspace } from "./hooks/useWorkspace.ts";
 import { createWorkspace } from "./pages/NewTeamPage/api/createWorkspace.ts";
 import { queryClient } from "./queryClient.ts";
 import { router } from "./router.ts";
+import { createReceivedInvitation } from "./test/createReceivedInvitation.ts";
 import { createTask } from "./test/createTask.ts";
 
 type ClerkValue = ReturnType<typeof useClerk>;
@@ -95,6 +97,7 @@ const meta = preview.meta({
     mocked(useUser).mockImplementation(useMockUser);
     mocked(useSignIn).mockReturnValue({ signIn: {} } as SignInValue);
     mocked(fetchWorkspaces).mockResolvedValue([team]);
+    mocked(fetchInvitations).mockResolvedValue([]);
     mocked(fetchTasks).mockResolvedValue([]);
     mocked(fetchMembers).mockResolvedValue({
       members: [],
@@ -435,6 +438,25 @@ export const CreateTeam = meta.story({
       "aria-current",
       "page",
     );
+  },
+});
+
+export const AcceptInvitation = meta.story({
+  name: "所属チームがない人が届いた招待に参加すると、そのチームの全タスクを開く",
+  beforeEach: () => {
+    mocked(fetchWorkspaces).mockResolvedValue([]);
+    mocked(fetchInvitations).mockResolvedValue([
+      createReceivedInvitation(1, { workspace: { id: team.id, name: team.name } }),
+    ]);
+    mocked(acceptInvitation).mockResolvedValue(team);
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: "/teams/new", heading: "チームを作成" });
+
+    await userEvent.click(await canvas.findByRole("button", { name: "制作チームに参加する" }));
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+    await expect(canvas.getByRole("button", { name: "制作チーム" })).toBeVisible();
   },
 });
 

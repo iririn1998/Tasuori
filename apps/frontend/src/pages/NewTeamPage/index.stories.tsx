@@ -1,6 +1,8 @@
 import type { StoryContext } from "@storybook/react-vite";
 import { expect, mocked } from "storybook/test";
+import { fetchInvitations } from "@/api/invitations.ts";
 import { ApiError } from "@/api/requestApi.ts";
+import { createReceivedInvitation } from "@/test/createReceivedInvitation.ts";
 import preview from "../../../.storybook/preview.tsx";
 import { createWorkspace } from "./api/createWorkspace.ts";
 import { NewTeamPage } from "./index.tsx";
@@ -13,6 +15,9 @@ const submitTeam = async ({ canvas, userEvent }: Pick<StoryContext, "canvas" | "
 
 const meta = preview.meta({
   component: NewTeamPage,
+  beforeEach: () => {
+    mocked(fetchInvitations).mockResolvedValue([]);
+  },
 });
 
 export const Default = meta.story({
@@ -58,5 +63,20 @@ export const ValidationError = meta.story({
     await expect(canvas.getByText("チーム名を入力してください。")).toBeVisible();
     await expect(canvas.getByText("ID の接頭辞は英字 2〜5 文字で入力してください。")).toBeVisible();
     await expect(createWorkspace).not.toHaveBeenCalled();
+  },
+});
+
+export const WithInvitations = meta.story({
+  name: "招待が届いていれば、チームを作るフォームの上に表示する",
+  beforeEach: () => {
+    mocked(fetchInvitations).mockResolvedValue([createReceivedInvitation(1)]);
+  },
+  play: async ({ canvas }) => {
+    const button = await canvas.findByRole("button", { name: "チーム 1に参加する" });
+    await expect(button).toBeVisible();
+    await expect(
+      button.compareDocumentPosition(canvas.getByLabelText("チーム名")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   },
 });
