@@ -1,131 +1,14 @@
-import type { OnlineDetector } from "@tanstack/offline-transactions";
 import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/api/requestApi.ts";
-import type { NewTask, SavedTask, TaskUpdate } from "@/api/tasks.ts";
+import { createFakeTaskServer, type FakeTaskServer } from "@/test/createFakeTaskServer.ts";
+import { ManualOnlineDetector } from "@/test/ManualOnlineDetector.ts";
 import type { ChangedTask } from "./createSyncTracker.ts";
-import type { TaskApi } from "./createTaskCollection.ts";
 import { createTaskSync } from "./createTaskSync.ts";
 
 const RETRY_TIMEOUT = { timeout: 5000 };
 
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
-
-// 時間を置いて書き込みと読み取りを返し、読み取りは届いた時点の内容を返す
-const createFakeServer = () => {
-  const rows = new Map<string, SavedTask>();
-  const requests: string[] = [];
-  const state = { failure: null as Error | null, writeDelay: 0, listDelay: 0, number: 0 };
-
-  const write = async (request: string, run: () => SavedTask[]) => {
-    requests.push(request);
-    await sleep(state.writeDelay);
-    if (state.failure) {
-      throw state.failure;
-    }
-    return run();
-  };
-
-  const createTask = (task: NewTask) => {
-    const existing = rows.get(task.id);
-    if (existing) {
-      return [existing];
-    }
-    if (task.parentTaskId !== null && !rows.has(task.parentTaskId)) {
-      throw new ApiError(400);
-    }
-    state.number += 1;
-    const saved: SavedTask = {
-      ...task,
-      displayId: `TSK-${state.number}`,
-      status: "todo",
-      priority: "none",
-      assigneeId: null,
-      dueDate: null,
-      estimate: null,
-      updatedAt: task.createdAt,
-      updatedBy: "user",
-      deletedAt: null,
-    };
-    rows.set(task.id, saved);
-    return [saved];
-  };
-
-  const updateTask = (taskId: string, update: TaskUpdate) => {
-    const current = rows.get(taskId);
-    if (!current) {
-      throw new ApiError(404);
-    }
-    const saved = { ...current, ...update };
-    rows.set(taskId, saved);
-    return [saved];
-  };
-
-  const deleteTask = (taskId: string) => {
-    const current = rows.get(taskId);
-    if (!current) {
-      throw new ApiError(404);
-    }
-    const deleted = { ...current, deletedAt: new Date().toISOString() };
-    rows.set(taskId, deleted);
-    const children = [...rows.values()]
-      .filter(({ parentTaskId }) => parentTaskId === taskId)
-      .map((child) => ({ ...child, parentTaskId: null }));
-    for (const child of children) {
-      rows.set(child.id, child);
-    }
-    return [deleted, ...children];
-  };
-
-  const api: TaskApi = {
-    fetchTasks: async () => {
-      const snapshot = [...rows.values()].filter(({ deletedAt }) => deletedAt === null);
-      await sleep(state.listDelay);
-      return snapshot;
-    },
-    createTask: (_, task) => write(`POST ${task.title}`, () => createTask(task)),
-    updateTask: (_, taskId, update) =>
-      write(`PATCH ${update.title ?? ""}`, () => updateTask(taskId, update)),
-    deleteTask: (_, taskId) => write("DELETE", () => deleteTask(taskId)),
-  };
-
-  return { rows, requests, state, api, createTask };
-};
-
-class ManualOnlineDetector implements OnlineDetector {
-  readonly #listeners = new Set<() => void>();
-  #online = true;
-
-  setOnline(online: boolean) {
-    this.#online = online;
-    if (online) {
-      this.notifyOnline();
-    }
-  }
-
-  subscribe(callback: () => void) {
-    this.#listeners.add(callback);
-    return () => {
-      this.#listeners.delete(callback);
-    };
-  }
-
-  notifyOnline() {
-    for (const listener of this.#listeners) {
-      listener();
-    }
-  }
-
-  isOnline() {
-    return this.#online;
-  }
-
-  dispose() {
-    this.#listeners.clear();
-  }
-}
-
-type FakeServer = ReturnType<typeof createFakeServer>;
 
 const openTabs = new Set<{ close: () => void }>();
 
@@ -140,7 +23,7 @@ const newAccount = () => ({ userId: crypto.randomUUID(), workspaceId: crypto.ran
 
 // 1 つのタブを開く。open にしなければ、画面でチームを開いていないタブとして扱う
 const openTab = async (
-  server: FakeServer,
+  server: FakeTaskServer,
   account: { userId: string; workspaceId: string },
   { open = true, online = true } = {},
 ) => {
@@ -182,7 +65,7 @@ const unsentTitles = (tab: Tab) =>
 
 describe("createTaskSync", () => {
   it("オフラインで作った親子は、開き直すと画面に戻り、親、子の順に送られる", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const account = newAccount();
     const first = await openTab(server, account);
     await expect.poll(() => isLeader(first)).toBe(true);
@@ -207,7 +90,7 @@ describe("createTaskSync", () => {
   });
 
   it("未送信の変更を数え、送れたら数えない。開き直したときは、残っている変更も数える", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const account = newAccount();
     const first = await openTab(server, account);
     await expect.poll(() => isLeader(first)).toBe(true);
@@ -226,7 +109,7 @@ describe("createTaskSync", () => {
   });
 
   it("5xx が 3 回続くと送れずにいる変更として出し、破棄すると送らずに画面から取り消す", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const tab = await openTab(server, newAccount());
     await expect.poll(() => isLeader(tab)).toBe(true);
     server.state.failure = new ApiError(503);
@@ -250,7 +133,7 @@ describe("createTaskSync", () => {
   });
 
   it("送れない変更を残したまま全件を取り直しても、画面から消えない", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const tab = await openTab(server, newAccount());
     await expect.poll(() => isLeader(tab)).toBe(true);
     server.state.failure = new ApiError(503);
@@ -268,7 +151,7 @@ describe("createTaskSync", () => {
     ["変更を送る前に始まった", 0],
     ["変更を送った後、サーバーが保存する前に始まった", 50],
   ])("%s取得の結果が応答の後に届いても、値を古く戻さない", async (_, startAfter) => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const [task] = server.createTask({
       id: crypto.randomUUID(),
       title: "古い名前",
@@ -290,7 +173,7 @@ describe("createTaskSync", () => {
   });
 
   it("値が変わらない更新は、送らない", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const [task] = server.createTask({
       id: crypto.randomUUID(),
       title: "設計",
@@ -308,7 +191,7 @@ describe("createTaskSync", () => {
   });
 
   it("サーバーに断られた変更は、送り直さずに画面から取り消す", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const tab = await openTab(server, newAccount());
     await expect.poll(() => isLeader(tab)).toBe(true);
     server.state.failure = new ApiError(400);
@@ -323,7 +206,7 @@ describe("createTaskSync", () => {
   });
 
   it("前回から残っていた変更がサーバーに断られたら、画面から取り消して知らせる", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const account = newAccount();
     const first = await openTab(server, account);
     await expect.poll(() => isLeader(first)).toBe(true);
@@ -342,7 +225,7 @@ describe("createTaskSync", () => {
   });
 
   it("401 の変更は、画面に残して送り直す", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const tab = await openTab(server, newAccount());
     await expect.poll(() => isLeader(tab)).toBe(true);
     server.state.failure = new ApiError(401);
@@ -357,7 +240,7 @@ describe("createTaskSync", () => {
   });
 
   it("削除すると、削除した行を消し、最上位へ移した子を取り込む", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const base = { sortKey: "a0", createdAt: new Date().toISOString() };
     const [parent] = server.createTask({
       ...base,
@@ -382,7 +265,7 @@ describe("createTaskSync", () => {
 
   describe("同じ利用者が同じチームを 2 つのタブで開いたとき", () => {
     it("担当のタブの未送信の変更は、ほかのタブに出ない。担当のタブを閉じると、ほかのタブが引き継いで送る", async () => {
-      const server = createFakeServer();
+      const server = createFakeTaskServer();
       const account = newAccount();
       const first = await openTab(server, account);
       await expect.poll(() => isLeader(first)).toBe(true);
@@ -403,7 +286,7 @@ describe("createTaskSync", () => {
     });
 
     it("担当でないタブは、送れなかった変更を 5xx でもその場で取り消す", async () => {
-      const server = createFakeServer();
+      const server = createFakeTaskServer();
       const account = newAccount();
       const first = await openTab(server, account);
       await expect.poll(() => isLeader(first)).toBe(true);
@@ -420,7 +303,7 @@ describe("createTaskSync", () => {
   });
 
   it("利用者が違えば、同じチームでも、それぞれのタブが担当になる", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const { workspaceId } = newAccount();
     const first = await openTab(server, { userId: "user-1", workspaceId });
     const second = await openTab(server, { userId: "user-2", workspaceId });
@@ -429,7 +312,7 @@ describe("createTaskSync", () => {
   });
 
   it("画面で開いていないチームの未送信の変更も、開かずに送る", async () => {
-    const server = createFakeServer();
+    const server = createFakeTaskServer();
     const account = newAccount();
     const first = await openTab(server, account);
     await expect.poll(() => isLeader(first)).toBe(true);
