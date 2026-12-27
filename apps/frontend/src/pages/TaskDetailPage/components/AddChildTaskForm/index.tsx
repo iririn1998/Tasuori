@@ -1,8 +1,8 @@
 import { Form } from "react-aria-components";
+import { useTaskTitleForm } from "@/hooks/useTaskTitleForm.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
 import { isComposing } from "@/utils/isComposing.ts";
-import { useAddChildTaskForm } from "../../hooks/useAddChildTaskForm.ts";
 import styles from "./index.module.css";
 
 type AddChildTaskFormProps = {
@@ -12,7 +12,7 @@ type AddChildTaskFormProps = {
 };
 
 export const AddChildTaskForm = ({ isDisabled, onAdd, onClose }: AddChildTaskFormProps) => {
-  const { form } = useAddChildTaskForm(onAdd);
+  const { form } = useTaskTitleForm(onAdd);
 
   return (
     <Form

@@ -3,7 +3,15 @@
   flex-direction: column;
   gap: var(--space-16);
 
-  > .heading {
+  > .header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-12);
+  }
+
+  > .header > .heading {
     font: var(--font-heading);
   }
 }

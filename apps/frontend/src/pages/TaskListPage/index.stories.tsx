@@ -1,6 +1,6 @@
 import { useUser } from "@clerk/react";
 import type { StoryContext } from "@storybook/react-vite";
-import { expect, mocked, screen, waitFor, within } from "storybook/test";
+import { expect, fn, mocked, screen, waitFor, within } from "storybook/test";
 import { useToday } from "@/hooks/useToday.ts";
 import { createTask } from "@/test/createTask.ts";
 import type { Member, Workspace } from "@/types/workspace.ts";
@@ -109,6 +109,7 @@ const meta = preview.meta({
   args: {
     scope: "all",
     workspace,
+    actions: { addTask: fn(), updateTask: fn(), deleteTask: fn() },
     syncStatus: { unsentTaskIds: [], failedTaskId: null, isReadOnly: false },
   },
   beforeEach: () => {
@@ -194,6 +195,51 @@ export const SyncIcons = meta.story({
     await expect(
       within(getRow(canvas, "ログイン画面の作成")).queryByRole("img", { name: /未送信|保存失敗/ }),
     ).not.toBeInTheDocument();
+  },
+});
+
+export const CreateTask = meta.story({
+  name: "「タスクを作成」から、タスク名だけを入れて最上位のタスクを作り、一覧に留まる",
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "タスクを作成" }));
+    const dialog = within(await screen.findByRole("dialog", { name: "タスクを作成" }));
+    const title = dialog.getByRole("textbox", { name: "タスク名" });
+    await expect(title).toHaveFocus();
+    await userEvent.click(dialog.getByRole("button", { name: "作成する" }));
+    await expect(await dialog.findByText("タスク名を入力してください。")).toBeVisible();
+
+    await userEvent.type(title, "  デザインの確認  {Enter}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(args.actions.addTask).toHaveBeenCalledExactlyOnceWith({
+      title: "デザインの確認",
+      parentTaskId: null,
+    });
+    await expect(canvas.getByRole("heading", { name: "全タスク" })).toBeVisible();
+    await expect(canvas.getByRole("button", { name: "タスクを作成" })).toHaveFocus();
+  },
+});
+
+export const CancelCreateTask = meta.story({
+  name: "キャンセルか Escape で、作らずに閉じる。開き直すと入力は空になる",
+  play: async ({ args, canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "タスクを作成" }));
+    await userEvent.type(await screen.findByRole("textbox", { name: "タスク名" }), "下書き");
+    await userEvent.click(screen.getByRole("button", { name: "キャンセル" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+
+    await userEvent.click(canvas.getByRole("button", { name: "タスクを作成" }));
+    await expect(await screen.findByRole("textbox", { name: "タスク名" })).toHaveValue("");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    await expect(args.actions.addTask).not.toHaveBeenCalled();
+  },
+});
+
+export const ReadOnly = meta.story({
+  name: "このタブで編集できない間は、タスクを作れない",
+  args: { syncStatus: { unsentTaskIds: [], failedTaskId: null, isReadOnly: true } },
+  play: async ({ canvas }) => {
+    await expect(await canvas.findByRole("button", { name: "タスクを作成" })).toBeDisabled();
   },
 });
 
@@ -381,7 +427,7 @@ export const Sort = meta.story({
 });
 
 export const Mine = meta.story({
-  name: "マイタスクでは自分のタスクだけを表示し、今日期限・期限切れで絞り込む",
+  name: "マイタスクでは自分のタスクだけを表示し、今日期限・期限切れで絞り込む。タスクは作れない",
   args: { scope: "mine" },
   beforeEach: () => {
     mocked(useToday).mockReturnValue("2026-12-20");
@@ -389,6 +435,8 @@ export const Mine = meta.story({
   play: async ({ canvas, userEvent }) => {
     await expect(await canvas.findByRole("heading", { name: "マイタスク" })).toBeVisible();
     await expectTitles(canvas, ["ログイン機能の実装", "入力チェックの実装"]);
+    // 作ったタスクは未割当で、マイタスクには出ないため
+    await expect(canvas.queryByRole("button", { name: "タスクを作成" })).not.toBeInTheDocument();
 
     const panel = await openFilters({ canvas, userEvent });
     await expect(panel.getByRole("button", { name: / 状態$/ })).toBeVisible();

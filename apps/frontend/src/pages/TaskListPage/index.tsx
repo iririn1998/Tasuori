@@ -1,8 +1,9 @@
 import { useRef } from "react";
 import { useUser } from "@clerk/react";
 import { useToday } from "@/hooks/useToday.ts";
-import type { TaskSyncStatus, Workspace } from "@/types/workspace.ts";
+import type { TaskActions, TaskSyncStatus, Workspace } from "@/types/workspace.ts";
 import { AppliedFilters } from "./components/AppliedFilters/index.tsx";
+import { CreateTaskDialog } from "./components/CreateTaskDialog/index.tsx";
 import { TaskTable } from "./components/TaskTable/index.tsx";
 import { TaskToolbar } from "./components/TaskToolbar/index.tsx";
 import { createFilterFields } from "./createFilterFields.ts";
@@ -20,10 +21,11 @@ const paths = { all: "/teams/$workspaceId/tasks", mine: "/teams/$workspaceId/my-
 type TaskListPageProps = {
   scope: keyof typeof headings;
   workspace: Workspace;
+  actions: TaskActions;
   syncStatus: TaskSyncStatus;
 };
 
-export const TaskListPage = ({ scope, workspace, syncStatus }: TaskListPageProps) => {
+export const TaskListPage = ({ scope, workspace, actions, syncStatus }: TaskListPageProps) => {
   const { user } = useUser();
   const { query, changeQuery } = useTaskListQuery();
   const today = useToday();
@@ -48,7 +50,16 @@ export const TaskListPage = ({ scope, workspace, syncStatus }: TaskListPageProps
 
   return (
     <div className={styles["task-list-page"]}>
-      <h1 className={styles.heading}>{headings[scope]}</h1>
+      <div className={styles.header}>
+        <h1 className={styles.heading}>{headings[scope]}</h1>
+        {/* 作ったタスクは未割当で、マイタスクには出ないため、全タスクでだけ作れるようにする */}
+        {scope === "all" && (
+          <CreateTaskDialog
+            isDisabled={syncStatus.isReadOnly}
+            onCreate={(title) => actions.addTask({ title, parentTaskId: null })}
+          />
+        )}
+      </div>
       <TaskToolbar query={query} onChange={changeQuery} filterFields={filterFields} />
       <AppliedFilters query={query} onChange={changeQuery} fields={filterFields} />
       <TaskTable
