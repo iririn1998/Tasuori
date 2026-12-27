@@ -1,18 +1,16 @@
 import { useAuth, useUser } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { Link, useParams } from "@tanstack/react-router";
+import { useParams } from "@tanstack/react-router";
 import { ListTodoIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import Logo from "@/assets/logo.svg?react";
 import { findStartWorkspace } from "@/utils/lastWorkspace.ts";
 import { useLastWorkspaceId } from "../../hooks/useLastWorkspaceId.ts";
 import { LogoutButton } from "../LogoutButton/index.tsx";
+import { SidebarLink } from "../SidebarLink/index.tsx";
 import { SyncStatus } from "../SyncStatus/index.tsx";
 import { TeamSwitcher } from "../TeamSwitcher/index.tsx";
 import styles from "./index.module.css";
-
-// 絞り込み中も選択中と示し、詳細画面ではどちらも選択中にしない
-const activeOptions = { exact: true, includeSearch: false };
 
 export const Sidebar = ({ id }: { id?: string }) => {
   const { userId } = useAuth();
@@ -40,32 +38,27 @@ export const Sidebar = ({ id }: { id?: string }) => {
       <TeamSwitcher workspaces={workspaces} current={workspace} />
       {workspace && (
         <nav aria-label="表示対象" className={styles["sidebar-nav"]}>
-          <Link
+          <SidebarLink
             to="/teams/$workspaceId/my-tasks"
             params={{ workspaceId: workspace.id }}
-            activeOptions={activeOptions}
-            className={styles["sidebar-link"]}
+            icon={UserRoundIcon}
           >
-            <UserRoundIcon aria-hidden className={styles.icon} />
             マイタスク
-          </Link>
-          <Link
+          </SidebarLink>
+          <SidebarLink
             to="/teams/$workspaceId/tasks"
             params={{ workspaceId: workspace.id }}
-            activeOptions={activeOptions}
-            className={styles["sidebar-link"]}
+            icon={ListTodoIcon}
           >
-            <ListTodoIcon aria-hidden className={styles.icon} />
             全タスク
-          </Link>
+          </SidebarLink>
         </nav>
       )}
       <div className={styles.footer}>
         {workspace && <SyncStatus workspaceId={workspace.id} />}
-        <Link to="/settings" activeOptions={activeOptions} className={styles["sidebar-link"]}>
-          <SettingsIcon aria-hidden className={styles.icon} />
+        <SidebarLink to="/settings" icon={SettingsIcon}>
           設定
-        </Link>
+        </SidebarLink>
         <div className={styles["sidebar-account"]}>
           {user && <img src={user.imageUrl} alt="" className={styles.avatar} />}
           <div className={styles.identity}>
