@@ -1,0 +1,17 @@
+.sent-invitation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16);
+  max-width: var(--size-field-lg);
+
+  > .detail {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  > .detail > .note {
+    color: var(--color-text-muted);
+    font: var(--font-caption);
+  }
+}

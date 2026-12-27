@@ -1,0 +1,20 @@
+.sent-invitations {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-12);
+
+  > .heading {
+    align-self: flex-start;
+    font: var(--font-label);
+  }
+
+  > .list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-12);
+  }
+
+  > .empty {
+    color: var(--color-text-muted);
+  }
+}
