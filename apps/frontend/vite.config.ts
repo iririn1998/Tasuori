@@ -31,6 +31,21 @@ export default defineConfig({
           environment: "happy-dom",
           globals: true,
           include: ["src/**/*.test.{ts,tsx}"],
+          exclude: ["src/**/*.browser.test.ts"],
+        },
+      },
+      // IndexedDB や Web Locks を使う処理は、実際のブラウザーで確かめる
+      {
+        extends: true,
+        test: {
+          name: "browser",
+          include: ["src/**/*.browser.test.ts"],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: "chromium" }],
+          },
         },
       },
       {
