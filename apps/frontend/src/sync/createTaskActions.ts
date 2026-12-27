@@ -4,7 +4,7 @@ import { generateKeyBetween } from "fractional-indexing";
 import { v7 as uuidv7 } from "uuid";
 import type { TaskChanges } from "@/schema/taskSchema.ts";
 import type { TaskActions } from "@/types/workspace.ts";
-import { toChangedTask, type SyncTracker } from "./createSyncTracker.ts";
+import { toChangedTask, type ChangedTask, type SyncTracker } from "./createSyncTracker.ts";
 import type { TaskCollection } from "./createTaskCollection.ts";
 import type { TaskMutationFnName } from "./createTaskMutationFns.ts";
 
@@ -14,18 +14,24 @@ export const createTaskActions = ({
   collection,
   executor,
   tracker,
+  onRejected,
 }: {
   userId: string;
   collection: TaskCollection;
   executor: OfflineExecutor;
   tracker: SyncTracker;
+  onRejected: (change: ChangedTask) => void;
 }): TaskActions => {
   const mutate = (mutationFnName: TaskMutationFnName, run: () => void) => {
     const transaction = executor.createOfflineTransaction({ mutationFnName }).mutate(run);
-    tracker.add(transaction.id, toChangedTask(transaction.mutations));
-    // 送れなかった変更は、ライブラリが画面から取り消す
+    const change = toChangedTask(transaction.mutations);
+    tracker.add(transaction.id, change);
+    // 送れなかった変更は、ライブラリが画面から取り消すので知らせる。
+    // 担当でないタブでは 5xx や通信エラーでも、端末に保存できなかったときは送る前に取り消される
     void transaction.when("settled").catch(() => {
-      tracker.finish(transaction.id);
+      if (tracker.finish(transaction.id)) {
+        onRejected(change);
+      }
     });
   };
 

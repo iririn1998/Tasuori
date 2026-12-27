@@ -4,7 +4,7 @@ import {
   type OnlineDetector,
 } from "@tanstack/offline-transactions";
 import type { QueryClient } from "@tanstack/react-query";
-import { createSyncTracker } from "./createSyncTracker.ts";
+import { createSyncTracker, type ChangedTask } from "./createSyncTracker.ts";
 import { createTaskActions } from "./createTaskActions.ts";
 import { createTaskCollection, type TaskApi } from "./createTaskCollection.ts";
 import { createTaskMutationFns } from "./createTaskMutationFns.ts";
@@ -19,6 +19,7 @@ export type TaskSyncOptions = {
   api: TaskApi;
   queryClient: QueryClient;
   onlineDetector?: OnlineDetector;
+  onRejected?: (change: ChangedTask) => void;
 };
 
 // 1 つのチームのタスクを端末に写し、変更を送る。未送信の変更は、担当のタブだけが保存して送る
@@ -28,15 +29,23 @@ export const createTaskSync = ({
   api,
   queryClient,
   onlineDetector,
+  onRejected,
 }: TaskSyncOptions) => {
   const { collection, applySavedTasks } = createTaskCollection({ workspaceId, api, queryClient });
   const tracker = createSyncTracker();
   const discardedIds = new Set<string>();
+  let disposed = false;
+  const notifyRejected = (change: ChangedTask) => {
+    if (!disposed) {
+      onRejected?.(change);
+    }
+  };
   const executor = startOfflineExecutor({
     collections: { tasks: collection },
     mutationFns: trackMutationFns(createTaskMutationFns({ workspaceId, api, applySavedTasks }), {
       tracker,
       discardedIds,
+      onRejected: notifyRejected,
     }),
     storage: new IndexedDBAdapter(outboxName(userId, workspaceId)),
     leaderElection: new OutboxLeaderElection(outboxName(userId, workspaceId)),
@@ -57,7 +66,13 @@ export const createTaskSync = ({
     collection,
     executor,
     tracker,
-    actions: createTaskActions({ userId, collection, executor, tracker }),
+    actions: createTaskActions({
+      userId,
+      collection,
+      executor,
+      tracker,
+      onRejected: notifyRejected,
+    }),
     // 一度開いたチームのタスクは、ログインしている間は手元に残し、取り直し続ける
     open: () => {
       keepLoaded ??= collection.subscribeChanges(() => {});
@@ -73,6 +88,7 @@ export const createTaskSync = ({
       }
     },
     dispose: () => {
+      disposed = true;
       keepLoaded?.unsubscribe();
       executor.dispose();
       void collection.cleanup();

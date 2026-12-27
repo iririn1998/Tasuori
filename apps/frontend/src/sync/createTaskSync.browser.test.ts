@@ -3,6 +3,7 @@ import { QueryClient } from "@tanstack/react-query";
 import { afterEach, describe, expect, it } from "vitest";
 import { ApiError } from "@/api/requestApi.ts";
 import type { NewTask, SavedTask, TaskUpdate } from "@/api/tasks.ts";
+import type { ChangedTask } from "./createSyncTracker.ts";
 import type { TaskApi } from "./createTaskCollection.ts";
 import { createTaskSync } from "./createTaskSync.ts";
 
@@ -146,7 +147,14 @@ const openTab = async (
   const onlineDetector = new ManualOnlineDetector();
   onlineDetector.setOnline(online);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  const sync = createTaskSync({ ...account, api: server.api, queryClient, onlineDetector });
+  const rejected: ChangedTask[] = [];
+  const sync = createTaskSync({
+    ...account,
+    api: server.api,
+    queryClient,
+    onlineDetector,
+    onRejected: (change) => rejected.push(change),
+  });
   if (open) {
     await sync.open().preload();
   }
@@ -154,6 +162,7 @@ const openTab = async (
   const tab = {
     sync,
     onlineDetector,
+    rejected,
     titles: () => sync.collection.toArray.map(({ title }) => title).toSorted(),
     close: () => {
       sync.dispose();
@@ -237,6 +246,7 @@ describe("createTaskSync", () => {
     expect(server.requests).toHaveLength(3);
     expect(unsentTitles(tab)).toEqual([]);
     expect(tab.sync.tracker.getSnapshot().failed).toBeNull();
+    expect(tab.rejected).toEqual([]);
   });
 
   it("送れない変更を残したまま全件を取り直しても、画面から消えない", async () => {
@@ -308,7 +318,27 @@ describe("createTaskSync", () => {
     await expect.poll(() => tab.titles()).toEqual([]);
     expect(server.requests).toEqual(["POST 断られる"]);
     expect(tab.sync.executor.getPendingCount()).toBe(0);
+    expect(tab.rejected.map(({ type, title }) => [type, title])).toEqual([["insert", "断られる"]]);
     expect(unsentTitles(tab)).toEqual([]);
+  });
+
+  it("前回から残っていた変更がサーバーに断られたら、画面から取り消して知らせる", async () => {
+    const server = createFakeServer();
+    const account = newAccount();
+    const first = await openTab(server, account);
+    await expect.poll(() => isLeader(first)).toBe(true);
+    first.onlineDetector.setOnline(false);
+    first.sync.actions.addTask({ title: "断られる", parentTaskId: null });
+    await expect.poll(() => first.sync.executor.getPendingCount()).toBe(1);
+    first.close();
+    server.state.failure = new ApiError(400);
+
+    const reopened = await openTab(server, account);
+
+    await expect.poll(() => reopened.rejected.map(({ title }) => title)).toEqual(["断られる"]);
+    expect(reopened.titles()).toEqual([]);
+    expect(unsentTitles(reopened)).toEqual([]);
+    expect(first.rejected).toEqual([]);
   });
 
   it("401 の変更は、画面に残して送り直す", async () => {
@@ -323,6 +353,7 @@ describe("createTaskSync", () => {
     server.state.failure = null;
 
     await expect.poll(() => server.rows.size, RETRY_TIMEOUT).toBe(1);
+    expect(tab.rejected).toEqual([]);
   });
 
   it("削除すると、削除した行を消し、最上位へ移した子を取り込む", async () => {
@@ -383,6 +414,7 @@ describe("createTaskSync", () => {
 
       await expect.poll(() => server.requests).toEqual(["POST 送れない"]);
       await expect.poll(() => second.titles()).toEqual([]);
+      expect(second.rejected.map(({ title }) => title)).toEqual(["送れない"]);
       expect(unsentTitles(second)).toEqual([]);
     });
   });

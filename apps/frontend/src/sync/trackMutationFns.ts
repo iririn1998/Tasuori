@@ -1,21 +1,23 @@
 import { NonRetriableError, type OfflineConfig } from "@tanstack/offline-transactions";
 import { mapValues } from "es-toolkit";
-import type { SyncTracker } from "./createSyncTracker.ts";
+import type { ChangedTask, SyncTracker } from "./createSyncTracker.ts";
 import { toChangedTask } from "./createSyncTracker.ts";
 import { isRejected } from "./isRejected.ts";
 import { isServerError } from "./isServerError.ts";
 
 type MutationFns = OfflineConfig["mutationFns"];
 
-// 送った結果を記録する
+// 送った結果を記録する。前回から残っていた変更も、断られたら知らせる
 export const trackMutationFns = <T extends MutationFns>(
   mutationFns: T,
   {
     tracker,
     discardedIds,
+    onRejected,
   }: {
     tracker: SyncTracker;
     discardedIds: Set<string>;
+    onRejected: (change: ChangedTask) => void;
   },
 ) =>
   mapValues(mutationFns, (mutationFn): MutationFns[string] => async (params) => {
@@ -30,7 +32,9 @@ export const trackMutationFns = <T extends MutationFns>(
       tracker.finish(id);
     } catch (error) {
       if (isRejected(error)) {
-        tracker.finish(id);
+        if (tracker.finish(id)) {
+          onRejected(change);
+        }
       } else if (isServerError(error)) {
         tracker.fail(id, change);
       }
