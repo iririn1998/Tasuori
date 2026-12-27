@@ -37,6 +37,7 @@ export const Default = meta.story({
 
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
-    await expect(canvas.getByRole("button", { name: "絞り込み" })).toHaveFocus();
+    // フォーカスは、閉じた後の次の描画でボタンに戻る
+    await waitFor(() => expect(canvas.getByRole("button", { name: "絞り込み" })).toHaveFocus());
   },
 });
