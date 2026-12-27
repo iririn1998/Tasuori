@@ -20,6 +20,7 @@ sb.mock(import("@clerk/react"));
 sb.mock(import("../src/api/workspaces.ts"), { spy: true });
 sb.mock(import("../src/api/tasks.ts"), { spy: true });
 sb.mock(import("../src/api/members.ts"), { spy: true });
+sb.mock(import("../src/api/invitations.ts"), { spy: true });
 sb.mock(import("../src/pages/TeamSettingsPage/api/invitations.ts"), { spy: true });
 sb.mock(import("../src/pages/NewTeamPage/api/createWorkspace.ts"), { spy: true });
 sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
