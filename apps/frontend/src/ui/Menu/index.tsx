@@ -14,12 +14,13 @@ import styles from "./index.module.css";
 type MenuProps = Omit<AriaMenuProps<object>, "children" | "className" | "style"> & {
   // Menu.Trigger を渡す
   trigger: ReactNode;
+  onOpenChange?: (isOpen: boolean) => void;
   children: ReactNode;
 };
 
-export const Menu = ({ trigger, children, ...props }: MenuProps) => {
+export const Menu = ({ trigger, onOpenChange, children, ...props }: MenuProps) => {
   return (
-    <MenuTrigger>
+    <MenuTrigger onOpenChange={onOpenChange}>
       {trigger}
       <Popover placement="bottom start" className={styles["menu-popover"]}>
         <AriaMenu {...props} className={styles.list}>

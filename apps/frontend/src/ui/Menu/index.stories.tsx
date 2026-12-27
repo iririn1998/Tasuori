@@ -5,11 +5,13 @@ import { Menu } from "./index.tsx";
 
 const handleSelect = fn();
 const handleCreate = fn();
+const handleOpenChange = fn();
 
 const meta = preview.meta({
   component: Menu,
   args: {
     trigger: <Menu.Trigger>制作チーム</Menu.Trigger>,
+    onOpenChange: handleOpenChange,
     children: [
       <Menu.Section
         key="teams"
@@ -33,6 +35,7 @@ const meta = preview.meta({
   beforeEach: () => {
     handleSelect.mockClear();
     handleCreate.mockClear();
+    handleOpenChange.mockClear();
   },
 });
 
@@ -68,5 +71,15 @@ export const Keyboard = meta.story({
     await expect(handleCreate).toHaveBeenCalledOnce();
     // フォーカスは、閉じた後の次の描画でボタンに戻る
     await waitFor(() => expect(canvas.getByRole("button", { name: "制作チーム" })).toHaveFocus());
+  },
+});
+
+export const OpenChange = meta.story({
+  name: "開いたときと閉じたときに、呼び出し側へ伝える",
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "制作チーム" }));
+    await expect(handleOpenChange).toHaveBeenLastCalledWith(true);
+    await userEvent.keyboard("{Escape}");
+    await expect(handleOpenChange).toHaveBeenLastCalledWith(false);
   },
 });
