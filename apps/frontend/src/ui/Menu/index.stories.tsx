@@ -1,5 +1,5 @@
 import { PlusIcon } from "lucide-react";
-import { expect, fn, screen } from "storybook/test";
+import { expect, fn, screen, waitFor } from "storybook/test";
 import preview from "../../../.storybook/preview.tsx";
 import { Menu } from "./index.tsx";
 
@@ -66,6 +66,7 @@ export const Keyboard = meta.story({
     await expect(await screen.findByRole("menuitem", { name: "チームを作成" })).toHaveFocus();
     await userEvent.keyboard("{Enter}");
     await expect(handleCreate).toHaveBeenCalledOnce();
-    await expect(canvas.getByRole("button", { name: "制作チーム" })).toHaveFocus();
+    // フォーカスは、閉じた後の次の描画でボタンに戻る
+    await waitFor(() => expect(canvas.getByRole("button", { name: "制作チーム" })).toHaveFocus());
   },
 });
