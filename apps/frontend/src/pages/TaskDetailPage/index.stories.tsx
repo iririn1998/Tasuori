@@ -177,7 +177,7 @@ export const EditTitle = meta.story({
 });
 
 export const EditEstimate = meta.story({
-  name: "工数は 0.5 か 1 以上の整数だけを保存し、空なら未設定にする",
+  name: "工数は 0.5 か 1〜999 の整数だけを保存し、空なら未設定にする",
   play: async ({ args, canvas, userEvent }) => {
     const { updateTask } = args.actions;
     const estimate = await canvas.findByRole("textbox", { name: "工数（人日）" });
@@ -185,7 +185,7 @@ export const EditEstimate = meta.story({
     await userEvent.type(estimate, "1.5");
     await userEvent.tab();
     await expect(
-      await canvas.findByText("0.5 または 1 以上の整数で入力してください。"),
+      await canvas.findByText("0.5 または 1〜999 の整数で入力してください。"),
     ).toBeVisible();
     await expect(updateTask).not.toHaveBeenCalled();
 
