@@ -96,7 +96,11 @@ const meta = preview.meta({
     mocked(useSignIn).mockReturnValue({ signIn: {} } as SignInValue);
     mocked(fetchWorkspaces).mockResolvedValue([team]);
     mocked(fetchTasks).mockResolvedValue([]);
-    mocked(fetchMembers).mockResolvedValue([]);
+    mocked(fetchMembers).mockResolvedValue({
+      members: [],
+      invitations: [],
+      seats: { used: 0, limit: 10 },
+    });
     localStorage.clear();
     // 前のストーリーで差し替えた戻り値を残さない
     mocked(useWorkspace).mockReset();
