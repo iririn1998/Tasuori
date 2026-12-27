@@ -141,9 +141,10 @@ const newAccount = () => ({ userId: crypto.randomUUID(), workspaceId: crypto.ran
 const openTab = async (
   server: FakeServer,
   account: { userId: string; workspaceId: string },
-  { open = true } = {},
+  { open = true, online = true } = {},
 ) => {
   const onlineDetector = new ManualOnlineDetector();
+  onlineDetector.setOnline(online);
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const sync = createTaskSync({ ...account, api: server.api, queryClient, onlineDetector });
   if (open) {
@@ -163,7 +164,12 @@ const openTab = async (
   return tab;
 };
 
-const isLeader = (tab: Awaited<ReturnType<typeof openTab>>) => tab.sync.executor.isOfflineEnabled;
+type Tab = Awaited<ReturnType<typeof openTab>>;
+
+const isLeader = (tab: Tab) => tab.sync.executor.isOfflineEnabled;
+
+const unsentTitles = (tab: Tab) =>
+  [...tab.sync.tracker.getSnapshot().unsent.values()].map(({ title }) => title);
 
 describe("createTaskSync", () => {
   it("オフラインで作った親子は、開き直すと画面に戻り、親、子の順に送られる", async () => {
@@ -189,6 +195,48 @@ describe("createTaskSync", () => {
       )
       .toEqual(["TSK-1", "TSK-2"]);
     expect(reopened.sync.collection.get(parent.id)?.title).toBe("親");
+  });
+
+  it("未送信の変更を数え、送れたら数えない。開き直したときは、残っている変更も数える", async () => {
+    const server = createFakeServer();
+    const account = newAccount();
+    const first = await openTab(server, account);
+    await expect.poll(() => isLeader(first)).toBe(true);
+    first.onlineDetector.setOnline(false);
+
+    first.sync.actions.addTask({ title: "未送信", parentTaskId: null });
+    expect(unsentTitles(first)).toEqual(["未送信"]);
+    await expect.poll(() => first.sync.executor.getPendingCount()).toBe(1);
+    first.close();
+    const reopened = await openTab(server, account, { online: false });
+
+    await expect.poll(() => unsentTitles(reopened)).toEqual(["未送信"]);
+    reopened.onlineDetector.setOnline(true);
+    await expect.poll(() => unsentTitles(reopened)).toEqual([]);
+    expect(server.rows.size).toBe(1);
+  });
+
+  it("5xx が 3 回続くと送れずにいる変更として出し、破棄すると送らずに画面から取り消す", async () => {
+    const server = createFakeServer();
+    const tab = await openTab(server, newAccount());
+    await expect.poll(() => isLeader(tab)).toBe(true);
+    server.state.failure = new ApiError(503);
+
+    tab.sync.actions.addTask({ title: "送れない", parentTaskId: null });
+    for (const count of [1, 2]) {
+      await expect.poll(() => server.requests.length, RETRY_TIMEOUT).toBe(count);
+      expect(tab.sync.tracker.getSnapshot().failed).toBeNull();
+      // 失敗を記録し終えてから、待たずに送り直す
+      await sleep(20);
+      tab.sync.retry();
+    }
+    await expect.poll(() => tab.sync.tracker.getSnapshot().failed?.title).toBe("送れない");
+    tab.sync.discard();
+
+    await expect.poll(() => tab.titles()).toEqual([]);
+    expect(server.requests).toHaveLength(3);
+    expect(unsentTitles(tab)).toEqual([]);
+    expect(tab.sync.tracker.getSnapshot().failed).toBeNull();
   });
 
   it("送れない変更を残したまま全件を取り直しても、画面から消えない", async () => {
@@ -260,6 +308,7 @@ describe("createTaskSync", () => {
     await expect.poll(() => tab.titles()).toEqual([]);
     expect(server.requests).toEqual(["POST 断られる"]);
     expect(tab.sync.executor.getPendingCount()).toBe(0);
+    expect(unsentTitles(tab)).toEqual([]);
   });
 
   it("401 の変更は、画面に残して送り直す", async () => {
@@ -312,10 +361,12 @@ describe("createTaskSync", () => {
       first.sync.actions.addTask({ title: "未送信", parentTaskId: null });
       await expect.poll(() => first.sync.executor.getPendingCount()).toBe(1);
       expect(isLeader(second)).toBe(false);
+      expect(second.sync.tracker.getSnapshot().isLeader).toBe(false);
       expect(second.titles()).toEqual([]);
+      expect(unsentTitles(second)).toEqual([]);
       first.close();
 
-      await expect.poll(() => isLeader(second)).toBe(true);
+      await expect.poll(() => second.sync.tracker.getSnapshot().isLeader).toBe(true);
       await expect.poll(() => server.rows.size).toBe(1);
       await expect.poll(() => second.titles()).toEqual(["未送信"]);
     });
@@ -332,6 +383,7 @@ describe("createTaskSync", () => {
 
       await expect.poll(() => server.requests).toEqual(["POST 送れない"]);
       await expect.poll(() => second.titles()).toEqual([]);
+      expect(unsentTitles(second)).toEqual([]);
     });
   });
 

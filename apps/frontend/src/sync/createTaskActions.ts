@@ -4,6 +4,7 @@ import { generateKeyBetween } from "fractional-indexing";
 import { v7 as uuidv7 } from "uuid";
 import type { TaskChanges } from "@/schema/taskSchema.ts";
 import type { TaskActions } from "@/types/workspace.ts";
+import { toChangedTask, type SyncTracker } from "./createSyncTracker.ts";
 import type { TaskCollection } from "./createTaskCollection.ts";
 import type { TaskMutationFnName } from "./createTaskMutationFns.ts";
 
@@ -12,18 +13,20 @@ export const createTaskActions = ({
   userId,
   collection,
   executor,
+  tracker,
 }: {
   userId: string;
   collection: TaskCollection;
   executor: OfflineExecutor;
+  tracker: SyncTracker;
 }): TaskActions => {
   const mutate = (mutationFnName: TaskMutationFnName, run: () => void) => {
-    const transaction = executor.createOfflineTransaction({ mutationFnName });
+    const transaction = executor.createOfflineTransaction({ mutationFnName }).mutate(run);
+    tracker.add(transaction.id, toChangedTask(transaction.mutations));
     // 送れなかった変更は、ライブラリが画面から取り消す
-    void transaction
-      .mutate(run)
-      .when("settled")
-      .catch(() => {});
+    void transaction.when("settled").catch(() => {
+      tracker.finish(transaction.id);
+    });
   };
 
   return {

@@ -4,12 +4,14 @@ import {
   type OnlineDetector,
 } from "@tanstack/offline-transactions";
 import type { QueryClient } from "@tanstack/react-query";
+import { createSyncTracker } from "./createSyncTracker.ts";
 import { createTaskActions } from "./createTaskActions.ts";
 import { createTaskCollection, type TaskApi } from "./createTaskCollection.ts";
 import { createTaskMutationFns } from "./createTaskMutationFns.ts";
 import { isRejected } from "./isRejected.ts";
 import { OutboxLeaderElection } from "./OutboxLeaderElection.ts";
 import { outboxName } from "./outbox.ts";
+import { trackMutationFns } from "./trackMutationFns.ts";
 
 export type TaskSyncOptions = {
   userId: string;
@@ -28,24 +30,47 @@ export const createTaskSync = ({
   onlineDetector,
 }: TaskSyncOptions) => {
   const { collection, applySavedTasks } = createTaskCollection({ workspaceId, api, queryClient });
+  const tracker = createSyncTracker();
+  const discardedIds = new Set<string>();
   const executor = startOfflineExecutor({
     collections: { tasks: collection },
-    mutationFns: createTaskMutationFns({ workspaceId, api, applySavedTasks }),
+    mutationFns: trackMutationFns(createTaskMutationFns({ workspaceId, api, applySavedTasks }), {
+      tracker,
+      discardedIds,
+    }),
     storage: new IndexedDBAdapter(outboxName(userId, workspaceId)),
     leaderElection: new OutboxLeaderElection(outboxName(userId, workspaceId)),
     shouldRetry: (error) => !isRejected(error),
     onlineDetector,
+    // 担当になったら、前のタブや前回から残っている変更も数える
+    onLeadershipChange: (isLeader) => {
+      tracker.setLeader(isLeader);
+      if (isLeader) {
+        void executor.peekOutbox().then(tracker.addOutbox);
+      }
+    },
   });
   let keepLoaded: { unsubscribe: () => void } | undefined;
+  const retry = () => executor.getOnlineDetector().notifyOnline();
 
   return {
     collection,
     executor,
-    actions: createTaskActions({ userId, collection, executor }),
+    tracker,
+    actions: createTaskActions({ userId, collection, executor, tracker }),
     // 一度開いたチームのタスクは、ログインしている間は手元に残し、取り直し続ける
     open: () => {
       keepLoaded ??= collection.subscribeChanges(() => {});
       return collection;
+    },
+    retry,
+    // 送れずにいる変更を、送らずに取り消す
+    discard: () => {
+      const { failed } = tracker.getSnapshot();
+      if (failed) {
+        discardedIds.add(failed.transactionId);
+        retry();
+      }
     },
     dispose: () => {
       keepLoaded?.unsubscribe();
