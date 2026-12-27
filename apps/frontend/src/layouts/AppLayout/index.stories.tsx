@@ -119,6 +119,22 @@ export const DismissedInvitations = meta.story({
   },
 });
 
+export const RefreshInvitations = meta.story({
+  name: "チームの切り替えを開くと、届いた招待を取り直す",
+  play: async ({ canvas, userEvent }) => {
+    const switcher = await canvas.findByRole("button", { name: "チームを選択" });
+    await waitFor(() => expect(fetchInvitations).toHaveBeenCalled());
+    await expect(canvas.queryByRole("link", { name: /届いた招待/ })).not.toBeInTheDocument();
+
+    mocked(fetchInvitations).mockResolvedValue([createReceivedInvitation(1)]);
+    await userEvent.click(switcher);
+    // メニューを開いている間、外側は支援技術から隠れる
+    await expect(
+      await canvas.findByRole("link", { name: "届いた招待（1 件）", hidden: true }),
+    ).toBeVisible();
+  },
+});
+
 export const LongNicknameAndEmail = meta.story({
   name: "ユーザー名とメールアドレスが長くても、ログアウトボタンがはみ出さない",
   beforeEach: () => {

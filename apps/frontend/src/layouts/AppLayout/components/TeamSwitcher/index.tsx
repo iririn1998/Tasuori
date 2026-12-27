@@ -1,6 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 import { PlusIcon } from "lucide-react";
+import { invitationsQuery } from "@/api/invitationsQuery.ts";
 import type { WorkspaceSummary } from "@/api/workspaces.ts";
+import { queryClient } from "@/queryClient.ts";
 import { Menu } from "@/ui/Menu/index.tsx";
 
 type TeamSwitcherProps = {
@@ -13,7 +15,15 @@ export const TeamSwitcher = ({ workspaces, current }: TeamSwitcherProps) => {
   const navigate = useNavigate();
 
   return (
-    <Menu trigger={<Menu.Trigger>{current?.name ?? "チームを選択"}</Menu.Trigger>}>
+    <Menu
+      trigger={<Menu.Trigger>{current?.name ?? "チームを選択"}</Menu.Trigger>}
+      onOpenChange={(isOpen) => {
+        // 「招待した」と連絡を受けた人が、開いたままのタブでも招待に気づけるようにする
+        if (isOpen) {
+          void queryClient.invalidateQueries({ queryKey: invitationsQuery.queryKey });
+        }
+      }}
+    >
       {workspaces.length > 0 && (
         <>
           <Menu.Section
