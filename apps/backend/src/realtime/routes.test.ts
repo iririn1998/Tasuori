@@ -1,5 +1,6 @@
 import { once } from "node:events";
 import type { AddressInfo } from "node:net";
+import { createClerkClient } from "@clerk/backend";
 import { serve } from "@hono/node-server";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -8,6 +9,8 @@ import { createTestApp } from "../testing/app.ts";
 import { createSessionToken, JWT_TEMPLATE_CATEGORY, TEST_APP_ORIGIN } from "../testing/session.ts";
 import { createHub } from "./hub.ts";
 import { createWebSocketServer } from "./server.ts";
+
+vi.mock("@clerk/backend", { spy: true });
 
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
@@ -20,6 +23,9 @@ const server = serve({
   websocket: { server: webSocketServer },
 });
 await once(server, "listening");
+const clerkClient = vi.mocked(createClerkClient).mock.results[0].value as ReturnType<
+  typeof createClerkClient
+>;
 
 const open = (options: ClientOptions = {}) => {
   const { port } = server.address() as AddressInfo;
@@ -144,6 +150,30 @@ describe("ログインの確認", () => {
     vi.advanceTimersByTime(1);
 
     expect(await client.closed).toBe(4401);
+  });
+
+  it("古いトークンの確認が後から終わっても、新しいトークンでつながったままにする", async () => {
+    const { authenticateRequest } = clerkClient;
+    let finishOld = () => {};
+    const verify = vi
+      .spyOn(clerkClient, "authenticateRequest")
+      .mockImplementationOnce(async (...args) => {
+        await new Promise<void>((resolve) => {
+          finishOld = resolve;
+        });
+        return authenticateRequest(...args);
+      });
+    const client = await connect();
+
+    client.auth("expired");
+    client.auth(createSessionToken("user_me"));
+    await once(client.socket, "message");
+    finishOld();
+    await verify.mock.results[0].value;
+    await flush(client);
+
+    expect(client.socket.readyState).toBe(WebSocket.OPEN);
+    expect(client.messages).toEqual([{ type: "ready" }]);
   });
 
   it("確かめている間に切れたら、通知の相手に加えない", async () => {

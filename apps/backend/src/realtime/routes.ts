@@ -55,6 +55,7 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
 
   const createConnection = () => {
     let userId: string | undefined;
+    let latestAuthId = 0;
     let authTimer: NodeJS.Timeout | undefined;
     let pingTimer: NodeJS.Timeout | undefined;
     let removeFromHub = () => {};
@@ -65,9 +66,11 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
     };
 
     const authenticate = async (ws: Connection, token: string) => {
+      latestAuthId += 1;
+      const authId = latestAuthId;
       const verifiedId = await verifyToken(token);
-      // 確かめている間に切れた
-      if (ws.readyState !== WebSocket.OPEN) {
+      // 確かめている間に、切れたか、次のトークンが届いた
+      if (ws.readyState !== WebSocket.OPEN || authId !== latestAuthId) {
         return;
       }
       if (!verifiedId || (userId && verifiedId !== userId)) {
