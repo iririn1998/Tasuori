@@ -1,3 +1,4 @@
+import { onTestFinished } from "vitest";
 import type { Hub } from "../realtime/hub.ts";
 import type { ServerMessage } from "../realtime/messages.ts";
 
@@ -6,7 +7,9 @@ export const recordMessages = (hub: Hub, userIds: string[]) =>
   Object.fromEntries(
     userIds.map((userId) => {
       const messages: ServerMessage[] = [];
-      hub.add(userId, { send: (data) => messages.push(JSON.parse(data) as ServerMessage) });
+      onTestFinished(
+        hub.add(userId, { send: (data) => messages.push(JSON.parse(data) as ServerMessage) }),
+      );
       return [userId, messages];
     }),
   );
