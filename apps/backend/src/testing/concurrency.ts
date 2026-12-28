@@ -11,6 +11,15 @@ const countLockWaiters = async (db: Database) => {
   return waiting;
 };
 
+export const waitForLockWaiters = async (db: Database, waiters: number) => {
+  await vi.waitFor(
+    async () => {
+      expect(await countLockWaiters(db)).toBe(waiters);
+    },
+    { timeout: 5000 },
+  );
+};
+
 // table への書き込みを止めたまま run を動かし、waiters 個の処理がロック待ちになってから止めるのをやめる。
 // 書き込みの直前まで同時に進めて、件数の確認と書き込みの間に割り込まれても上限を超えないかを確かめる
 export const runWithWritesBlocked = async <T>(
@@ -35,12 +44,7 @@ export const runWithWritesBlocked = async <T>(
   await locked;
   const result = run();
   try {
-    await vi.waitFor(
-      async () => {
-        expect(await countLockWaiters(db)).toBe(waiters);
-      },
-      { timeout: 5000 },
-    );
+    await waitForLockWaiters(db, waiters);
   } finally {
     // 待ちきれずに失敗しても、ロックを残さない（残すとテスト後の片付けが止まる）
     release();
