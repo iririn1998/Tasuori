@@ -7,6 +7,7 @@ import { lockUser } from "../db/locks.ts";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
 import { workspaceInvitationRoutes } from "../invitations/workspaceRoutes.ts";
 import { memberRoutes } from "../members/routes.ts";
+import type { Notifier } from "../realtime/notifier.ts";
 import type { UserDirectory } from "../users/directory.ts";
 import { rateLimit, type RateLimiter } from "../rateLimit.ts";
 import { taskRoutes } from "../tasks/routes.ts";
@@ -24,12 +25,19 @@ const workspaceColumns = {
 type Dependencies = {
   db: Database;
   users: UserDirectory;
+  notifier: Notifier;
   invitationEmailKey: Buffer;
   rateLimiters: { workspaceCreation: RateLimiter; invitation: RateLimiter };
 };
 
 // URL のチーム ID のチームに所属している人だけが使えるルート
-const workspaceScopedRoutes = ({ db, users, invitationEmailKey, rateLimiters }: Dependencies) =>
+const workspaceScopedRoutes = ({
+  db,
+  users,
+  notifier,
+  invitationEmailKey,
+  rateLimiters,
+}: Dependencies) =>
   new Hono<UserEnv>()
     .use(requireMembership(db))
     .patch("/", sValidator("json", workspaceUpdateSchema, rejectInvalidInput), async (c) => {
@@ -57,7 +65,7 @@ const workspaceScopedRoutes = ({ db, users, invitationEmailKey, rateLimiters }: 
       return c.body(null, 204);
     })
     .route("/members", memberRoutes({ db, users }))
-    .route("/tasks", taskRoutes({ db }))
+    .route("/tasks", taskRoutes({ db, notifier }))
     .route(
       "/invitations",
       workspaceInvitationRoutes({

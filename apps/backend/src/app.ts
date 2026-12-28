@@ -6,6 +6,7 @@ import type { Database } from "./db/client.ts";
 import { invitationRoutes } from "./invitations/routes.ts";
 import type { RateLimiter } from "./rateLimit.ts";
 import type { Hub } from "./realtime/hub.ts";
+import { createNotifier } from "./realtime/notifier.ts";
 import { realtimeRoutes } from "./realtime/routes.ts";
 import type { UserDirectory } from "./users/directory.ts";
 import { workspaceRoutes } from "./workspaces/routes.ts";
@@ -21,6 +22,8 @@ export type AppDependencies = {
 };
 
 export const createApp = ({ appOrigin, clerk, hub, ...dependencies }: AppDependencies) => {
+  const notifier = createNotifier({ db: dependencies.db, hub });
+
   return (
     new Hono()
       .basePath("/api")
@@ -30,7 +33,7 @@ export const createApp = ({ appOrigin, clerk, hub, ...dependencies }: AppDepende
       .use(clerkMiddleware({ ...clerk, authorizedParties: [appOrigin] }))
       .use(requireUser)
       .get("/me", (c) => c.json({ userId: c.var.userId }))
-      .route("/workspaces", workspaceRoutes(dependencies))
+      .route("/workspaces", workspaceRoutes({ ...dependencies, notifier }))
       .route("/invitations", invitationRoutes(dependencies))
       .notFound((c) => c.json({ error: "Not Found" }, 404))
       .onError((error, c) => {

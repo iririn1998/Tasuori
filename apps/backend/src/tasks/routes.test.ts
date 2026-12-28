@@ -1,12 +1,15 @@
 import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { tasks, workspaceMembers, workspaces } from "../db/schema.ts";
+import { createHub } from "../realtime/hub.ts";
 import { createTestApp, requestAs } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
+import { recordMessages } from "../testing/realtime.ts";
 
 const db = useTestDatabase();
-const app = createTestApp(db);
+const hub = createHub();
+const app = createTestApp(db, { hub });
 
 const HOUR = 60 * 60 * 1000;
 const EDITED_AT = "2026-12-01T00:00:00.000Z";
@@ -554,5 +557,52 @@ describe("DELETE /api/workspaces/:workspaceId/tasks/:taskId", () => {
 
     expect(res.status).toBe(404);
     expect((await taskOf(task.id)).deletedAt).toBeNull();
+  });
+});
+
+describe("変更の通知", () => {
+  it("作成・更新・削除を、チームのメンバーだけに知らせる", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    await createWorkspace(["user_outside"]);
+    const received = recordMessages(hub, ["user_me", "user_other", "user_outside"]);
+    const changed = { type: "changed", workspaceId, target: "tasks" };
+
+    const task = await createTask(workspaceId);
+    expect(received).toEqual({ user_me: [changed], user_other: [changed], user_outside: [] });
+    await update("user_me", workspaceId, task.id, { title: "変更", updatedAt: LATER });
+    expect(received.user_other).toEqual([changed, changed]);
+    await remove("user_me", workspaceId, task.id);
+
+    expect(received).toEqual({
+      user_me: [changed, changed, changed],
+      user_other: [changed, changed, changed],
+      user_outside: [],
+    });
+  });
+
+  it("作成済みのタスクの再送と、削除済みのタスクの更新・削除では知らせない", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const existing = await insertTask(workspaceId);
+    const deleted = await insertTask(workspaceId, { deletedAt: new Date(LATER) });
+    const received = recordMessages(hub, ["user_me", "user_other"]);
+
+    expect((await create("user_me", workspaceId, { id: existing.id })).status).toBe(200);
+    const body = { title: "変更", updatedAt: LATER };
+    expect((await update("user_me", workspaceId, deleted.id, body)).status).toBe(200);
+    expect((await remove("user_me", workspaceId, deleted.id)).status).toBe(200);
+
+    expect(received).toEqual({ user_me: [], user_other: [] });
+  });
+
+  it("断った変更では知らせない", async () => {
+    const workspaceId = await createWorkspace(["user_other"]);
+    const task = await insertTask(workspaceId);
+    const received = recordMessages(hub, ["user_other"]);
+
+    const body = { title: "変更", updatedAt: LATER };
+    expect((await update("user_me", workspaceId, task.id, body)).status).toBe(404);
+    expect((await remove("user_other", workspaceId, crypto.randomUUID())).status).toBe(404);
+
+    expect(received).toEqual({ user_other: [] });
   });
 });

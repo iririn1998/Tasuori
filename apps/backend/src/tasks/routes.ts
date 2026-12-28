@@ -5,6 +5,7 @@ import * as v from "valibot";
 import type { Database, Transaction } from "../db/client.ts";
 import { lockWorkspace } from "../db/locks.ts";
 import { tasks, workspaces } from "../db/schema.ts";
+import type { Notifier } from "../realtime/notifier.ts";
 import { rejectInvalidInput, uuidSchema } from "../validation.ts";
 import { memberIdsOf } from "../workspaces/memberIds.ts";
 import type { MemberEnv } from "../workspaces/requireMembership.ts";
@@ -67,7 +68,7 @@ const placeUnder = async (tx: Transaction, workspaceId: string, parentTaskId: st
   return parentDepth < MAX_TASK_DEPTH ? parent.id : "INVALID";
 };
 
-export const taskRoutes = ({ db }: { db: Database }) =>
+export const taskRoutes = ({ db, notifier }: { db: Database; notifier: Notifier }) =>
   new Hono<MemberEnv>()
     .get("/", async (c) => {
       const rows = await db
@@ -131,6 +132,9 @@ export const taskRoutes = ({ db }: { db: Database }) =>
       if (result === "INVALID") {
         return c.json({ error: "Bad Request" }, 400);
       }
+      if (result.created) {
+        await notifier.notifyMembers(workspaceId, "tasks");
+      }
       return c.json({ tasks: [toTask(result.task)] }, result.created ? 201 : 200);
     })
     // 項目ごとに、後から届いた変更を残す。更新日時は戻さず、進んだときだけ更新者を変える
@@ -141,7 +145,7 @@ export const taskRoutes = ({ db }: { db: Database }) =>
         return c.json({ error: "Not Found" }, 404);
       }
       const { updatedAt, ...changes } = c.req.valid("json");
-      const task = await db.transaction(async (tx) => {
+      const result = await db.transaction(async (tx) => {
         await lockWorkspace(tx, workspaceId);
         const memberIds = await memberIdsOf(tx, workspaceId);
         if (!memberIds.includes(userId)) {
@@ -149,12 +153,12 @@ export const taskRoutes = ({ db }: { db: Database }) =>
         }
         const current = await findTask(tx, workspaceId, taskId);
         if (!current || current.deletedAt) {
-          return current;
+          return current && { task: current, updated: false };
         }
         const assigneeId =
           changes.assigneeId && !memberIds.includes(changes.assigneeId) ? null : changes.assigneeId;
         const editedAt = notAfterNow(updatedAt);
-        const [updated] = await tx
+        const [task] = await tx
           .update(tasks)
           .set({
             ...changes,
@@ -164,12 +168,15 @@ export const taskRoutes = ({ db }: { db: Database }) =>
           })
           .where(eq(tasks.id, taskId))
           .returning(taskColumns);
-        return updated;
+        return { task, updated: true };
       });
-      if (!task) {
+      if (!result) {
         return c.json({ error: "Not Found" }, 404);
       }
-      return c.json({ tasks: [toTask(task)] });
+      if (result.updated) {
+        await notifier.notifyMembers(workspaceId, "tasks");
+      }
+      return c.json({ tasks: [toTask(result.task)] });
     })
     // 論理削除し、直下の子を最上位へ移す。孫は子の下に残る（仕様書 03）
     .delete("/:taskId", async (c) => {
@@ -178,16 +185,16 @@ export const taskRoutes = ({ db }: { db: Database }) =>
       if (!v.is(uuidSchema, taskId)) {
         return c.json({ error: "Not Found" }, 404);
       }
-      const changed = await db.transaction(async (tx) => {
+      const result = await db.transaction(async (tx) => {
         await lockWorkspace(tx, workspaceId);
         if (!(await memberIdsOf(tx, workspaceId)).includes(userId)) {
           return undefined;
         }
         const current = await findTask(tx, workspaceId, taskId);
         if (!current || current.deletedAt) {
-          return current && [current];
+          return current && { tasks: [current], deleted: false };
         }
-        const [deleted] = await tx
+        const [task] = await tx
           .update(tasks)
           .set({ deletedAt: sql`now()` })
           .where(eq(tasks.id, taskId))
@@ -197,10 +204,13 @@ export const taskRoutes = ({ db }: { db: Database }) =>
           .set({ parentTaskId: null })
           .where(and(eq(tasks.parentTaskId, taskId), isNull(tasks.deletedAt)))
           .returning(taskColumns);
-        return [deleted, ...children];
+        return { tasks: [task, ...children], deleted: true };
       });
-      if (!changed) {
+      if (!result) {
         return c.json({ error: "Not Found" }, 404);
       }
-      return c.json({ tasks: changed.map(toTask) });
+      if (result.deleted) {
+        await notifier.notifyMembers(workspaceId, "tasks");
+      }
+      return c.json({ tasks: result.tasks.map(toTask) });
     });
