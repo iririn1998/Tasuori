@@ -109,6 +109,7 @@ describe("接続", () => {
     await client.closed;
 
     await vi.waitFor(() => expect(remove).toHaveBeenCalledOnce());
+    expect(vi.getTimerCount()).toBe(0);
   });
 });
 
@@ -174,6 +175,17 @@ describe("ログインの確認", () => {
 
     expect(client.socket.readyState).toBe(WebSocket.OPEN);
     expect(client.messages).toEqual([{ type: "ready" }]);
+  });
+
+  it("確かめる処理が失敗したら、ログに残して 1011 で切る", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.spyOn(clerkClient, "authenticateRequest").mockRejectedValueOnce(new Error("network"));
+    const client = await connect();
+
+    client.auth(createSessionToken("user_me"));
+
+    expect(await client.closed).toBe(1011);
+    expect(consoleError).toHaveBeenCalledOnce();
   });
 
   it("確かめている間に切れたら、通知の相手に加えない", async () => {
