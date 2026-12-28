@@ -110,9 +110,12 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
         startPing(ws);
       },
       onMessage: ({ data }: { data: unknown }, ws: Connection) => {
-        const message = readClientMessage(data);
         // 切ると決めた後に届いた分は読まない
-        if (message === "UNKNOWN" || ws.readyState !== WebSocket.OPEN) {
+        if (ws.readyState !== WebSocket.OPEN) {
+          return;
+        }
+        const message = readClientMessage(data);
+        if (message === "UNKNOWN") {
           return;
         }
         if (message === "INVALID") {
