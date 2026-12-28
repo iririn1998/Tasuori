@@ -19,13 +19,19 @@ const encode = (value: object) => Buffer.from(JSON.stringify(value)).toString("b
 
 // Clerk がセッショントークンを見分けるために使う JWT のヘッダー
 const SESSION_TOKEN_CATEGORY = "cl_B7d4PD111AAA";
+export const JWT_TEMPLATE_CATEGORY = "cl_B7d4PD222AAA";
 
-export const createSessionToken = (userId: string, origin = TEST_APP_ORIGIN) => {
+export const createSessionToken = (
+  userId: string,
+  origin = TEST_APP_ORIGIN,
+  { category = SESSION_TOKEN_CATEGORY, status = "active" } = {},
+) => {
   const now = Math.floor(Date.now() / 1000);
-  const header = encode({ alg: "RS256", typ: "JWT", kid: "ins_test", cat: SESSION_TOKEN_CATEGORY });
+  const header = encode({ alg: "RS256", typ: "JWT", kid: "ins_test", cat: category });
   const payload = encode({
     sub: userId,
     sid: "sess_123",
+    sts: status,
     azp: origin,
     iss: "https://example.clerk.accounts.dev",
     iat: now,
