@@ -16,5 +16,5 @@ export const closeConnections = (server: WebSocketServer) => {
     for (const socket of server.clients) {
       socket.terminate();
     }
-  }, CLOSE_TIMEOUT_MS);
+  }, CLOSE_TIMEOUT_MS).unref();
 };
