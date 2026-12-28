@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
 import { createRateLimiter, RATE_LIMITS } from "../rateLimit.ts";
+import { createHub } from "../realtime/hub.ts";
 import { createTestApp, requestAs } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
+import { recordMessages } from "../testing/realtime.ts";
 
 const db = useTestDatabase();
-const app = createTestApp(db);
+const hub = createHub();
+const app = createTestApp(db, { hub });
 
 const workspaceColumnsForTest = { name: workspaces.name, idPrefix: workspaces.idPrefix };
 
@@ -276,5 +279,34 @@ describe("POST /api/workspaces の回数制限", () => {
     expect((await create(limitedApp, "user_me", { name: "開発", idPrefix: "TSK" })).status).toBe(
       429,
     );
+  });
+});
+
+describe("変更の通知", () => {
+  it("作成を、作った本人だけに知らせる", async () => {
+    const received = recordMessages(hub, ["user_me", "user_other"]);
+
+    const res = await requestAs(app, "user_me", "/workspaces", {
+      method: "POST",
+      body: { name: "開発チーム", idPrefix: "TSK" },
+    });
+
+    const { id } = (await res.json()) as { id: string };
+    expect(received).toEqual({
+      user_me: [{ type: "changed", workspaceId: id, target: "workspaces" }],
+      user_other: [],
+    });
+  });
+
+  it("名前の変更を、チームのメンバーだけに知らせる", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me", "user_other"]);
+    const received = recordMessages(hub, ["user_me", "user_other", "user_outside"]);
+    const changed = { type: "changed", workspaceId: workspace.id, target: "workspaces" };
+
+    await requestAs(app, "user_me", `/workspaces/${workspace.id}`, {
+      method: "PATCH",
+      body: { name: "制作チーム" },
+    });
+    expect(received).toEqual({ user_me: [changed], user_other: [changed], user_outside: [] });
   });
 });

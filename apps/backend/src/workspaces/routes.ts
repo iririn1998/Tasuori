@@ -49,6 +49,7 @@ const workspaceScopedRoutes = ({
       if (!workspace) {
         return c.json({ error: "Not Found" }, 404);
       }
+      await notifier.notifyMembers(workspace.id, "workspaces");
       return c.json(workspace);
     })
     // 確かめた名前と違うチームは消さないよう、名前の一致と削除を 1 文で行う
@@ -113,6 +114,7 @@ export const workspaceRoutes = ({ db, ...dependencies }: Dependencies) =>
         if (!workspace) {
           return c.json({ error: "Conflict", code: "WORKSPACE_LIMIT_REACHED" }, 409);
         }
+        await dependencies.notifier.notifyUsers([userId], workspace.id, "workspaces");
         return c.json(workspace, 201);
       },
     )
