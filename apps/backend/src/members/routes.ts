@@ -7,6 +7,7 @@ import { isUnexpired } from "../invitations/conditions.ts";
 import type { Notifier } from "../realtime/notifier.ts";
 import { missingProfile, type UserDirectory } from "../users/directory.ts";
 import { MAX_SEATS_PER_WORKSPACE } from "../workspaces/limits.ts";
+import { memberIdsOf } from "../workspaces/memberIds.ts";
 import type { MemberEnv } from "../workspaces/requireMembership.ts";
 
 type Dependencies = { db: Database; users: UserDirectory; notifier: Notifier };
@@ -53,12 +54,7 @@ export const memberRoutes = ({ db, users, notifier }: Dependencies) =>
       const targetId = c.req.param("userId");
       const result = await db.transaction(async (tx) => {
         await lockWorkspace(tx, workspaceId);
-        const memberIds = (
-          await tx
-            .select({ userId: workspaceMembers.userId })
-            .from(workspaceMembers)
-            .where(eq(workspaceMembers.workspaceId, workspaceId))
-        ).map((member) => member.userId);
+        const memberIds = await memberIdsOf(tx, workspaceId);
         if (!memberIds.includes(userId) || !memberIds.includes(targetId)) {
           return "not_found";
         }

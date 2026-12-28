@@ -4,12 +4,13 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import type { Database } from "../db/client.ts";
 import { lockWorkspace } from "../db/locks.ts";
-import { workspaceInvitations, workspaceMembers } from "../db/schema.ts";
+import { workspaceInvitations } from "../db/schema.ts";
 import { rateLimit, type RateLimiter } from "../rateLimit.ts";
 import type { Notifier } from "../realtime/notifier.ts";
 import type { UserDirectory } from "../users/directory.ts";
 import { rejectInvalidInput, uuidSchema } from "../validation.ts";
 import { MAX_SEATS_PER_WORKSPACE } from "../workspaces/limits.ts";
+import { memberIdsOf } from "../workspaces/memberIds.ts";
 import type { MemberEnv } from "../workspaces/requireMembership.ts";
 import { isExpired } from "./conditions.ts";
 import { hashEmail, maskEmail, normalizeEmail } from "./email.ts";
@@ -42,12 +43,7 @@ export const workspaceInvitationRoutes = ({
         const { email } = c.req.valid("json");
 
         // Clerk への問い合わせは、ロックを取る前に済ませる
-        const memberIds = (
-          await db
-            .select({ userId: workspaceMembers.userId })
-            .from(workspaceMembers)
-            .where(eq(workspaceMembers.workspaceId, workspaceId))
-        ).map((member) => member.userId);
+        const memberIds = await memberIdsOf(db, workspaceId);
         const memberEmails = await users.getVerifiedEmails(memberIds);
         if (memberEmails.some((memberEmail) => normalizeEmail(memberEmail) === email)) {
           return c.json({ error: "Conflict", code: "ALREADY_MEMBER" }, 409);
@@ -57,12 +53,7 @@ export const workspaceInvitationRoutes = ({
         const result = await db.transaction(async (tx) => {
           await lockWorkspace(tx, workspaceId);
           // Clerk の応答を待つ間に除名された・チームが消された場合は、招待させない
-          const currentMemberIds = (
-            await tx
-              .select({ userId: workspaceMembers.userId })
-              .from(workspaceMembers)
-              .where(eq(workspaceMembers.workspaceId, workspaceId))
-          ).map((member) => member.userId);
+          const currentMemberIds = await memberIdsOf(tx, workspaceId);
           if (!currentMemberIds.includes(userId)) {
             return "NOT_FOUND";
           }
