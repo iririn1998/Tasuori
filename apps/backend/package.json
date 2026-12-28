@@ -27,12 +27,14 @@
     "fractional-indexing": "catalog:",
     "hono": "catalog:",
     "postgres": "catalog:",
-    "valibot": "catalog:"
+    "valibot": "catalog:",
+    "ws": "catalog:"
   },
   "devDependencies": {
     "@stryker-mutator/core": "catalog:",
     "@stryker-mutator/vitest-runner": "catalog:",
     "@types/node": "catalog:",
+    "@types/ws": "catalog:",
     "drizzle-kit": "catalog:",
     "oxfmt": "catalog:",
     "oxlint": "catalog:",
