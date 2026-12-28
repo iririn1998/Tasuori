@@ -34,7 +34,7 @@ export const createApp = ({ appOrigin, clerk, hub, ...dependencies }: AppDepende
       .use(requireUser)
       .get("/me", (c) => c.json({ userId: c.var.userId }))
       .route("/workspaces", workspaceRoutes({ ...dependencies, notifier }))
-      .route("/invitations", invitationRoutes(dependencies))
+      .route("/invitations", invitationRoutes({ ...dependencies, notifier }))
       .notFound((c) => c.json({ error: "Not Found" }, 404))
       .onError((error, c) => {
         // 壊れた JSON など、Hono が入力を読めなかったとき。入力の内容は返さない

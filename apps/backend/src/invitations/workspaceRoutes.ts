@@ -6,6 +6,7 @@ import type { Database } from "../db/client.ts";
 import { lockWorkspace } from "../db/locks.ts";
 import { workspaceInvitations, workspaceMembers } from "../db/schema.ts";
 import { rateLimit, type RateLimiter } from "../rateLimit.ts";
+import type { Notifier } from "../realtime/notifier.ts";
 import type { UserDirectory } from "../users/directory.ts";
 import { rejectInvalidInput, uuidSchema } from "../validation.ts";
 import { MAX_SEATS_PER_WORKSPACE } from "../workspaces/limits.ts";
@@ -17,6 +18,7 @@ import { INVITATION_TTL_DAYS, invitationInputSchema } from "./schema.ts";
 type Dependencies = {
   db: Database;
   users: UserDirectory;
+  notifier: Notifier;
   invitationEmailKey: Buffer;
   rateLimiter: RateLimiter;
 };
@@ -25,6 +27,7 @@ type Dependencies = {
 export const workspaceInvitationRoutes = ({
   db,
   users,
+  notifier,
   invitationEmailKey,
   rateLimiter,
 }: Dependencies) =>
@@ -99,6 +102,7 @@ export const workspaceInvitationRoutes = ({
         if (typeof result === "string") {
           return c.json({ error: "Conflict", code: result }, 409);
         }
+        await notifier.notifyMembers(workspaceId, "members");
         return c.json(result, 201);
       },
     )
@@ -119,5 +123,6 @@ export const workspaceInvitationRoutes = ({
       if (deleted.length === 0) {
         return c.json({ error: "Not Found" }, 404);
       }
+      await notifier.notifyMembers(c.var.workspaceId, "members");
       return c.body(null, 204);
     });

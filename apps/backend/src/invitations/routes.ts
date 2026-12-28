@@ -10,13 +10,19 @@ import {
   workspaceMembers,
   workspaces,
 } from "../db/schema.ts";
+import type { Notifier } from "../realtime/notifier.ts";
 import { missingProfile, type UserDirectory } from "../users/directory.ts";
 import { uuidSchema } from "../validation.ts";
 import { MAX_WORKSPACES_PER_USER } from "../workspaces/limits.ts";
 import { isUnexpired } from "./conditions.ts";
 import { hashEmail } from "./email.ts";
 
-type Dependencies = { db: Database; users: UserDirectory; invitationEmailKey: Buffer };
+type Dependencies = {
+  db: Database;
+  users: UserDirectory;
+  notifier: Notifier;
+  invitationEmailKey: Buffer;
+};
 
 // 本人宛てで期限内の招待を探す。一致しない・期限切れ・存在しないは、区別せずに undefined を返す
 const findOwnInvitation = async (
@@ -43,7 +49,7 @@ const findOwnInvitation = async (
 };
 
 // 招待された人の側から、自分宛ての招待を見る・非表示にする・参加する
-export const invitationRoutes = ({ db, users, invitationEmailKey }: Dependencies) => {
+export const invitationRoutes = ({ db, users, notifier, invitationEmailKey }: Dependencies) => {
   // 本人の確認済みメールアドレスのハッシュ。Clerk への問い合わせは、ロックを取る前に済ませる
   const ownEmailHmacs = async (userId: string) =>
     (await users.getVerifiedEmails([userId])).map((email) => hashEmail(invitationEmailKey, email));
@@ -161,6 +167,9 @@ export const invitationRoutes = ({ db, users, invitationEmailKey }: Dependencies
       if (result === "WORKSPACE_LIMIT_REACHED") {
         return c.json({ error: "Conflict", code: result }, 409);
       }
+      // すでに所属していても、招待が消えてメンバーの一覧が変わるので知らせる
+      await notifier.notifyMembers(result.id, "members");
+      await notifier.notifyUsers([userId], result.id, "workspaces");
       return c.json(result);
     })
     .put("/:invitationId/dismissal", async (c) => {

@@ -71,6 +71,7 @@ const workspaceScopedRoutes = ({
       workspaceInvitationRoutes({
         db,
         users,
+        notifier,
         invitationEmailKey,
         rateLimiter: rateLimiters.invitation,
       }),
