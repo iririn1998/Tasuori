@@ -64,7 +64,7 @@ const workspaceScopedRoutes = ({
       }
       return c.body(null, 204);
     })
-    .route("/members", memberRoutes({ db, users }))
+    .route("/members", memberRoutes({ db, users, notifier }))
     .route("/tasks", taskRoutes({ db, notifier }))
     .route(
       "/invitations",

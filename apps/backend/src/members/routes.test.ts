@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { tasks, workspaceInvitations, workspaceMembers, workspaces } from "../db/schema.ts";
+import { createHub } from "../realtime/hub.ts";
 import { createTestApp, requestAs } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
+import { recordMessages } from "../testing/realtime.ts";
 import { createFakeUserDirectory } from "../testing/users.ts";
 
 const db = useTestDatabase();
+const hub = createHub();
 const app = createTestApp(db, {
+  hub,
   users: createFakeUserDirectory({
     user_me: { name: "わたし", imageUrl: "https://img.example.com/me" },
     user_other: { name: "ほか", imageUrl: "https://img.example.com/other" },
@@ -45,6 +49,9 @@ const memberIdsOf = async () =>
   (await db.select({ userId: workspaceMembers.userId }).from(workspaceMembers))
     .map(({ userId }) => userId)
     .toSorted();
+
+const remove = (userId: string, workspaceId: string, targetId: string) =>
+  requestAs(app, userId, `/workspaces/${workspaceId}/members/${targetId}`, { method: "DELETE" });
 
 describe("GET /api/workspaces/:workspaceId/members", () => {
   it("メンバー、期限内の招待、使っている枠の数を返す", async () => {
@@ -130,9 +137,6 @@ describe("GET /api/workspaces/:workspaceId/members", () => {
 });
 
 describe("DELETE /api/workspaces/:workspaceId/members/:userId", () => {
-  const remove = (userId: string, workspaceId: string, targetId: string) =>
-    requestAs(app, userId, `/workspaces/${workspaceId}/members/${targetId}`, { method: "DELETE" });
-
   it("自分を指定すると、チームから抜ける", async () => {
     const workspaceId = await createWorkspace(["user_me", "user_other"]);
 
@@ -230,5 +234,38 @@ describe("DELETE /api/workspaces/:workspaceId/members/:userId", () => {
 
     expect(results.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([204, 409]);
     expect(await memberIdsOf()).toHaveLength(1);
+  });
+});
+
+describe("変更の通知", () => {
+  it.each([
+    ["除名", "user_me"],
+    ["脱退", "user_other"],
+  ])(
+    "%sを、残った人にはタスクとメンバー、抜けた人にはチームの変更として知らせる",
+    async (_, userId) => {
+      const workspaceId = await createWorkspace(["user_me", "user_other"]);
+      const received = recordMessages(hub, ["user_me", "user_other", "user_outside"]);
+
+      expect((await remove(userId, workspaceId, "user_other")).status).toBe(204);
+
+      expect(received).toEqual({
+        user_me: [
+          { type: "changed", workspaceId, target: "tasks" },
+          { type: "changed", workspaceId, target: "members" },
+        ],
+        user_other: [{ type: "changed", workspaceId, target: "workspaces" }],
+        user_outside: [],
+      });
+    },
+  );
+
+  it("最後の 1 人の脱退を断ったときは知らせない", async () => {
+    const workspaceId = await createWorkspace(["user_me"]);
+    const received = recordMessages(hub, ["user_me"]);
+
+    expect((await remove("user_me", workspaceId, "user_me")).status).toBe(409);
+
+    expect(received).toEqual({ user_me: [] });
   });
 });
