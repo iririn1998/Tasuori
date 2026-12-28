@@ -4,8 +4,9 @@ import { Hono } from "hono";
 import * as v from "valibot";
 import type { Database, Transaction } from "../db/client.ts";
 import { lockWorkspace } from "../db/locks.ts";
-import { tasks, workspaceMembers, workspaces } from "../db/schema.ts";
+import { tasks, workspaces } from "../db/schema.ts";
 import { rejectInvalidInput, uuidSchema } from "../validation.ts";
+import { memberIdsOf } from "../workspaces/memberIds.ts";
 import type { MemberEnv } from "../workspaces/requireMembership.ts";
 import { MAX_TASK_DEPTH, taskCreationSchema, taskUpdateSchema } from "./schema.ts";
 
@@ -38,14 +39,6 @@ const toTask = <T extends { numberPrefix: string; number: number }>({
 
 // 端末の時計が進んでいても、未来の時刻にはしない
 const notAfterNow = (time: Date) => sql`least(${time.toISOString()}::timestamptz, now())`;
-
-const memberIdsOf = async (tx: Transaction, workspaceId: string) =>
-  (
-    await tx
-      .select({ userId: workspaceMembers.userId })
-      .from(workspaceMembers)
-      .where(eq(workspaceMembers.workspaceId, workspaceId))
-  ).map((member) => member.userId);
 
 const findTask = async (tx: Transaction, workspaceId: string, taskId: string) => {
   const [task] = await tx
