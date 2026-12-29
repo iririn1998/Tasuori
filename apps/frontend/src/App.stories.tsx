@@ -17,6 +17,11 @@ import { router } from "./router.ts";
 import { createReceivedInvitation } from "./test/createReceivedInvitation.ts";
 import { createTask } from "./test/createTask.ts";
 
+// 画面のコードは初めて開くときに変換される。CI では 10 秒を超えることがあるので、ストーリーの制限時間の外で済ませる
+await Promise.all(
+  Object.values(router.routesById).map(async (route) => router.loadRouteChunk(route)),
+);
+
 type ClerkValue = ReturnType<typeof useClerk>;
 type AuthValue = ReturnType<typeof useAuth>;
 type UserValue = ReturnType<typeof useUser>;
