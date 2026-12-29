@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { useAuth } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
+import { useRouter } from "@tanstack/react-router";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { startRealtimeConnection } from "@/realtime/realtimeConnections.ts";
@@ -17,6 +18,7 @@ export const TaskSyncProvider = ({ userId, children }: TaskSyncProviderProps) =>
   const { isLoaded, userId: signedInUserId } = useAuth();
   const { data: workspaces } = useSuspenseQuery(workspacesQuery);
   const { showSnackbar } = useSnackbar();
+  const router = useRouter();
 
   // ログアウトした後、ログイン画面へ移る前に描き直されても、止めた同期を作り直さない。
   // ログアウトの途中で認証状態が一時的に未確定になる間は、そのまま出す
@@ -35,7 +37,7 @@ export const TaskSyncProvider = ({ userId, children }: TaskSyncProviderProps) =>
       }),
   });
 
-  startRealtimeConnection(userId);
+  startRealtimeConnection(userId, router);
 
   return <TaskSyncContext value={registry}>{children}</TaskSyncContext>;
 };
