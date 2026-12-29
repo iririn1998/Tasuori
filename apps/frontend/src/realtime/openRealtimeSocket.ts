@@ -63,6 +63,9 @@ export const openRealtimeSocket = ({ getToken, onMessage, onClose }: RealtimeSoc
     }
     socket = new WebSocket(`${location.origin.replace("http", "ws")}/api/realtime`);
     socket.addEventListener("open", () => {
+      if (closed) {
+        return;
+      }
       sendToken(token);
       reauthTimer = setInterval(() => void reauthenticate(), REAUTH_INTERVAL_MS);
     });

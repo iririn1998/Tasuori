@@ -282,6 +282,7 @@ describe("タブと通信の状態", () => {
 
 describe("dispose", () => {
   it.each([
+    ["つないでいる途中", () => {}],
     ["つながっているとき", () => becomeReady()],
     ["つなぎ直しを待っているとき", () => latest().drop()],
   ])("%sに止めたら、その後は何が起きてもつながない", async (_, prepare) => {
@@ -291,12 +292,16 @@ describe("dispose", () => {
 
     connection.dispose();
     expect(latest().isClosedByClient).toBe(true);
+    const sent = [...latest().sent];
+    latest().open();
     receive({ type: "ready" });
     window.dispatchEvent(new Event("online"));
     await setVisibility("visible");
+    expect(vi.getTimerCount()).toBe(0);
     await wait(20 * MINUTE);
 
     expect(sockets).toHaveLength(1);
+    expect(latest().sent).toEqual(sent);
     expect(getToken).toHaveBeenCalledOnce();
     expect(onReady).not.toHaveBeenCalled();
   });
