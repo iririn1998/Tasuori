@@ -7,14 +7,22 @@ const MINUTE = 60 * SECOND;
 const getToken = vi.fn<() => Promise<string | null>>();
 const onReady = vi.fn();
 const onChange = vi.fn();
+const onPresence = vi.fn();
+const onDisconnect = vi.fn();
 const sockets = FakeWebSocket.instances;
 
-let connection: { dispose: () => void };
+let connection: ReturnType<typeof createRealtimeConnection>;
 
 const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
 
 const start = async () => {
-  connection = createRealtimeConnection({ getToken, onReady, onChange });
+  connection = createRealtimeConnection({
+    getToken,
+    onReady,
+    onChange,
+    onPresence,
+    onDisconnect,
+  });
   await wait(0);
 };
 
@@ -71,19 +79,58 @@ describe("接続", () => {
     expect(latest().sent).toEqual([{ type: "auth", token: "token-1" }]);
   });
 
-  it("ready と変更の通知を伝え、ping と知らないメッセージは無視して、つながったままにする", async () => {
+  it("ready・変更・閲覧中の人の通知を伝え、ping と知らないメッセージは無視して、つながったままにする", async () => {
     await start();
     const changed = { type: "changed", workspaceId: "workspace-1", target: "tasks" };
+    const presence = { type: "presence", workspaceId: "workspace-1", viewers: [] };
 
     becomeReady();
     receive({ type: "ping" });
-    receive({ type: "presence", workspaceId: "workspace-1", viewers: [] });
+    receive({ type: "unknown" });
+    receive(presence);
     receive({ ...changed, target: "comments" });
     receive(changed);
 
     expect(onReady).toHaveBeenCalledOnce();
     expect(onChange).toHaveBeenCalledExactlyOnceWith(changed);
+    expect(onPresence).toHaveBeenCalledExactlyOnceWith(presence);
     expect(latest().isClosedByClient).toBe(false);
+  });
+
+  it("メッセージは、ログインを確かめ終わってから切れるまでの間だけ送る", async () => {
+    const viewing = (taskId: string) =>
+      ({ type: "viewing", workspaceId: "workspace-1", taskId }) as const;
+    await start();
+    const [socket] = sockets;
+    connection.send(viewing("before-open"));
+    socket.open();
+    connection.send(viewing("before-ready"));
+
+    receive({ type: "ready" });
+    connection.send(viewing("ready"));
+    socket.drop();
+    connection.send(viewing("dropped"));
+    await wait(SECOND);
+    latest().open();
+    connection.send(viewing("reconnecting"));
+
+    const auth = { type: "auth", token: "token-1" };
+    expect(sockets.map(({ sent }) => sent)).toEqual([[auth, viewing("ready")], [auth]]);
+  });
+
+  it("切れたときと、タブが隠れたときに知らせる", async () => {
+    await start();
+    becomeReady();
+    onDisconnect.mockClear();
+
+    latest().drop();
+    expect(onDisconnect).toHaveBeenCalledOnce();
+    await wait(SECOND);
+    becomeReady();
+    onDisconnect.mockClear();
+    await setVisibility("hidden");
+
+    expect(onDisconnect).toHaveBeenCalledOnce();
   });
 });
 

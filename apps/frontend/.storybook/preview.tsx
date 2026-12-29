@@ -47,7 +47,7 @@ export default definePreview({
     disposeTaskSyncRegistries();
     disposeRealtimeConnections();
     // サーバーがないので、つなぎに行かせない
-    mocked(createRealtimeConnection).mockReturnValue({ dispose: () => {} });
+    mocked(createRealtimeConnection).mockReturnValue({ send: () => {}, dispose: () => {} });
   },
   decorators: [
     (Story) => (

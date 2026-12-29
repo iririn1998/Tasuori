@@ -2,6 +2,7 @@ import { getToken } from "@clerk/react";
 import { queryClient } from "@/queryClient.ts";
 import { createChangeApplier } from "./applyChange.ts";
 import { createRealtimeConnection } from "./createRealtimeConnection.ts";
+import { presenceStore } from "./presenceStore.ts";
 
 const connections = new Map<string, { dispose: () => void }>();
 
@@ -15,6 +16,8 @@ export const startRealtimeConnection = (userId: string) => {
     getToken,
     onReady: applier.applyReady,
     onChange: applier.applyChange,
+    onPresence: presenceStore.set,
+    onDisconnect: presenceStore.clear,
   });
   connections.set(userId, {
     dispose: () => {

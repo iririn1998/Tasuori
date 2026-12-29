@@ -8,6 +8,7 @@ import { disposeRealtimeConnections, startRealtimeConnection } from "./realtimeC
 vi.mock("@clerk/react", () => ({ getToken: vi.fn() }));
 vi.mock("./createRealtimeConnection.ts", () => ({ createRealtimeConnection: vi.fn() }));
 
+const send = vi.fn();
 const dispose = vi.fn();
 const membersKey = membersQuery("workspace-1").queryKey;
 
@@ -15,7 +16,7 @@ const isInvalidated = (queryKey: readonly unknown[]) =>
   queryClient.getQueryState(queryKey)?.isInvalidated;
 
 beforeEach(() => {
-  vi.mocked(createRealtimeConnection).mockReturnValue({ dispose });
+  vi.mocked(createRealtimeConnection).mockReturnValue({ send, dispose });
   queryClient.setQueryData(workspacesQuery.queryKey, []);
   queryClient.setQueryData(membersKey, {
     members: [],
