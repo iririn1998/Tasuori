@@ -28,7 +28,7 @@ export const createApp = ({ appOrigin, clerk, hub, ...dependencies }: AppDepende
   const presence = createPresence({
     isMember: (workspaceId, userId) => isMember(db, workspaceId, userId),
   });
-  const notifier = createNotifier({ db, hub });
+  const notifier = createNotifier({ db, hub, presence });
 
   return (
     new Hono()

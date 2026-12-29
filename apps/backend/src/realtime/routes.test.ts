@@ -5,7 +5,7 @@ import { serve } from "@hono/node-server";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocket, type ClientOptions } from "ws";
 import { workspaceMembers, workspaces } from "../db/schema.ts";
-import { createTestApp } from "../testing/app.ts";
+import { createTestApp, requestAs } from "../testing/app.ts";
 import { useTestDatabase } from "../testing/database.ts";
 import { createSessionToken, JWT_TEMPLATE_CATEGORY, TEST_APP_ORIGIN } from "../testing/session.ts";
 import { createHub } from "./hub.ts";
@@ -377,6 +377,31 @@ describe("閲覧中", () => {
     vi.advanceTimersByTime(5 * SECOND);
 
     await waitForViewers(other, [{ userId: "user_other", taskId: null }]);
+  });
+
+  it.each([
+    ["除名された", (id: string) => [`/workspaces/${id}/members/user_me`, undefined] as const],
+    ["チームを消された", (id: string) => [`/workspaces/${id}`, { name: "開発チーム" }] as const],
+  ])("%s人の画面には、それ以降は知らせない", async (_, request) => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const me = await connectAs("user_me");
+    view(me, workspaceId);
+    await waitForViewers(me, [{ userId: "user_me", taskId: null }]);
+    const [path, body] = request(workspaceId);
+
+    const response = await requestAs(app, "user_other", path, { method: "DELETE", body });
+    expect(response.status).toBe(204);
+    await db
+      .insert(workspaces)
+      .values({ id: workspaceId, name: "x", idPrefix: "X" })
+      .onConflictDoNothing();
+    await db.insert(workspaceMembers).values({ workspaceId, userId: "user_new" });
+    const newcomer = await connectAs("user_new");
+    view(newcomer, workspaceId);
+
+    await waitForViewers(newcomer, [{ userId: "user_new", taskId: null }]);
+    await flush(me);
+    expect(me.messages.at(-1)).toEqual({ type: "changed", workspaceId, target: "workspaces" });
   });
 });
 

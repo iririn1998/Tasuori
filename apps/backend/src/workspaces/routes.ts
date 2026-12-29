@@ -75,7 +75,7 @@ const workspaceScopedRoutes = ({
       if (result === "WORKSPACE_NAME_MISMATCH") {
         return c.json({ error: "Conflict", code: result }, 409);
       }
-      await notifier.notifyUsers(result.memberIds, workspaceId, "workspaces");
+      await notifier.notifyRemoved(result.memberIds, workspaceId);
       return c.body(null, 204);
     })
     .route("/members", memberRoutes({ db, users, notifier }))

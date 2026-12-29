@@ -2,10 +2,13 @@ import type { Database } from "../db/client.ts";
 import { memberIdsOf } from "../workspaces/memberIds.ts";
 import type { Hub } from "./hub.ts";
 import type { ChangeTarget } from "./messages.ts";
+import type { Presence } from "./presence.ts";
+
+type Dependencies = { db: Database; hub: Hub; presence: Presence };
 
 // 変わったことだけを知らせ、中身は画面が API で取り直す。必ず、DB への保存が確定した後に呼ぶ。
 // 知らせるのに失敗しても、保存の応答は失敗にしない
-export const createNotifier = ({ db, hub }: { db: Database; hub: Hub }) => {
+export const createNotifier = ({ db, hub, presence }: Dependencies) => {
   const notify = async (
     userIds: string[] | Promise<string[]>,
     workspaceId: string,
@@ -28,6 +31,11 @@ export const createNotifier = ({ db, hub }: { db: Database; hub: Hub }) => {
     // チームの所属からは調べられない人に知らせる
     notifyUsers: (userIds: string[], workspaceId: string, ...targets: ChangeTarget[]) =>
       notify(userIds, workspaceId, targets),
+    // チームから外れた人の閲覧中を消してから、その人に知らせる
+    notifyRemoved: (userIds: string[], workspaceId: string) => {
+      presence.removeMembers(workspaceId, userIds);
+      return notify(userIds, workspaceId, ["workspaces"]);
+    },
   };
 };
 
