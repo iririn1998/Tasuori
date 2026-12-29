@@ -88,12 +88,12 @@ describe("接続", () => {
 });
 
 describe("トークンの送り直し", () => {
-  it("10 分ごとに新しいトークンを送る", async () => {
+  it("5 分ごとに新しいトークンを送る", async () => {
     await start();
     becomeReady();
     getToken.mockResolvedValueOnce("token-2").mockResolvedValueOnce("token-3");
 
-    for (let elapsed = 0; elapsed < 20 * MINUTE; elapsed += 30 * SECOND) {
+    for (let elapsed = 0; elapsed < 10 * MINUTE; elapsed += 30 * SECOND) {
       await wait(30 * SECOND);
       receive({ type: "ping" });
     }
@@ -112,7 +112,7 @@ describe("トークンの送り直し", () => {
       return "token-2";
     });
 
-    for (let elapsed = 0; elapsed < 20 * MINUTE; elapsed += 30 * SECOND) {
+    for (let elapsed = 0; elapsed < 10 * MINUTE; elapsed += 30 * SECOND) {
       await wait(30 * SECOND);
       receive({ type: "ping" });
     }
