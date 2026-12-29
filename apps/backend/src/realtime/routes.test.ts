@@ -277,14 +277,15 @@ describe("ログインの確かめ直し", () => {
 });
 
 describe("メッセージの形", () => {
-  it("知らない type は無視し、その後のトークンを受け付ける", async () => {
-    const client = await connect();
+  it("知らない type は、トークンとして確かめずに無視する", async () => {
+    const authenticateRequest = vi.spyOn(clerkClient, "authenticateRequest");
+    const client = await connectAs("user_me");
 
-    client.socket.send(JSON.stringify({ type: "viewing", workspaceId: null, taskId: null }));
-    client.auth(createSessionToken("user_me"));
-    await once(client.socket, "message");
+    client.socket.send(JSON.stringify({ type: "unknown" }));
+    await flush(client);
 
-    expect(client.messages).toEqual([{ type: "ready" }]);
+    expect(client.socket.readyState).toBe(WebSocket.OPEN);
+    expect(authenticateRequest).toHaveBeenCalledOnce();
   });
 
   it.each([
