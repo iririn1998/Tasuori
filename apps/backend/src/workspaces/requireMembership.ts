@@ -7,7 +7,7 @@ import { uuidSchema } from "../validation.ts";
 
 export type MemberEnv = { Variables: { userId: string; workspaceId: string } };
 
-const isMember = async (db: Database, workspaceId: string, userId: string) => {
+export const isMember = async (db: Database, workspaceId: string, userId: string) => {
   const rows = await db
     .select({ userId: workspaceMembers.userId })
     .from(workspaceMembers)

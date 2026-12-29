@@ -2,10 +2,11 @@ import { once } from "node:events";
 import type { AddressInfo } from "node:net";
 import { createClerkClient } from "@clerk/backend";
 import { serve } from "@hono/node-server";
-import { drizzle } from "drizzle-orm/postgres-js";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { WebSocket, type ClientOptions } from "ws";
+import { workspaceMembers, workspaces } from "../db/schema.ts";
 import { createTestApp } from "../testing/app.ts";
+import { useTestDatabase } from "../testing/database.ts";
 import { createSessionToken, JWT_TEMPLATE_CATEGORY, TEST_APP_ORIGIN } from "../testing/session.ts";
 import { createHub } from "./hub.ts";
 import { createWebSocketServer } from "./server.ts";
@@ -15,10 +16,12 @@ vi.mock("@clerk/backend", { spy: true });
 const SECOND = 1000;
 const MINUTE = 60 * SECOND;
 
+const db = useTestDatabase();
 const hub = createHub();
+const app = createTestApp(db, { hub });
 const webSocketServer = createWebSocketServer();
 const server = serve({
-  fetch: createTestApp(drizzle.mock(), { hub }).fetch,
+  fetch: app.fetch,
   port: 0,
   websocket: { server: webSocketServer },
 });
@@ -258,7 +261,7 @@ describe("メッセージの形", () => {
   it("知らない type は無視し、その後のトークンを受け付ける", async () => {
     const client = await connect();
 
-    client.socket.send(JSON.stringify({ type: "viewing", workspaceId: null, taskId: null }));
+    client.socket.send(JSON.stringify({ type: "unknown" }));
     client.auth(createSessionToken("user_me"));
     await once(client.socket, "message");
 
@@ -269,6 +272,7 @@ describe("メッセージの形", () => {
     ["JSON として読めない", "{"],
     ["type がない", "{}"],
     ["知っている type で形が違う", JSON.stringify({ type: "auth", token: 1 })],
+    ["閲覧中の ID がない", JSON.stringify({ type: "viewing", workspaceId: null })],
     ["文字ではない", Buffer.from(JSON.stringify({ type: "auth", token: "token" }))],
   ])("%sメッセージなら、切る", async (_, data) => {
     const client = await connect();
@@ -284,6 +288,95 @@ describe("メッセージの形", () => {
     client.auth("a".repeat(16 * 1024));
 
     expect(await client.closed).toBe(1009);
+  });
+});
+
+describe("閲覧中", () => {
+  const TASK_ID = "0b0c6a0e-5f0c-4d6a-9d0a-3c1f2f6f3b11";
+
+  const createWorkspace = async (memberIds: string[]) => {
+    const [workspace] = await db
+      .insert(workspaces)
+      .values({ name: "開発チーム", idPrefix: "TSK" })
+      .returning();
+    await db
+      .insert(workspaceMembers)
+      .values(memberIds.map((userId) => ({ workspaceId: workspace.id, userId })));
+    return workspace.id;
+  };
+
+  const view = (client: Client, workspaceId: string | null, taskId: string | null = null) =>
+    client.socket.send(JSON.stringify({ type: "viewing", workspaceId, taskId }));
+
+  const waitForViewers = (client: Client, viewers: { userId: string; taskId: string | null }[]) =>
+    vi.waitFor(() => {
+      const presence = client.messages.filter(
+        (message) => (message as { type: string }).type === "presence",
+      );
+      expect(presence.at(-1)).toEqual({
+        type: "presence",
+        workspaceId: expect.any(String),
+        viewers,
+      });
+    });
+
+  it("メンバーどうしの画面を互いに知らせ、所属していない人には知らせない", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const me = await connectAs("user_me");
+    const other = await connectAs("user_other");
+    const outsider = await connectAs("user_outsider");
+
+    view(outsider, workspaceId);
+    view(me, workspaceId);
+    await waitForViewers(me, [{ userId: "user_me", taskId: null }]);
+    view(other, workspaceId, TASK_ID);
+
+    const viewers = [
+      { userId: "user_me", taskId: null },
+      { userId: "user_other", taskId: TASK_ID },
+    ];
+    await waitForViewers(me, viewers);
+    await waitForViewers(other, viewers);
+    await flush(outsider);
+    expect(outsider.messages).toEqual([{ type: "ready" }]);
+  });
+
+  it("ID の形でないチームを開いても切らず、前の画面を消す", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const me = await connectAs("user_me");
+    const other = await connectAs("user_other");
+    view(other, workspaceId, "not-a-uuid");
+    await waitForViewers(other, [{ userId: "user_other", taskId: null }]);
+    view(me, workspaceId);
+    await waitForViewers(other, [
+      { userId: "user_me", taskId: null },
+      { userId: "user_other", taskId: null },
+    ]);
+
+    view(me, "not-a-uuid");
+
+    await waitForViewers(other, [{ userId: "user_other", taskId: null }]);
+    expect(me.socket.readyState).toBe(WebSocket.OPEN);
+  });
+
+  it("切れてから 5 秒たつと、残った人に知らせる", async () => {
+    const workspaceId = await createWorkspace(["user_me", "user_other"]);
+    const me = await connectAs("user_me");
+    const other = await connectAs("user_other");
+    view(me, workspaceId);
+    await waitForViewers(me, [{ userId: "user_me", taskId: null }]);
+    view(other, workspaceId);
+    await waitForViewers(other, [
+      { userId: "user_me", taskId: null },
+      { userId: "user_other", taskId: null },
+    ]);
+
+    const setTimer = vi.spyOn(globalThis, "setTimeout");
+    me.socket.close();
+    await vi.waitFor(() => expect(setTimer).toHaveBeenCalledWith(expect.any(Function), 5 * SECOND));
+    vi.advanceTimersByTime(5 * SECOND);
+
+    await waitForViewers(other, [{ userId: "user_other", taskId: null }]);
   });
 });
 
