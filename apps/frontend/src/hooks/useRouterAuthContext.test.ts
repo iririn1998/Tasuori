@@ -3,6 +3,7 @@ import type { MockInstance } from "vitest";
 import { createRoot, type Root } from "react-dom/client";
 import type { useAuth, useUser } from "@clerk/react";
 import { queryClient } from "@/queryClient.ts";
+import { disposeRealtimeConnections } from "@/realtime/realtimeConnections.ts";
 import { router } from "@/router.ts";
 import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 import { useRouterAuthContext } from "./useRouterAuthContext.ts";
@@ -16,6 +17,7 @@ vi.mock("@clerk/react", () => ({
   useAuth: () => mockState.auth,
   useUser: () => mockState.user,
 }));
+vi.mock("@/realtime/realtimeConnections.ts", () => ({ disposeRealtimeConnections: vi.fn() }));
 vi.mock("@/sync/taskSyncRegistries.ts", () => ({ disposeTaskSyncRegistries: vi.fn() }));
 
 let root: Root;
@@ -52,6 +54,7 @@ beforeEach(() => {
   vi.spyOn(router, "invalidate").mockResolvedValue();
   clearQueries = vi.spyOn(queryClient, "clear");
   vi.mocked(disposeTaskSyncRegistries).mockClear();
+  vi.mocked(disposeRealtimeConnections).mockClear();
   root = createRoot(document.createElement("div"));
 });
 
@@ -98,14 +101,16 @@ describe("useRouterAuthContext", () => {
     expect(router.invalidate).toHaveBeenCalledTimes(1);
   });
 
-  it("ログアウトしたら、取ったデータを消し、タスクの同期を止める", () => {
+  it("ログアウトしたら、取ったデータを消し、タスクの同期とサーバーとの接続を止める", () => {
     renderSession({ firstName: "たすおり" });
     expect(clearQueries).not.toHaveBeenCalled();
     expect(disposeTaskSyncRegistries).not.toHaveBeenCalled();
+    expect(disposeRealtimeConnections).not.toHaveBeenCalled();
 
     renderSession(null);
     expect(clearQueries).toHaveBeenCalledTimes(1);
     expect(disposeTaskSyncRegistries).toHaveBeenCalledTimes(1);
+    expect(disposeRealtimeConnections).toHaveBeenCalledTimes(1);
   });
 
   it("ユーザー名を設定したら、ルーターを更新する", () => {

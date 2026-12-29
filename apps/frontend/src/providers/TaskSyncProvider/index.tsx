@@ -3,6 +3,7 @@ import { useAuth } from "@clerk/react";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
+import { startRealtimeConnection } from "@/realtime/realtimeConnections.ts";
 import { getTaskSyncRegistry } from "@/sync/taskSyncRegistries.ts";
 import { TaskSyncContext } from "./context.ts";
 import { rejectionMessage } from "./rejectionMessage.ts";
@@ -33,6 +34,8 @@ export const TaskSyncProvider = ({ userId, children }: TaskSyncProviderProps) =>
         message: "チームから外れたため、送れなかった変更は破棄されました。",
       }),
   });
+
+  startRealtimeConnection(userId);
 
   return <TaskSyncContext value={registry}>{children}</TaskSyncContext>;
 };

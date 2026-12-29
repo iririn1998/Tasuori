@@ -12,6 +12,7 @@ import { App } from "./App.tsx";
 import { useWorkspace } from "./hooks/useWorkspace.ts";
 import { createWorkspace } from "./pages/NewTeamPage/api/createWorkspace.ts";
 import { queryClient } from "./queryClient.ts";
+import { createRealtimeConnection } from "./realtime/createRealtimeConnection.ts";
 import { router } from "./router.ts";
 import { createReceivedInvitation } from "./test/createReceivedInvitation.ts";
 import { createTask } from "./test/createTask.ts";
@@ -554,6 +555,26 @@ export const AcceptInvitationWithStaleList = meta.story({
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(await canvas.findByRole("button", { name: "制作チームに参加する" }));
     await expectStaysOpen(canvas, userEvent);
+  },
+});
+
+export const RealtimeChange = meta.story({
+  name: "サーバーとの接続を 1 つだけ始め、届いた通知を画面に反映する",
+  beforeEach: () => {
+    mocked(createRealtimeConnection).mockClear();
+    openPath(teamPath("/tasks"));
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+    await userEvent.click(canvas.getByRole("link", { name: "アカウント設定" }));
+    await expectPage(canvas, { path: "/settings", heading: "アカウント設定" });
+    await expect(createRealtimeConnection).toHaveBeenCalledOnce();
+    const [{ onChange }] = mocked(createRealtimeConnection).mock.calls[0];
+
+    mocked(fetchWorkspaces).mockResolvedValue([{ ...team, name: "新しい名前" }]);
+    onChange({ type: "changed", workspaceId: team.id, target: "workspaces" });
+    await expect(await canvas.findByRole("button", { name: "新しい名前" })).toBeVisible();
   },
 });
 

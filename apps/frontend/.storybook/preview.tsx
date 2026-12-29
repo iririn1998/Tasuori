@@ -11,9 +11,11 @@ import {
   createRouter,
 } from "@tanstack/react-router";
 import { I18nProvider } from "react-aria-components";
-import { sb } from "storybook/test";
+import { mocked, sb } from "storybook/test";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 import { queryClient } from "@/queryClient.ts";
+import { createRealtimeConnection } from "@/realtime/createRealtimeConnection.ts";
+import { disposeRealtimeConnections } from "@/realtime/realtimeConnections.ts";
 import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 
 sb.mock(import("@clerk/react"));
@@ -27,6 +29,7 @@ sb.mock(import("../src/hooks/useToday.ts"), { spy: true });
 sb.mock(import("../src/hooks/useWorkspace.ts"), { spy: true });
 sb.mock(import("../src/layouts/AppLayout/hooks/useSyncStatus.ts"), { spy: true });
 sb.mock(import("../src/sync/outbox.ts"), { spy: true });
+sb.mock(import("../src/realtime/createRealtimeConnection.ts"), { spy: true });
 
 export default definePreview({
   addons: [addonDocs(), addonA11y()],
@@ -42,6 +45,9 @@ export default definePreview({
   beforeEach: () => {
     queryClient.clear();
     disposeTaskSyncRegistries();
+    disposeRealtimeConnections();
+    // サーバーがないので、つなぎに行かせない
+    mocked(createRealtimeConnection).mockReturnValue({ dispose: () => {} });
   },
   decorators: [
     (Story) => (

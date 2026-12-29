@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useAuth } from "@clerk/react";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
+import { disposeRealtimeConnections } from "@/realtime/realtimeConnections.ts";
 import { clearOutboxes, countOutboxes } from "@/sync/outbox.ts";
 import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 import { forgetLastWorkspace } from "@/utils/lastWorkspace.ts";
@@ -30,6 +31,7 @@ export const useLogout = () => {
       forgetLastWorkspace(userId);
       // 送信を止めてから、全チームの未送信の変更を消す。
       // オフラインなどでログアウトできなかったときに変更を失わないよう、ログアウトした後に消す
+      disposeRealtimeConnections();
       disposeTaskSyncRegistries();
       await clearOutboxes(userId);
     }
