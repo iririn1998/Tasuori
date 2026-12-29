@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { uniqBy } from "es-toolkit";
+import { addWorkspace } from "@/api/addWorkspace.ts";
 import {
   acceptInvitation,
   dismissInvitation,
@@ -10,7 +10,6 @@ import {
 import { invitationsQuery } from "@/api/invitationsQuery.ts";
 import { ApiError } from "@/api/requestApi.ts";
 import { MAX_WORKSPACES_PER_USER } from "@/api/workspaces.ts";
-import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { queryClient } from "@/queryClient.ts";
 
@@ -61,11 +60,7 @@ export const useInvitationActions = ({ id }: ReceivedInvitation) => {
   const accept = () =>
     run("accept", async () => {
       const workspace = await acceptInvitation(id);
-      // 開く前に一覧へ加え、所属の確認で見つからないことがないようにする
-      queryClient.setQueryData(
-        workspacesQuery.queryKey,
-        (workspaces) => workspaces && uniqBy([...workspaces, workspace], (item) => item.id),
-      );
+      await addWorkspace(workspace);
       await navigate({ to: "/teams/$workspaceId/tasks", params: { workspaceId: workspace.id } });
       queryClient.setQueryData(invitationsQuery.queryKey, (invitations) =>
         invitations?.filter((invitation) => invitation.id !== id),

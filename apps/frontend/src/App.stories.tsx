@@ -88,6 +88,31 @@ const expectLoading = async (canvas: StoryContext["canvas"]) => {
   await expect(await canvas.findByRole("progressbar", { name: "読み込み中" })).toBeVisible();
 };
 
+// サーバーに保存されている所属チームの一覧。取得は、届いた時点の値を返す。
+// hold を呼ぶと、その後に始まった取得は、release を呼ぶまで返らない
+const serveWorkspaces = (initial: (typeof team)[]) => {
+  const server = { workspaces: initial };
+  let released = Promise.resolve();
+  let release = () => {};
+  mocked(fetchWorkspaces).mockImplementation(async () => {
+    const snapshot = server.workspaces;
+    await released;
+    return snapshot;
+  });
+  return {
+    server,
+    hold: () => {
+      released = new Promise((resolve) => {
+        release = resolve;
+      });
+    },
+    release: () => {
+      release();
+      released = Promise.resolve();
+    },
+  };
+};
+
 const meta = preview.meta({
   component: App,
   parameters: { layout: "fullscreen" },
@@ -419,10 +444,9 @@ export const LeftTeamWhileOpen = meta.story({
 export const CreateTeam = meta.story({
   name: "チームを作ると、そのチームの全タスクを開く",
   beforeEach: () => {
-    mocked(createWorkspace).mockResolvedValue({
-      id: "workspace-2",
-      name: "企画チーム",
-      idPrefix: "PLN",
+    mocked(createWorkspace).mockImplementation(async () => {
+      mocked(fetchWorkspaces).mockResolvedValue([team, otherTeam]);
+      return otherTeam;
     });
     openPath("/teams/new");
     mockSession({ firstName: "たすおり" });
@@ -448,7 +472,10 @@ export const AcceptInvitation = meta.story({
     mocked(fetchInvitations).mockResolvedValue([
       createReceivedInvitation(1, { workspace: { id: team.id, name: team.name } }),
     ]);
-    mocked(acceptInvitation).mockResolvedValue(team);
+    mocked(acceptInvitation).mockImplementation(async () => {
+      mocked(fetchWorkspaces).mockResolvedValue([team]);
+      return team;
+    });
     mockSession({ firstName: "たすおり" });
   },
   play: async ({ canvas, userEvent }) => {
@@ -460,6 +487,73 @@ export const AcceptInvitation = meta.story({
     await waitFor(() =>
       expect(canvas.queryByRole("link", { name: /届いた招待/ })).not.toBeInTheDocument(),
     );
+  },
+});
+
+let workspacesServer: ReturnType<typeof serveWorkspaces>;
+
+// 保存が確定する前に一覧の取得が始まり、応答の後に終わる
+const holdStaleWorkspaces = async (joinedTeam: typeof team) => {
+  workspacesServer.hold();
+  void queryClient.invalidateQueries({ queryKey: ["workspaces"], exact: true });
+  await waitFor(() => expect(queryClient.isFetching({ queryKey: ["workspaces"] })).toBe(1));
+  workspacesServer.server.workspaces = [{ ...otherTeam, name: "新しい名前" }, joinedTeam];
+};
+
+const expectStaysOpen = async (
+  canvas: StoryContext["canvas"],
+  userEvent: StoryContext["userEvent"],
+) => {
+  await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+  workspacesServer.release();
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+
+  await userEvent.click(canvas.getByRole("button", { name: "制作チーム" }));
+  await waitFor(() =>
+    expect(screen.getAllByRole("menuitemradio").map(({ textContent }) => textContent)).toEqual([
+      "新しい名前",
+      "制作チーム",
+    ]),
+  );
+};
+
+export const CreateTeamWithStaleList = meta.story({
+  name: "チームを作る前に始まった一覧の取得が後から終わっても、作ったチームを開いたままにし、ほかのチームの変更も反映する",
+  beforeEach: () => {
+    workspacesServer = serveWorkspaces([otherTeam]);
+    mocked(createWorkspace).mockImplementation(async () => {
+      await holdStaleWorkspaces(team);
+      return team;
+    });
+    openPath("/teams/new");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(await canvas.findByLabelText("チーム名"), "制作チーム");
+    await userEvent.type(canvas.getByLabelText("ID の接頭辞"), "TSK");
+    await userEvent.click(canvas.getByRole("button", { name: "作成する" }));
+    await expectStaysOpen(canvas, userEvent);
+  },
+});
+
+export const AcceptInvitationWithStaleList = meta.story({
+  name: "参加する前に始まった一覧の取得が後から終わっても、参加したチームを開いたままにし、ほかのチームの変更も反映する",
+  beforeEach: () => {
+    workspacesServer = serveWorkspaces([otherTeam]);
+    mocked(fetchInvitations).mockResolvedValue([
+      createReceivedInvitation(1, { workspace: { id: team.id, name: team.name } }),
+    ]);
+    mocked(acceptInvitation).mockImplementation(async () => {
+      await holdStaleWorkspaces(team);
+      return team;
+    });
+    openPath("/invitations");
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(await canvas.findByRole("button", { name: "制作チームに参加する" }));
+    await expectStaysOpen(canvas, userEvent);
   },
 });
 
