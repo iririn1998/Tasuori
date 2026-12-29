@@ -188,6 +188,28 @@ describe("ログインの確認", () => {
     expect(consoleError).toHaveBeenCalledOnce();
   });
 
+  it("古いトークンの確認が後から失敗しても、ログに残すだけで、つながったままにする", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    let failOld = () => {};
+    vi.spyOn(clerkClient, "authenticateRequest").mockImplementationOnce(
+      () =>
+        new Promise((_, reject) => {
+          failOld = () => reject(new Error("network"));
+        }),
+    );
+    const client = await connect();
+
+    client.auth("expired");
+    client.auth(createSessionToken("user_me"));
+    await once(client.socket, "message");
+    failOld();
+    await vi.waitFor(() => expect(consoleError).toHaveBeenCalledOnce());
+    await flush(client);
+
+    expect(client.socket.readyState).toBe(WebSocket.OPEN);
+    expect(client.messages).toEqual([{ type: "ready" }]);
+  });
+
   it("確かめている間に切れたら、通知の相手に加えない", async () => {
     const add = vi.spyOn(hub, "add");
     const client = await connect();
