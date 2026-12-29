@@ -2,10 +2,17 @@ import * as v from "valibot";
 
 export type ChangeTarget = "tasks" | "members" | "workspaces";
 
+export type Viewing = { workspaceId: string; taskId: string | null };
+
 export type ServerMessage =
   | { type: "ready" }
   | { type: "ping" }
-  | { type: "changed"; workspaceId: string; target: ChangeTarget };
+  | { type: "changed"; workspaceId: string; target: ChangeTarget }
+  | {
+      type: "presence";
+      workspaceId: string;
+      viewers: { userId: string; taskId: string | null }[];
+    };
 
 const messageSchema = v.pipe(v.string(), v.parseJson(), v.looseObject({ type: v.string() }));
 
