@@ -139,10 +139,6 @@ const meta = preview.meta({
     // 前のストーリーで差し替えた戻り値を残さない
     mocked(useWorkspace).mockReset();
     openPath("/");
-    // 画面の読み込み時間で待機がタイムアウトしないよう、先に読み込んでおく
-    await Promise.all(
-      Object.values(router.routesById).map(async (route) => router.loadRouteChunk(route)),
-    );
   },
 });
 
