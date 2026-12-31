@@ -16,10 +16,10 @@ catalog:
     "@hono/standard-validator": ^0.4.3
     "@internationalized/date": ^3.12.4
     "@rolldown/plugin-babel": ^0.3.2
-    "@storybook/addon-a11y": ^11.0.7
-    "@storybook/addon-docs": ^11.0.7
-    "@storybook/addon-vitest": ^11.0.7
-    "@storybook/react-vite": ^11.0.7
+    "@storybook/addon-a11y": ^11.1.2
+    "@storybook/addon-docs": ^11.1.2
+    "@storybook/addon-vitest": ^11.1.2
+    "@storybook/react-vite": ^11.1.2
     "@stryker-mutator/api": ^10.2.0
     "@stryker-mutator/core": ^10.2.0
     "@stryker-mutator/vitest-runner": ^10.2.0
@@ -62,7 +62,7 @@ catalog:
     react-aria-components: ^1.23.0
     react-dom: ^19.3.1
     react-error-boundary: ^6.1.7
-    storybook: ^11.0.7
+    storybook: ^11.1.2
     stylelint: ^18.2.0
     stylelint-use-nesting: ^7.0.0
     tsdown: ^0.23.13
