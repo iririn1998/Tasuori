@@ -124,7 +124,7 @@ export const Invite = meta.story({
     await submitEmail(context, "m2@example.com");
     await expect(await canvas.findByText("m2***@example.com")).toBeVisible();
     await expect(createInvitation).toHaveBeenCalledExactlyOnceWith("workspace-1", "m2@example.com");
-    await expect(canvas.getByRole("status")).toHaveTextContent(
+    await expect(await canvas.findByRole("status")).toHaveTextContent(
       "招待しました。招待メールは送られないので、相手に直接伝えてください。",
     );
     await expect(canvas.getByText("2 / 10 人（招待中を含む）")).toBeVisible();
