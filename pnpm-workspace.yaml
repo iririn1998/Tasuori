@@ -20,9 +20,9 @@ catalog:
     "@storybook/addon-docs": ^11.1.2
     "@storybook/addon-vitest": ^11.1.2
     "@storybook/react-vite": ^11.1.2
-    "@stryker-mutator/api": ^10.2.0
-    "@stryker-mutator/core": ^10.2.0
-    "@stryker-mutator/vitest-runner": ^10.2.0
+    "@stryker-mutator/api": ^10.3.0
+    "@stryker-mutator/core": ^10.3.0
+    "@stryker-mutator/vitest-runner": ^10.3.0
     "@tanstack/db": ^1.0.0-rc.1.10
     "@tanstack/offline-transactions": ^1.2.1
     "@tanstack/query-db-collection": ^1.5.5
@@ -80,7 +80,7 @@ allowBuilds:
   esbuild: false
 
 # 脆弱性対応のための間接依存パッケージのバージョン上書き
-# - minimatch（Stryker 経由で導入）: @stryker-mutator/core 10.2.0 が修正版のない 10.2 系に固定しているため、修正版の 11 系に上書きする
+# - minimatch（Stryker 経由で導入）: @stryker-mutator/core 10.3.0 が修正版のない 10.2 系に固定しているため、修正版の 11 系に上書きする
 # - qs（Stryker 経由で導入）: typed-rest-client 2.3.1 が脆弱な 6.15.1 に固定しているため、修正版に上書きする
 overrides:
   "@stryker-mutator/core>minimatch": ^11.0.8
