@@ -196,8 +196,8 @@ catalogs:
       specifier: ^6.22.4
       version: 6.22.4
     '@elecdeer/stylelint-rscss':
-      specifier: ^2.0.0
-      version: 2.0.0
+      specifier: ^2.1.0
+      version: 2.1.0
     '@fontsource-variable/noto-sans-jp':
       specifier: ^6.0.1
       version: 6.0.1
@@ -355,8 +355,8 @@ catalogs:
       specifier: ^11.1.2
       version: 11.1.2
     stylelint:
-      specifier: ^18.2.0
-      version: 18.2.0
+      specifier: ^18.3.0
+      version: 18.3.0
     stylelint-use-nesting:
       specifier: ^7.0.0
       version: 7.0.0
@@ -546,7 +546,7 @@ importers:
         version: 8.1.9
       '@elecdeer/stylelint-rscss':
         specifier: 'catalog:'
-        version: 2.0.0(stylelint@18.2.0)
+        version: 2.1.0(stylelint@18.3.0)
       '@rolldown/plugin-babel':
         specifier: 'catalog:'
         version: 0.3.2(@babel/core@8.1.9)(rolldown@1.6.0)(vite@8.4.6(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16))
@@ -615,10 +615,10 @@ importers:
         version: 11.1.2(@types/react@19.3.4)(prettier@3.10.3)(react@19.3.1)
       stylelint:
         specifier: 'catalog:'
-        version: 18.2.0
+        version: 18.3.0
       stylelint-use-nesting:
         specifier: 'catalog:'
-        version: 7.0.0(stylelint@18.2.0)
+        version: 7.0.0(stylelint@18.3.0)
       typescript:
         specifier: 'catalog:'
         version: 7.1.2
@@ -989,11 +989,11 @@ packages:
   '@drizzle-team/brocli@0.10.2':
     resolution: {integrity: sha512-z33Il7l5dKjUgGULTqBsQBQwckHh5AbIuxhdsIxDDiZAzBOrZO6q9ogcWC65kU382AfynTfgNumVcNIjuIua6w==}
 
-  '@elecdeer/stylelint-rscss@2.0.0':
-    resolution: {integrity: sha512-CIYESAVse2Ekc+eweD+qemlSF3l0cBMJ0CunMqrHeSMUmQ3pqAuNm//UtzY79odnobwkrsm8xSpRgyezrnPAtg==}
+  '@elecdeer/stylelint-rscss@2.1.0':
+    resolution: {integrity: sha512-SgRNSbuc/n3hxkAGeRyo0FEdot2Gq2DatmOoOwS6WUwn4qkge08E39wc7ODPqe9mFV02BkuVuvvcJorcuvE9DA==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
-      stylelint: ^16.8.2 || ^17.0.0
+      stylelint: ^16.8.2 || ^17.0.0 || ^18.0.0
 
   '@emnapi/core@1.11.0':
     resolution: {integrity: sha512-l9Oo58x0HOP5znGzVhYW9U3e5wVuA4LAZU2AGezTmkhO1CgQRFDhDg4nneHsu/t3WniXg9QrG2nIXL/ZS8ln8Q==}
@@ -3623,8 +3623,8 @@ packages:
     resolution: {integrity: sha512-Ba8qCsNXxvfnGJyExbqwstn5IFwq8XC2HkzWmJasttDy0B+wDPhZ6CfwcSpSUcgjChic8VBPQG0yumFhofT0rQ==}
     hasBin: true
 
-  js-yaml@5.6.1:
-    resolution: {integrity: sha512-4JvNA7WykflevZVCbqF7eXF6rlAf6MJnjaHtglP4ZL5IILblKtqDvlrQPoGZ9UayRXn+C8SRMCMj7YV7YJlPrw==}
+  js-yaml@5.6.2:
+    resolution: {integrity: sha512-sdRI1lX9CcF2TGbGBgpzy7A4+IBwOKVtasPmXuU/L/vrW2IJABgSUpsZu0+N1OoSSsIgarWLaFCR7VvqQv2/5w==}
     hasBin: true
 
   jsesc@3.1.0:
@@ -4205,8 +4205,8 @@ packages:
     resolution: {integrity: sha512-aulFJcD6YK8V1G7iRB5tigAP4TsHBZZrOV8pjV++zdUwmeV8uzbY7yn6h9MswN62adStNZFuCIx4haBnRuMDaw==}
     engines: {node: '>=18'}
 
-  stylelint-scss@7.5.0:
-    resolution: {integrity: sha512-oRbhTDu8ocyWbgRfp7nWCvIX1DP50qnD9zPrtOxkIasJSiGZaMWKP0gcdl0HzNU1PRe5ZTfpHtvBIurtDjvilw==}
+  stylelint-scss@7.6.1:
+    resolution: {integrity: sha512-UfBVsV1/ZlkNN6aIVI57CdYwGJdLV6YKW3Yh5vaWzeB4p+fJADvjWeNQaN/p5dvRC/ofaf0u3Icz/C1ldH2prA==}
     engines: {node: '>=20.19.0'}
     peerDependencies:
       stylelint: ^16.8.2 || ^17.0.0 || ^18.0.0
@@ -4217,8 +4217,8 @@ packages:
     peerDependencies:
       stylelint: '> 18'
 
-  stylelint@18.2.0:
-    resolution: {integrity: sha512-QTXlfi4m+jnei3ZgWOk4NqtLdCXEGNaM8MYAu9mCx+f+WrXJXL6qZiM9mA/GU8ZFZLZry/8vxFwPJTBVcy5MfQ==}
+  stylelint@18.3.0:
+    resolution: {integrity: sha512-fcsBqord5OCCGr++dbfhKoa2UIwSnxJOqzRAb6IREBJJRKs3h7kS5JzhgnYOJxh0wXvS2wh1LXIdumdSPsktbw==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
     hasBin: true
 
@@ -5010,13 +5010,13 @@ snapshots:
 
   '@drizzle-team/brocli@0.10.2': {}
 
-  '@elecdeer/stylelint-rscss@2.0.0(stylelint@18.2.0)':
+  '@elecdeer/stylelint-rscss@2.1.0(stylelint@18.3.0)':
     dependencies:
       postcss: 8.5.35
       postcss-resolve-nested-selector: 0.1.7
       postcss-selector-parser: 7.2.1
-      stylelint: 18.2.0
-      stylelint-scss: 7.5.0(stylelint@18.2.0)
+      stylelint: 18.3.0
+      stylelint-scss: 7.6.1(stylelint@18.3.0)
 
   '@emnapi/core@1.11.0':
     dependencies:
@@ -6646,7 +6646,7 @@ snapshots:
   cosmiconfig@10.0.1:
     dependencies:
       env-paths: 2.2.1
-      js-yaml: 5.6.1
+      js-yaml: 5.6.2
 
   cosmiconfig@8.3.6(typescript@7.1.2):
     dependencies:
@@ -7009,7 +7009,7 @@ snapshots:
     dependencies:
       argparse: 2.0.1
 
-  js-yaml@5.6.1:
+  js-yaml@5.6.2:
     dependencies:
       argparse: 3.0.5
 
@@ -7604,7 +7604,7 @@ snapshots:
 
   strip-final-newline@4.0.0: {}
 
-  stylelint-scss@7.5.0(stylelint@18.2.0):
+  stylelint-scss@7.6.1(stylelint@18.3.0):
     dependencies:
       '@csstools/css-calc': 3.4.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
@@ -7617,14 +7617,14 @@ snapshots:
       postcss-resolve-nested-selector: 0.1.7
       postcss-selector-parser: 7.2.1
       postcss-value-parser: 4.2.0
-      stylelint: 18.2.0
+      stylelint: 18.3.0
 
-  stylelint-use-nesting@7.0.0(stylelint@18.2.0):
+  stylelint-use-nesting@7.0.0(stylelint@18.3.0):
     dependencies:
       postcss-selector-parser: 7.2.1
-      stylelint: 18.2.0
+      stylelint: 18.3.0
 
-  stylelint@18.2.0:
+  stylelint@18.3.0:
     dependencies:
       '@csstools/css-calc': 3.4.4(@csstools/css-parser-algorithms@4.0.3(@csstools/css-tokenizer@4.0.3))(@csstools/css-tokenizer@4.0.3)
       '@csstools/css-parser-algorithms': 4.0.3(@csstools/css-tokenizer@4.0.3)
