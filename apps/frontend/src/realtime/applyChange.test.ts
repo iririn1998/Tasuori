@@ -247,7 +247,7 @@ describe("dispose", () => {
     expect(fetchWorkspaces).not.toHaveBeenCalled();
   });
 
-  it("まとめるためのタイマーを残さない", async () => {
+  it("まとめるためのタイマーを残さず、後から通知が届いても作らない", async () => {
     await open();
     const { applyChange, dispose } = applier;
     const count = vi.getTimerCount();
@@ -256,7 +256,9 @@ describe("dispose", () => {
     expect(vi.getTimerCount()).toBeGreaterThan(count);
 
     dispose();
+    expect(vi.getTimerCount()).toBe(count);
 
+    applyChange(change("members", "b"));
     expect(vi.getTimerCount()).toBe(count);
   });
 });
