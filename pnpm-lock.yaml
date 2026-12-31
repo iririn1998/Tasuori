@@ -199,8 +199,8 @@ catalogs:
       specifier: ^2.0.0
       version: 2.0.0
     '@fontsource-variable/noto-sans-jp':
-      specifier: ^5.3.2
-      version: 5.3.2
+      specifier: ^6.0.1
+      version: 6.0.1
     '@hono/node-server':
       specifier: ^2.1.13
       version: 2.1.13
@@ -461,7 +461,7 @@ importers:
         version: 6.22.4(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@fontsource-variable/noto-sans-jp':
         specifier: 'catalog:'
-        version: 5.3.2
+        version: 6.0.1
       '@internationalized/date':
         specifier: 'catalog:'
         version: 3.12.4
@@ -1477,8 +1477,8 @@ packages:
   '@floating-ui/utils@0.2.13':
     resolution: {integrity: sha512-5dSoJ3TQsGLtUbvINWs/cpQv8VIzMF7s3axJYsYdhE7D8CFVwT60c3RTEuXZVCmwlIp36dqaeBQ5mvy4c0A2jg==}
 
-  '@fontsource-variable/noto-sans-jp@5.3.2':
-    resolution: {integrity: sha512-cTSTDvPrhRmsn1Ks55chkQ364Tem6a0MVrFhgscMPf62CP6+vK27s3mLSZMyB0hwte7HafZ+g1EBtltPZGaJIA==}
+  '@fontsource-variable/noto-sans-jp@6.0.1':
+    resolution: {integrity: sha512-kb9740Yiw2GVmFrVT9wXOgDYWzOdd2MvpFECIf4QoY7e7SxZi0re1Txdz5ZESQ6+qw4O15auxJgV0V2tsddpUw==}
 
   '@hono/node-server@2.1.13':
     resolution: {integrity: sha512-/GunSCimhJKMmv3jREzs5qk1DlWxjETtyxlqsQBSEsG7LUUeVpD2VEwrDsCqU4jdedRodnhJpOHW/64iugnQiw==}
@@ -5291,7 +5291,7 @@ snapshots:
 
   '@floating-ui/utils@0.2.13': {}
 
-  '@fontsource-variable/noto-sans-jp@5.3.2': {}
+  '@fontsource-variable/noto-sans-jp@6.0.1': {}
 
   '@hono/node-server@2.1.13(hono@5.0.4)':
     dependencies:
