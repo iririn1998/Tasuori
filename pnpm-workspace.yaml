@@ -40,7 +40,7 @@ catalog:
     "@types/node": ^26.6.12
     "@types/react": ^19.3.4
     "@types/react-dom": ^19.3.0
-    "@vitejs/plugin-react": ^6.3.1
+    "@vitejs/plugin-react": ^6.4.0
     "@vitest/browser-playwright": ^5.1.2
     babel-plugin-react-compiler: ^1.0.0
     clsx: ^2.1.1
@@ -65,11 +65,11 @@ catalog:
     storybook: ^11.0.7
     stylelint: ^18.2.0
     stylelint-use-nesting: ^7.0.0
-    tsdown: ^0.23.11
+    tsdown: ^0.23.13
     typescript: ~7.1.2
     uuid: ^14.0.3
     valibot: ^1.6.0
-    vite: ^8.4.5
+    vite: ^8.4.6
     vite-plugin-svgr: ^5.2.0
     vitest: ^5.1.2
     yjs: ^13.6.33
