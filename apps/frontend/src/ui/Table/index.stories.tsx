@@ -294,7 +294,10 @@ export const StickyHeader = meta.story({
     await userEvent.click(canvas.getByRole("rowheader", { name: "タスク 40" }));
     await expect(heading.getBoundingClientRect().top).toBe(0);
 
-    await userEvent.keyboard("{ArrowUp>30/}");
+    const start = canvas.getByRole("rowheader", { name: "タスク 13" });
+    start.scrollIntoView();
+    await userEvent.click(start);
+    await userEvent.keyboard("{ArrowUp>3/}");
     const cell = canvas.getByRole("rowheader", { name: "タスク 10" });
     await expect(cell).toHaveFocus();
     await expect(cell.getBoundingClientRect().top).toBeGreaterThanOrEqual(
