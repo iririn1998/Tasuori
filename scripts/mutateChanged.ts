@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { matchesGlob } from "node:path";
 
 const base = process.argv[2];
@@ -13,12 +13,19 @@ const includes = mutate.filter((pattern) => !pattern.startsWith("!"));
 
 const changedFiles = execFileSync(
   "git",
-  ["diff", "--name-only", "-z", "--relative", "--diff-filter=d", base, "HEAD"],
+  ["diff", "--name-only", "-z", "--relative", "--no-renames", base, "HEAD"],
   { encoding: "utf8" },
 ).split("\0");
 
-const targets = changedFiles.filter(
+// テストやストーリーの変更では、同じ場所にある元のファイルを対象にする
+const testSuffix = /(\.browser)?\.(test|stories)\.tsx?$/;
+const candidates = changedFiles.flatMap((file) =>
+  testSuffix.test(file) ? [".ts", ".tsx"].map((ext) => file.replace(testSuffix, ext)) : [file],
+);
+
+const targets = [...new Set(candidates)].filter(
   (file) =>
+    existsSync(file) &&
     includes.some((pattern) => matchesGlob(file, pattern)) &&
     !excludes.some((pattern) => matchesGlob(file, pattern)),
 );
