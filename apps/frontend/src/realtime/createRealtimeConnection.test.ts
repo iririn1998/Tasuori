@@ -284,6 +284,13 @@ describe("dispose", () => {
   it.each([
     ["つないでいる途中", () => {}],
     ["つながっているとき", () => becomeReady()],
+    [
+      "ready が 2 回届いたとき",
+      () => {
+        becomeReady();
+        receive({ type: "ready" });
+      },
+    ],
     ["つなぎ直しを待っているとき", () => latest().drop()],
   ])("%sに止めたら、その後は何が起きてもつながない", async (_, prepare) => {
     await start();
