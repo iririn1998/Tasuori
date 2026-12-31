@@ -12,7 +12,7 @@ catalog:
     "@clerk/react": ^6.22.4
     "@elecdeer/stylelint-rscss": ^2.0.0
     "@fontsource-variable/noto-sans-jp": ^6.0.1
-    "@hono/node-server": ^2.1.13
+    "@hono/node-server": ^2.2.0
     "@hono/standard-validator": ^0.4.3
     "@internationalized/date": ^3.12.4
     "@rolldown/plugin-babel": ^0.3.2
@@ -51,7 +51,7 @@ catalog:
     es-toolkit: ^1.54.0
     fractional-indexing: ^4.0.0
     happy-dom: ^21.0.4
-    hono: ^5.0.4
+    hono: ^5.0.6
     lucide-react: ^1.94.0
     oxfmt: ^0.83.0
     oxlint: ^1.98.0
