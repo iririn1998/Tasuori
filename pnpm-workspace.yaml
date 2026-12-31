@@ -53,8 +53,8 @@ catalog:
     happy-dom: ^21.0.4
     hono: ^5.0.6
     lucide-react: ^1.96.0
-    oxfmt: ^0.83.0
-    oxlint: ^1.98.0
+    oxfmt: ^0.85.0
+    oxlint: ^1.100.0
     oxlint-tsgolint: ^7.0.2009
     playwright: ^1.66.1
     postgres: ^4.4.0
