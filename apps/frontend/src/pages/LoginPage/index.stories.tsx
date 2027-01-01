@@ -132,7 +132,7 @@ export const VerificationCode = meta.story({
     const firstDigit = context.canvas.getByRole("textbox", { name: "1 桁目" });
     await expect(firstDigit).toHaveFocus();
     await expect(firstDigit).toHaveAccessibleDescription(
-      /^新しい端末からのログインのため、user@example\.com に確認コードを送信しました。メールに記載された 6 桁のコードを入力してください。/,
+      "新しい端末からのログインのため、user@example.com に確認コードを送信しました。メールに記載された 6 桁のコードを入力してください。入力すると自動で確認します。",
     );
   },
 });
