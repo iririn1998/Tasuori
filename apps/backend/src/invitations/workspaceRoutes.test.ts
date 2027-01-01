@@ -194,6 +194,7 @@ describe("POST /api/workspaces/:workspaceId/invitations", () => {
           await db.delete(workspaceMembers).where(eq(workspaceMembers.userId, "user_me"));
           return [];
         },
+        getIdsByVerifiedEmail: async () => [],
       },
     });
 

@@ -1,4 +1,5 @@
-import { createClerkClient } from "@clerk/backend";
+import { createClerkClient, type User } from "@clerk/backend";
+import { normalizeEmail } from "../invitations/email.ts";
 
 export type UserProfile = { name: string | null; imageUrl: string | null };
 
@@ -9,7 +10,13 @@ export const missingProfile: UserProfile = { name: null, imageUrl: null };
 export type UserDirectory = {
   getProfiles: (userIds: string[]) => Promise<Map<string, UserProfile>>;
   getVerifiedEmails: (userIds: string[]) => Promise<string[]>;
+  getIdsByVerifiedEmail: (email: string) => Promise<string[]>;
 };
+
+const verifiedEmailsOf = (user: User) =>
+  user.emailAddresses
+    .filter((email) => email.verification?.status === "verified")
+    .map((email) => email.emailAddress);
 
 export const createClerkUserDirectory = (options: {
   secretKey: string;
@@ -36,11 +43,15 @@ export const createClerkUserDirectory = (options: {
           { name: user.firstName, imageUrl: user.imageUrl },
         ]),
       ),
-    getVerifiedEmails: async (userIds) =>
-      (await getUsers(userIds)).flatMap((user) =>
-        user.emailAddresses
-          .filter((email) => email.verification?.status === "verified")
-          .map((email) => email.emailAddress),
-      ),
+    getVerifiedEmails: async (userIds) => (await getUsers(userIds)).flatMap(verifiedEmailsOf),
+    // Clerk は、確認していないだけの人も返す
+    getIdsByVerifiedEmail: async (email) => {
+      const { data } = await clerk.users.getUserListWithoutCount({ emailAddress: [email] });
+      return data
+        .filter((user) =>
+          verifiedEmailsOf(user).map(normalizeEmail).includes(normalizeEmail(email)),
+        )
+        .map(({ id }) => id);
+    },
   };
 };

@@ -50,7 +50,14 @@ const server = serve({
   fetch: new Hono().get("/v1/users", (c) => {
     requests.push(new URL(c.req.url));
     const ids = c.req.queries("user_id") ?? [];
-    return c.json(users.filter(({ id }) => ids.includes(id)));
+    const emails = c.req.queries("email_address") ?? [];
+    return c.json(
+      users.filter(
+        ({ id, email_addresses }) =>
+          ids.includes(id) ||
+          email_addresses.some(({ email_address }) => emails.includes(email_address)),
+      ),
+    );
   }).fetch,
   port: 0,
 });
@@ -107,5 +114,13 @@ describe("getVerifiedEmails", () => {
   it("ユーザー ID が空なら、問い合わせずに空を返す", async () => {
     expect(await directory.getVerifiedEmails([])).toEqual([]);
     expect(requests).toEqual([]);
+  });
+});
+
+describe("getIdsByVerifiedEmail", () => {
+  it("そのメールアドレスを確認済みの人だけを返す", async () => {
+    expect(await directory.getIdsByVerifiedEmail("hanako@example.com")).toEqual(["user_2"]);
+    expect(await directory.getIdsByVerifiedEmail("pending@example.com")).toEqual([]);
+    expect(await directory.getIdsByVerifiedEmail("nobody@example.com")).toEqual([]);
   });
 });
