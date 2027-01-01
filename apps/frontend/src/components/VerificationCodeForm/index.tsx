@@ -1,5 +1,6 @@
 import { useId } from "react";
 import { Form } from "react-aria-components";
+import { AuthCard } from "@/components/AuthCard/index.tsx";
 import { VERIFICATION_CODE_LENGTH } from "@/schema/verificationCodeSchema.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import { CodeField } from "@/ui/CodeField/index.tsx";
@@ -19,25 +20,20 @@ type VerificationCodeFormProps = UseVerificationCodeFormOptions & {
 
 export const VerificationCodeForm = ({
   email,
-  reason,
+  reason = "",
   onRestart,
   ...options
 }: VerificationCodeFormProps) => {
-  const headingId = useId();
   const descriptionId = useId();
   const { form, isPending, codeFieldRef, autoSubmit, resend, isResending } =
     useVerificationCodeForm(options);
 
   return (
-    <section className={styles["verification-card"]} aria-labelledby={headingId}>
-      <h1 id={headingId} className={styles.heading}>
-        確認コードの入力
-      </h1>
-      <p id={descriptionId} className={styles.description}>
-        {reason}
-        {email} に確認コードを送信しました。メールに記載された {VERIFICATION_CODE_LENGTH}{" "}
-        桁のコードを入力してください。入力すると自動で確認します。
-      </p>
+    <AuthCard
+      title="確認コードの入力"
+      description={`${reason}${email} に確認コードを送信しました。メールに記載された ${VERIFICATION_CODE_LENGTH} 桁のコードを入力してください。入力すると自動で確認します。`}
+      descriptionId={descriptionId}
+    >
       <Form
         className={styles["verification-form"]}
         validationBehavior="aria"
@@ -75,6 +71,6 @@ export const VerificationCodeForm = ({
           </TextButton>
         </div>
       </Form>
-    </section>
+    </AuthCard>
   );
 };
