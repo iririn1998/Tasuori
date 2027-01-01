@@ -21,6 +21,7 @@ jobs:
   mutation:
     name: Mutation Test
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     # backend のテストが使う PostgreSQL（apps/backend/compose.yaml の db と同じ設定）
     services:
