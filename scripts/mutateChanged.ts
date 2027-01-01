@@ -13,9 +13,11 @@ const includes = mutate.filter((pattern) => !pattern.startsWith("!"));
 
 const changedFiles = execFileSync(
   "git",
-  ["diff", "--name-only", "-z", "--relative", "--no-renames", base, "HEAD"],
+  ["diff", "--name-only", "-z", "--relative", "--no-renames", "--merge-base", base],
   { encoding: "utf8" },
-).split("\0");
+)
+  .split("\0")
+  .filter(Boolean);
 
 // テストやストーリーの変更では、同じ場所にある元のファイルを対象にする
 const testSuffix = /(\.browser)?\.(test|stories)\.tsx?$/;
