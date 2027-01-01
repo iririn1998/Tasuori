@@ -1,5 +1,5 @@
-import { useId } from "react";
 import { Form } from "react-aria-components";
+import { AuthCard } from "@/components/AuthCard/index.tsx";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
 import { useEmailForm } from "../../hooks/useEmailForm.ts";
@@ -10,17 +10,13 @@ type EmailStepProps = {
 };
 
 export const EmailStep = ({ onCodeSent }: EmailStepProps) => {
-  const headingId = useId();
   const { form, isPending } = useEmailForm({ onCodeSent });
 
   return (
-    <section className={styles["password-reset-card"]} aria-labelledby={headingId}>
-      <h1 id={headingId} className={styles.heading}>
-        パスワードの再設定
-      </h1>
-      <p className={styles.description}>
-        登録したメールアドレスを入力してください。再設定に必要な確認コードを送信します。
-      </p>
+    <AuthCard
+      title="パスワードの再設定"
+      description="登録したメールアドレスを入力してください。再設定に必要な確認コードを送信します。"
+    >
       <Form
         className={styles["password-reset-form"]}
         validationBehavior="aria"
@@ -50,6 +46,6 @@ export const EmailStep = ({ onCodeSent }: EmailStepProps) => {
           確認コードを送信する
         </Button>
       </Form>
-    </section>
+    </AuthCard>
   );
 };
