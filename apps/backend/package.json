@@ -13,6 +13,7 @@
     "check": "oxfmt --check && oxlint && tsc",
     "test": "vitest run --passWithNoTests",
     "test:mutation": "stryker run",
+    "test:mutation:changed": "node ../../scripts/mutateChanged.ts",
     "db:up": "docker compose up -d --wait",
     "db:down": "docker compose down",
     "db:generate": "drizzle-kit generate",

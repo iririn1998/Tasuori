@@ -1,0 +1,81 @@
+name: Mutation Test
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  schedule:
+    - cron: "17 18 * * 0" # 毎週月曜 3:17（日本時間）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# main への push は差分ごとに実行するため、後の push で取り消さない
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  mutation:
+    name: Mutation Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    # backend のテストが使う PostgreSQL（apps/backend/compose.yaml の db と同じ設定）
+    services:
+      db:
+        image: postgres:19-alpine
+        env:
+          POSTGRES_USER: tasuori
+          POSTGRES_PASSWORD: tasuori
+          POSTGRES_DB: tasuori
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tasuori -d tasuori"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 15
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: mise.toml
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          cache: true
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Playwright browsers
+        run: pnpm -F @tasuori/frontend exec playwright install --with-deps chromium
+
+      - name: Mutation Test (changed files)
+        if: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
+        run: pnpm -r test:mutation:changed "$BASE"
+
+      - name: Mutation Test (all files)
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        run: pnpm -r test:mutation
+
+      - name: Upload mutation test reports
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-reports
+          path: apps/*/reports/mutation/
+          if-no-files-found: ignore
