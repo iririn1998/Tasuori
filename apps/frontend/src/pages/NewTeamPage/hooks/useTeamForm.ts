@@ -1,11 +1,10 @@
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import { useNavigate } from "@tanstack/react-router";
 import * as v from "valibot";
+import { addWorkspace } from "@/api/addWorkspace.ts";
 import { ApiError } from "@/api/requestApi.ts";
 import { MAX_WORKSPACES_PER_USER } from "@/api/workspaces.ts";
-import { workspacesQuery } from "@/api/workspacesQuery.ts";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
-import { queryClient } from "@/queryClient.ts";
 import { createWorkspace } from "../api/createWorkspace.ts";
 import { teamSchema, type TeamValues } from "../schema/teamSchema.ts";
 
@@ -28,11 +27,7 @@ export const useTeamForm = () => {
   const onSubmit = async (values: TeamValues) => {
     try {
       const workspace = await createWorkspace(values);
-      // 開く前に一覧へ加え、所属の確認で見つからないことがないようにする
-      queryClient.setQueryData(
-        workspacesQuery.queryKey,
-        (workspaces) => workspaces && [...workspaces, workspace],
-      );
+      await addWorkspace(workspace);
       await navigate({ to: "/teams/$workspaceId/tasks", params: { workspaceId: workspace.id } });
     } catch (error) {
       showSnackbar({ status: "error", message: errorMessageOf(error) });

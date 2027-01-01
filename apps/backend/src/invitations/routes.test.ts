@@ -6,14 +6,18 @@ import {
   workspaceMembers,
   workspaces,
 } from "../db/schema.ts";
+import { createHub } from "../realtime/hub.ts";
 import { createTestApp, requestAs, TEST_INVITATION_EMAIL_KEY } from "../testing/app.ts";
 import { runWithWritesBlocked } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
+import { recordMessages } from "../testing/realtime.ts";
 import { createFakeUserDirectory } from "../testing/users.ts";
 import { hashEmail } from "./email.ts";
 
 const db = useTestDatabase();
+const hub = createHub();
 const app = createTestApp(db, {
+  hub,
   users: createFakeUserDirectory({
     user_me: {
       name: "わたし",
@@ -325,4 +329,34 @@ describe("PUT・DELETE /api/invitations/:invitationId/dismissal", () => {
       expect(await db.select().from(workspaceInvitationDismissals)).toEqual([]);
     },
   );
+});
+
+describe("変更の通知", () => {
+  it.each([
+    ["新しく参加した", ["user_owner"]],
+    ["すでに所属している", ["user_owner", "user_me"]],
+  ])("%sとき、メンバーには一覧の変更を、本人にはチームの変更も知らせる", async (_, memberIds) => {
+    const workspace = await createWorkspace("開発チーム", memberIds);
+    const invitation = await insertInvitation(workspace.id, "me@example.com");
+    const received = recordMessages(hub, ["user_me", "user_owner", "user_outside"]);
+
+    expect((await accept(invitation.id)).status).toBe(200);
+
+    const members = { type: "changed", workspaceId: workspace.id, target: "members" };
+    expect(received).toEqual({
+      user_me: [members, { type: "changed", workspaceId: workspace.id, target: "workspaces" }],
+      user_owner: [members],
+      user_outside: [],
+    });
+  });
+
+  it("参加を断ったときは知らせない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_owner"]);
+    const invitation = await insertInvitation(workspace.id, "someone@example.com");
+    const received = recordMessages(hub, ["user_me", "user_owner"]);
+
+    expect((await accept(invitation.id)).status).toBe(404);
+
+    expect(received).toEqual({ user_me: [], user_owner: [] });
+  });
 });

@@ -1,5 +1,6 @@
 import { act } from "react";
 import { useAuth } from "@clerk/react";
+import { disposeRealtimeConnections } from "@/realtime/realtimeConnections.ts";
 import { clearOutboxes, countOutboxes } from "@/sync/outbox.ts";
 import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 import { renderHook } from "@/test/renderHook.ts";
@@ -11,6 +12,7 @@ const showSnackbar = vi.hoisted(() => vi.fn());
 vi.mock("@clerk/react", () => ({ useAuth: vi.fn() }));
 vi.mock("@/hooks/useSnackbar.ts", () => ({ useSnackbar: () => ({ showSnackbar }) }));
 vi.mock("@/sync/outbox.ts", () => ({ countOutboxes: vi.fn(), clearOutboxes: vi.fn() }));
+vi.mock("@/realtime/realtimeConnections.ts", () => ({ disposeRealtimeConnections: vi.fn() }));
 vi.mock("@/sync/taskSyncRegistries.ts", () => ({ disposeTaskSyncRegistries: vi.fn() }));
 
 const mockSignOut = (signOut: () => Promise<void>) => {
@@ -32,6 +34,7 @@ beforeEach(() => {
   vi.mocked(countOutboxes).mockReset().mockResolvedValue(0);
   vi.mocked(clearOutboxes).mockReset().mockResolvedValue();
   vi.mocked(disposeTaskSyncRegistries).mockClear();
+  vi.mocked(disposeRealtimeConnections).mockClear();
   rememberLastWorkspace("user_1", "workspace-2");
 });
 
@@ -48,6 +51,7 @@ describe("useLogout", () => {
     expect(countOutboxes).toHaveBeenCalledExactlyOnceWith("user_1");
     expect(signOut).toHaveBeenCalledExactlyOnceWith({ redirectUrl: "/login" });
     expect(pickStartWorkspace("user_1", workspaces)).toEqual(workspaces[0]);
+    expect(disposeRealtimeConnections).toHaveBeenCalledOnce();
     expect(disposeTaskSyncRegistries).toHaveBeenCalledOnce();
     expect(clearOutboxes).toHaveBeenCalledExactlyOnceWith("user_1");
     expect(vi.mocked(disposeTaskSyncRegistries).mock.invocationCallOrder[0]).toBeLessThan(
@@ -95,6 +99,7 @@ describe("useLogout", () => {
       message: "ログアウトできませんでした。時間をおいて再度お試しください。",
     });
     expect(pickStartWorkspace("user_1", workspaces)).toEqual(workspaces[1]);
+    expect(disposeRealtimeConnections).not.toHaveBeenCalled();
     expect(disposeTaskSyncRegistries).not.toHaveBeenCalled();
     expect(clearOutboxes).not.toHaveBeenCalled();
     expect(result.current.isSigningOut).toBe(false);

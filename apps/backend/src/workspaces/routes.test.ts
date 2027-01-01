@@ -1,12 +1,24 @@
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { workspaceMembers, workspaces } from "../db/schema.ts";
+import { lockWorkspace } from "../db/locks.ts";
+import { workspaceInvitations, workspaceMembers, workspaces } from "../db/schema.ts";
+import { hashEmail } from "../invitations/email.ts";
 import { createRateLimiter, RATE_LIMITS } from "../rateLimit.ts";
-import { createTestApp, requestAs } from "../testing/app.ts";
-import { runWithWritesBlocked } from "../testing/concurrency.ts";
+import { createHub } from "../realtime/hub.ts";
+import { createTestApp, requestAs, TEST_INVITATION_EMAIL_KEY } from "../testing/app.ts";
+import { runWithWritesBlocked, waitForLockWaiters } from "../testing/concurrency.ts";
 import { useTestDatabase } from "../testing/database.ts";
+import { recordMessages } from "../testing/realtime.ts";
+import { createFakeUserDirectory } from "../testing/users.ts";
 
 const db = useTestDatabase();
-const app = createTestApp(db);
+const hub = createHub();
+const app = createTestApp(db, {
+  hub,
+  users: createFakeUserDirectory({
+    user_invited: { name: "招待", imageUrl: null, verifiedEmails: ["invited@example.com"] },
+  }),
+});
 
 const workspaceColumnsForTest = { name: workspaces.name, idPrefix: workspaces.idPrefix };
 
@@ -189,10 +201,10 @@ describe("PATCH /api/workspaces/:workspaceId", () => {
   });
 });
 
-describe("DELETE /api/workspaces/:workspaceId", () => {
-  const remove = (userId: string, workspaceId: string, body: unknown) =>
-    requestAs(app, userId, `/workspaces/${workspaceId}`, { method: "DELETE", body });
+const remove = (userId: string, workspaceId: string, body: unknown) =>
+  requestAs(app, userId, `/workspaces/${workspaceId}`, { method: "DELETE", body });
 
+describe("DELETE /api/workspaces/:workspaceId", () => {
   it("入力したチーム名が一致すれば、チームを消す", async () => {
     const workspace = await createWorkspace("開発チーム", ["user_me", "user_other"]);
 
@@ -229,6 +241,35 @@ describe("DELETE /api/workspaces/:workspaceId", () => {
 
     expect(res.status).toBe(404);
     expect(await db.select().from(workspaces)).toHaveLength(1);
+  });
+
+  it("所属を確かめた直後に除名されたら、404 を返して消さない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me", "user_other"]);
+
+    const deleting = await db.transaction(async (tx) => {
+      await lockWorkspace(tx, workspace.id);
+      const response = remove("user_me", workspace.id, { name: "開発チーム" });
+      await waitForLockWaiters(db, 1);
+      await tx.delete(workspaceMembers).where(eq(workspaceMembers.userId, "user_me"));
+      return { response };
+    });
+
+    expect((await deleting.response).status).toBe(404);
+    expect(await db.select().from(workspaces)).toHaveLength(1);
+  });
+
+  it("2 回同時に消したら、2 回目は 404 を返す", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me", "user_other"]);
+
+    const results = await runWithWritesBlocked(db, workspaces, 2, () =>
+      Promise.all(
+        ["user_me", "user_other"].map((userId) =>
+          remove(userId, workspace.id, { name: "開発チーム" }),
+        ),
+      ),
+    );
+
+    expect(results.map(({ status }) => status).toSorted((a, b) => a - b)).toEqual([204, 404]);
   });
 });
 
@@ -276,5 +317,82 @@ describe("POST /api/workspaces の回数制限", () => {
     expect((await create(limitedApp, "user_me", { name: "開発", idPrefix: "TSK" })).status).toBe(
       429,
     );
+  });
+});
+
+describe("変更の通知", () => {
+  it("作成を、作った本人だけに知らせる", async () => {
+    const received = recordMessages(hub, ["user_me", "user_other"]);
+
+    const res = await requestAs(app, "user_me", "/workspaces", {
+      method: "POST",
+      body: { name: "開発チーム", idPrefix: "TSK" },
+    });
+
+    const { id } = (await res.json()) as { id: string };
+    expect(received).toEqual({
+      user_me: [{ type: "changed", workspaceId: id, target: "workspaces" }],
+      user_other: [],
+    });
+  });
+
+  it("名前の変更と削除を、チームのメンバーだけに知らせる", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me", "user_other"]);
+    const received = recordMessages(hub, ["user_me", "user_other", "user_outside"]);
+    const changed = { type: "changed", workspaceId: workspace.id, target: "workspaces" };
+
+    await requestAs(app, "user_me", `/workspaces/${workspace.id}`, {
+      method: "PATCH",
+      body: { name: "制作チーム" },
+    });
+    expect(received).toEqual({ user_me: [changed], user_other: [changed], user_outside: [] });
+    expect((await remove("user_me", workspace.id, { name: "制作チーム" })).status).toBe(204);
+
+    expect(received).toEqual({
+      user_me: [changed, changed],
+      user_other: [changed, changed],
+      user_outside: [],
+    });
+  });
+
+  it("名前が違って消さなかったときは知らせない", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+    const received = recordMessages(hub, ["user_me"]);
+
+    await remove("user_me", workspace.id, { name: "開発" });
+
+    expect(received).toEqual({ user_me: [] });
+  });
+
+  it("削除の直前に参加した人にも、削除を知らせる", async () => {
+    const workspace = await createWorkspace("開発チーム", ["user_me"]);
+    const [invitation] = await db
+      .insert(workspaceInvitations)
+      .values({
+        workspaceId: workspace.id,
+        emailHmac: hashEmail(TEST_INVITATION_EMAIL_KEY, "invited@example.com"),
+        emailMasked: "in***@example.com",
+        invitedBy: "user_me",
+        expiresAt: new Date(Date.now() + 60_000),
+      })
+      .returning();
+    const received = recordMessages(hub, ["user_me", "user_invited"]);
+
+    // 参加がチームの行をロックしてから、削除を始める
+    const [accepted, deleted] = await runWithWritesBlocked(db, workspaceMembers, 2, async () => {
+      const accepting = requestAs(app, "user_invited", `/invitations/${invitation.id}/accept`, {
+        method: "POST",
+      });
+      await waitForLockWaiters(db, 1);
+      return Promise.all([accepting, remove("user_me", workspace.id, { name: "開発チーム" })]);
+    });
+
+    expect([accepted.status, deleted.status]).toEqual([200, 204]);
+    // 本人に届くのは、参加の通知と削除の通知
+    expect(
+      received.user_invited.filter(
+        (message) => message.type === "changed" && message.target === "workspaces",
+      ),
+    ).toHaveLength(2);
   });
 });

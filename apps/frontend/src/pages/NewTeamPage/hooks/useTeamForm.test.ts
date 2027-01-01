@@ -51,15 +51,6 @@ describe("useTeamForm", () => {
     expect(showSnackbar).not.toHaveBeenCalled();
   });
 
-  it("所属チームの一覧をまだ取っていなければ、一覧を作らない", async () => {
-    queryClient.clear();
-
-    await submit({ name: "制作チーム", idPrefix: "TSK" });
-
-    expect(queryClient.getQueryData(workspacesQuery.queryKey)).toBeUndefined();
-    expect(navigate).toHaveBeenCalledOnce();
-  });
-
   it("入力が正しくなければ、チームを作らない", async () => {
     await submit({ name: "", idPrefix: "T" });
 

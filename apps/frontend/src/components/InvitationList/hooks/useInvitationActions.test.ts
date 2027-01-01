@@ -63,14 +63,6 @@ describe("accept", () => {
     expect(result.current.pendingAction).toBeNull();
   });
 
-  it("すでに一覧にあるチームなら、重ねて加えない", async () => {
-    queryClient.setQueryData(workspacesQuery.queryKey, [existing, joined]);
-    const result = render();
-    await act(() => result.current.accept());
-
-    expect(queryClient.getQueryData(workspacesQuery.queryKey)).toEqual([existing, joined]);
-  });
-
   it.each([
     [
       new ApiError(409, "WORKSPACE_LIMIT_REACHED"),

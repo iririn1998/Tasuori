@@ -80,10 +80,12 @@ const selectOption = async (
   { canvas, userEvent }: { canvas: Pick<Canvas, "findByRole"> } & Pick<StoryContext, "userEvent">,
   { label, option }: { label: string; option: string },
 ) => {
-  await userEvent.click(await canvas.findByRole("button", { name: new RegExp(` ${label}$`) }));
+  const trigger = await canvas.findByRole("button", { name: new RegExp(` ${label}$`) });
+  await userEvent.click(trigger);
   await userEvent.click(await screen.findByRole("option", { name: option }));
   await userEvent.keyboard("{Escape}");
   await waitFor(() => expect(screen.queryByRole("listbox")).not.toBeInTheDocument());
+  await waitFor(() => expect(trigger).toHaveFocus());
 };
 
 const openFilters = async ({ canvas, userEvent }: Pick<StoryContext, "canvas" | "userEvent">) => {

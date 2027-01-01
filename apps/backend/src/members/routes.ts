@@ -4,11 +4,15 @@ import type { Database } from "../db/client.ts";
 import { lockWorkspace } from "../db/locks.ts";
 import { tasks, workspaceInvitations, workspaceMembers } from "../db/schema.ts";
 import { isUnexpired } from "../invitations/conditions.ts";
+import type { Notifier } from "../realtime/notifier.ts";
 import { missingProfile, type UserDirectory } from "../users/directory.ts";
 import { MAX_SEATS_PER_WORKSPACE } from "../workspaces/limits.ts";
+import { memberIdsOf } from "../workspaces/memberIds.ts";
 import type { MemberEnv } from "../workspaces/requireMembership.ts";
 
-export const memberRoutes = ({ db, users }: { db: Database; users: UserDirectory }) =>
+type Dependencies = { db: Database; users: UserDirectory; notifier: Notifier };
+
+export const memberRoutes = ({ db, users, notifier }: Dependencies) =>
   new Hono<MemberEnv>()
     .get("/", async (c) => {
       const { workspaceId } = c.var;
@@ -50,12 +54,7 @@ export const memberRoutes = ({ db, users }: { db: Database; users: UserDirectory
       const targetId = c.req.param("userId");
       const result = await db.transaction(async (tx) => {
         await lockWorkspace(tx, workspaceId);
-        const memberIds = (
-          await tx
-            .select({ userId: workspaceMembers.userId })
-            .from(workspaceMembers)
-            .where(eq(workspaceMembers.workspaceId, workspaceId))
-        ).map((member) => member.userId);
+        const memberIds = await memberIdsOf(tx, workspaceId);
         if (!memberIds.includes(userId) || !memberIds.includes(targetId)) {
           return "not_found";
         }
@@ -82,5 +81,7 @@ export const memberRoutes = ({ db, users }: { db: Database; users: UserDirectory
       if (result === "last_member") {
         return c.json({ error: "Conflict", code: "LAST_MEMBER" }, 409);
       }
+      await notifier.notifyMembers(workspaceId, "tasks", "members");
+      await notifier.notifyUsers([targetId], workspaceId, "workspaces");
       return c.body(null, 204);
     });

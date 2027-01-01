@@ -4,6 +4,8 @@ import { readConfig } from "./config.ts";
 import { connectDatabase } from "./db/client.ts";
 import { deleteExpiredInvitations } from "./invitations/cleanup.ts";
 import { createRateLimiter, HOUR, RATE_LIMITS } from "./rateLimit.ts";
+import { createHub } from "./realtime/hub.ts";
+import { closeConnections, createWebSocketServer } from "./realtime/server.ts";
 import { createClerkUserDirectory } from "./users/directory.ts";
 
 const config = readConfig(process.env);
@@ -11,6 +13,7 @@ const database = connectDatabase(config.databaseUrl);
 const app = createApp({
   appOrigin: config.appOrigin,
   db: database.db,
+  hub: createHub(),
   users: createClerkUserDirectory({ secretKey: config.clerk.secretKey }),
   invitationEmailKey: config.invitationEmailKey,
   rateLimiters: {
@@ -28,12 +31,17 @@ const cleanUpInvitations = () => {
 cleanUpInvitations();
 const cleanupTimer = setInterval(cleanUpInvitations, HOUR);
 
-const server = serve({ fetch: app.fetch, port: config.port }, (info) => {
-  console.log(`API server listening on http://localhost:${info.port}`);
-});
+const webSocketServer = createWebSocketServer();
+const server = serve(
+  { fetch: app.fetch, port: config.port, websocket: { server: webSocketServer } },
+  (info) => {
+    console.log(`API server listening on http://localhost:${info.port}`);
+  },
+);
 
 const shutdown = () => {
   clearInterval(cleanupTimer);
+  closeConnections(webSocketServer);
   server.close(() => {
     void database.close().then(() => process.exit(0));
   });

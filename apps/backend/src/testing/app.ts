@@ -1,5 +1,6 @@
 import { createApp, type AppDependencies } from "../app.ts";
 import type { Database } from "../db/client.ts";
+import { createHub } from "../realtime/hub.ts";
 import { createSessionToken, TEST_APP_ORIGIN, testClerkKeys } from "./session.ts";
 import { createFakeUserDirectory } from "./users.ts";
 
@@ -12,6 +13,7 @@ export const createTestApp = (db: Database, overrides: Partial<AppDependencies> 
   createApp({
     appOrigin: TEST_APP_ORIGIN,
     db,
+    hub: createHub(),
     users: createFakeUserDirectory(),
     invitationEmailKey: TEST_INVITATION_EMAIL_KEY,
     rateLimiters: { workspaceCreation: unlimited, invitation: unlimited },
