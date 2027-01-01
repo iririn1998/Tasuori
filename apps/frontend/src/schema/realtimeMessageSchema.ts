@@ -6,6 +6,12 @@ const changedMessageSchema = v.object({
   target: v.picklist(["tasks", "members", "workspaces"]),
 });
 
+const presenceMessageSchema = v.object({
+  type: v.literal("presence"),
+  workspaceId: v.string(),
+  viewers: v.array(v.object({ userId: v.string(), taskId: v.nullable(v.string()) })),
+});
+
 // サーバーから届くメッセージ
 export const realtimeMessageSchema = v.pipe(
   v.string(),
@@ -14,9 +20,12 @@ export const realtimeMessageSchema = v.pipe(
     v.object({ type: v.literal("ready") }),
     v.object({ type: v.literal("ping") }),
     changedMessageSchema,
+    presenceMessageSchema,
   ]),
 );
 
 export type RealtimeMessage = v.InferOutput<typeof realtimeMessageSchema>;
 
 export type ChangedMessage = v.InferOutput<typeof changedMessageSchema>;
+
+export type PresenceMessage = v.InferOutput<typeof presenceMessageSchema>;

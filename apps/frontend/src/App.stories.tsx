@@ -579,6 +579,71 @@ export const RealtimeChange = meta.story({
   },
 });
 
+export const ActiveViewers = meta.story({
+  name: "開いている画面をサーバーに伝え、一覧では同じチーム、詳細では同じタスクを開いている人を出す",
+  beforeEach: () => {
+    mocked(createRealtimeConnection).mockClear();
+    mocked(createRealtimeConnection).mockReturnValue({ send: fn(), dispose: () => {} });
+    mocked(useWorkspace).mockReturnValue({
+      ...team,
+      members: [
+        { id: "user", name: "たすおり", imageUrl: "" },
+        { id: "sato", name: "佐藤", imageUrl: "" },
+        { id: "tanaka", name: "田中", imageUrl: "" },
+      ],
+      tasks: [
+        createTask(1, { title: "ログイン機能の実装" }),
+        createTask(2, { title: "テスト用データの準備" }),
+      ],
+    });
+    openPath(teamPath("/tasks"));
+    mockSession({ firstName: "たすおり" });
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expectPage(canvas, { path: teamPath("/tasks"), heading: "全タスク" });
+    const { calls, results } = mocked(createRealtimeConnection).mock;
+    const [{ onPresence, onDisconnect }] = calls[0];
+    const { send } = results[0].value as ReturnType<typeof createRealtimeConnection>;
+    await expect(canvas.queryByText(/閲覧中/)).not.toBeInTheDocument();
+
+    onPresence({
+      type: "presence",
+      workspaceId: team.id,
+      viewers: [
+        { userId: "user", taskId: null },
+        { userId: "sato", taskId: "task-1" },
+        { userId: "tanaka", taskId: "task-2" },
+      ],
+    });
+    await expect(await canvas.findByText(/閲覧中/)).toHaveTextContent("佐藤ほか 1 人が閲覧中");
+
+    await userEvent.click(canvas.getByRole("rowheader", { name: "テスト用データの準備" }));
+    await expect(await canvas.findByRole("textbox", { name: "タスク名" })).toHaveValue(
+      "テスト用データの準備",
+    );
+    await expect(canvas.getByText(/閲覧中/)).toHaveTextContent("田中が閲覧中");
+    await waitFor(() =>
+      expect(send).toHaveBeenLastCalledWith({
+        type: "viewing",
+        workspaceId: team.id,
+        taskId: "task-2",
+      }),
+    );
+
+    onDisconnect();
+    await waitFor(() => expect(canvas.queryByText(/閲覧中/)).not.toBeInTheDocument());
+
+    mocked(useWorkspace).mockReturnValue({ ...mocked(useWorkspace)(team.id), tasks: [] });
+    onPresence({
+      type: "presence",
+      workspaceId: team.id,
+      viewers: [{ userId: "tanaka", taskId: "task-2" }],
+    });
+    await expect(await canvas.findByText("タスクが見つかりません")).toBeVisible();
+    await expect(canvas.queryByText(/閲覧中/)).not.toBeInTheDocument();
+  },
+});
+
 export const OpenInvitations = meta.story({
   name: "サイドバーから、届いた招待を開く",
   beforeEach: () => {

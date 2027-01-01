@@ -15,6 +15,7 @@ import { mocked, sb } from "storybook/test";
 import { SnackbarProvider } from "@/providers/SnackbarProvider/index.tsx";
 import { queryClient } from "@/queryClient.ts";
 import { createRealtimeConnection } from "@/realtime/createRealtimeConnection.ts";
+import { presenceStore } from "@/realtime/presenceStore.ts";
 import { disposeRealtimeConnections } from "@/realtime/realtimeConnections.ts";
 import { disposeTaskSyncRegistries } from "@/sync/taskSyncRegistries.ts";
 
@@ -46,8 +47,9 @@ export default definePreview({
     queryClient.clear();
     disposeTaskSyncRegistries();
     disposeRealtimeConnections();
+    presenceStore.clear();
     // サーバーがないので、つなぎに行かせない
-    mocked(createRealtimeConnection).mockReturnValue({ dispose: () => {} });
+    mocked(createRealtimeConnection).mockReturnValue({ send: () => {}, dispose: () => {} });
   },
   decorators: [
     (Story) => (

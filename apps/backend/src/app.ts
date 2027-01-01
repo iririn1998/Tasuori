@@ -7,8 +7,10 @@ import { invitationRoutes } from "./invitations/routes.ts";
 import type { RateLimiter } from "./rateLimit.ts";
 import type { Hub } from "./realtime/hub.ts";
 import { createNotifier } from "./realtime/notifier.ts";
+import { createPresence } from "./realtime/presence.ts";
 import { realtimeRoutes } from "./realtime/routes.ts";
 import type { UserDirectory } from "./users/directory.ts";
+import { isMember } from "./workspaces/requireMembership.ts";
 import { workspaceRoutes } from "./workspaces/routes.ts";
 
 export type AppDependencies = {
@@ -22,13 +24,17 @@ export type AppDependencies = {
 };
 
 export const createApp = ({ appOrigin, clerk, hub, ...dependencies }: AppDependencies) => {
-  const notifier = createNotifier({ db: dependencies.db, hub });
+  const { db } = dependencies;
+  const presence = createPresence({
+    isMember: (workspaceId, userId) => isMember(db, workspaceId, userId),
+  });
+  const notifier = createNotifier({ db, hub, presence });
 
   return new Hono()
     .basePath("/api")
     .get("/health", (c) => c.json({ status: "ok" }))
     // ブラウザーは WebSocket に認証ヘッダーを付けられないため、ログインはつないだ後に確かめる
-    .route("/realtime", realtimeRoutes({ appOrigin, clerk, hub }))
+    .route("/realtime", realtimeRoutes({ appOrigin, clerk, hub, presence }))
     .use(clerkMiddleware({ ...clerk, authorizedParties: [appOrigin] }))
     .use(requireUser)
     .get("/me", (c) => c.json({ userId: c.var.userId }))

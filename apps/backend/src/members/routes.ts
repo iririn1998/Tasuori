@@ -82,6 +82,6 @@ export const memberRoutes = ({ db, users, notifier }: Dependencies) =>
         return c.json({ error: "Conflict", code: "LAST_MEMBER" }, 409);
       }
       await notifier.notifyMembers(workspaceId, "tasks", "members");
-      await notifier.notifyUsers([targetId], workspaceId, "workspaces");
+      await notifier.notifyRemoved([targetId], workspaceId);
       return c.body(null, 204);
     });

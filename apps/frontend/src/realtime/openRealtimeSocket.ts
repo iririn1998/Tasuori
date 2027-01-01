@@ -6,6 +6,10 @@ const REAUTH_INTERVAL_MS = 5 * 60_000;
 // サーバーは 30 秒ごとに ping を送る。2 回続けて届かなければ、切れたとみなす
 const SILENCE_TIMEOUT_MS = 70_000;
 
+export type ClientMessage =
+  | { type: "auth"; token: string }
+  | { type: "viewing"; workspaceId: string | null; taskId: string | null };
+
 type RealtimeSocketOptions = {
   getToken: () => Promise<string | null>;
   onMessage: (message: RealtimeMessage) => void;
@@ -42,12 +46,12 @@ export const openRealtimeSocket = ({ getToken, onMessage, onClose }: RealtimeSoc
   // オフラインでは例外、ログアウト済みでは null になる
   const fetchToken = () => getToken().catch(() => null);
 
-  const sendToken = (token: string) => socket?.send(JSON.stringify({ type: "auth", token }));
+  const send = (message: ClientMessage) => socket?.send(JSON.stringify(message));
 
   const reauthenticate = async () => {
     const token = await fetchToken();
     if (token && !closed) {
-      sendToken(token);
+      send({ type: "auth", token });
     }
   };
 
@@ -66,7 +70,7 @@ export const openRealtimeSocket = ({ getToken, onMessage, onClose }: RealtimeSoc
       if (closed) {
         return;
       }
-      sendToken(token);
+      send({ type: "auth", token });
       reauthTimer = setInterval(() => void reauthenticate(), REAUTH_INTERVAL_MS);
     });
     socket.addEventListener("message", ({ data }) => {
@@ -84,5 +88,5 @@ export const openRealtimeSocket = ({ getToken, onMessage, onClose }: RealtimeSoc
   };
   void open();
 
-  return { close };
+  return { send, close };
 };

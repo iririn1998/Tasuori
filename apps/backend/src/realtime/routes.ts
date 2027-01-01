@@ -5,6 +5,7 @@ import type { WSContext } from "hono/ws";
 import { WebSocket } from "ws";
 import type { Hub } from "./hub.ts";
 import { readClientMessage, type ServerMessage } from "./messages.ts";
+import type { Presence } from "./presence.ts";
 
 type Connection = WSContext<WebSocketLike>;
 
@@ -21,10 +22,11 @@ type Dependencies = {
   appOrigin: string;
   clerk: { secretKey: string; publishableKey: string; jwtKey?: string };
   hub: Hub;
+  presence: Presence;
 };
 
 // HTTP の API（clerkMiddleware）と同じ確かめ方にして、判定をそろえる
-const createTokenVerifier = ({ appOrigin, clerk }: Omit<Dependencies, "hub">) => {
+const createTokenVerifier = ({ appOrigin, clerk }: Pick<Dependencies, "appOrigin" | "clerk">) => {
   const client = createClerkClient(clerk);
 
   const toHeaders = (token: string) => {
@@ -50,7 +52,7 @@ const createTokenVerifier = ({ appOrigin, clerk }: Omit<Dependencies, "hub">) =>
 
 const send = (ws: Connection, message: ServerMessage) => ws.send(JSON.stringify(message));
 
-export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
+export const realtimeRoutes = ({ appOrigin, clerk, hub, presence }: Dependencies) => {
   const verifyToken = createTokenVerifier({ appOrigin, clerk });
 
   const createConnection = () => {
@@ -59,6 +61,7 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
     let authTimer: NodeJS.Timeout | undefined;
     let pingTimer: NodeJS.Timeout | undefined;
     let removeFromHub = () => {};
+    let visit: ReturnType<Presence["join"]> | undefined;
 
     const requireAuthWithin = (ws: Connection, timeoutMs: number) => {
       clearTimeout(authTimer);
@@ -84,6 +87,7 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
         if (!userId) {
           userId = verifiedId;
           removeFromHub = hub.add(userId, ws);
+          visit = presence.join(userId, ws);
           send(ws, { type: "ready" });
         }
       } catch (error) {
@@ -130,12 +134,17 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub }: Dependencies) => {
           ws.close(INVALID_MESSAGE);
           return;
         }
+        if (message.type === "viewing") {
+          void visit?.move(message.viewing);
+          return;
+        }
         void authenticate(ws, message.token);
       },
       onClose: () => {
         clearTimeout(authTimer);
         clearInterval(pingTimer);
         removeFromHub();
+        visit?.leave();
       },
     };
   };
