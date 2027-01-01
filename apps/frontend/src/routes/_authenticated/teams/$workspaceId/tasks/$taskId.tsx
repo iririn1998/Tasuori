@@ -9,6 +9,8 @@ import { TaskDetailPage } from "@/pages/TaskDetailPage/index.tsx";
 const TaskDetailRoute = () => {
   const { workspaceId, taskId } = Route.useParams();
   const workspace = useWorkspace(workspaceId);
+  const viewers = useViewers(workspace, taskId);
+  const hasTask = workspace.tasks.some(({ id }) => id === taskId);
 
   return (
     <>
@@ -19,7 +21,7 @@ const TaskDetailRoute = () => {
         actions={useTaskActions(workspaceId)}
         syncStatus={useTaskSyncStatus(workspaceId)}
       />
-      <ActiveViewers viewers={useViewers(workspace, taskId)} />
+      {hasTask && <ActiveViewers viewers={viewers} />}
     </>
   );
 };

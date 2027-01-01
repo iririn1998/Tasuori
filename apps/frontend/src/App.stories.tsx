@@ -632,6 +632,15 @@ export const ActiveViewers = meta.story({
 
     onDisconnect();
     await waitFor(() => expect(canvas.queryByText(/閲覧中/)).not.toBeInTheDocument());
+
+    mocked(useWorkspace).mockReturnValue({ ...mocked(useWorkspace)(team.id), tasks: [] });
+    onPresence({
+      type: "presence",
+      workspaceId: team.id,
+      viewers: [{ userId: "tanaka", taskId: "task-2" }],
+    });
+    await expect(await canvas.findByText("タスクが見つかりません")).toBeVisible();
+    await expect(canvas.queryByText(/閲覧中/)).not.toBeInTheDocument();
   },
 });
 
