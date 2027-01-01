@@ -44,13 +44,16 @@ export const createClerkUserDirectory = (options: {
         ]),
       ),
     getVerifiedEmails: async (userIds) => (await getUsers(userIds)).flatMap(verifiedEmailsOf),
-    // Clerk は、確認していないだけの人も返す
+    // Clerk は、確認していないだけの人も返す。その人数で本人が漏れないよう、limit を増やす
     getIdsByVerifiedEmail: async (email) => {
       const normalizedEmail = normalizeEmail(email);
       if (!normalizedEmail) {
         return [];
       }
-      const { data } = await clerk.users.getUserListWithoutCount({ emailAddress: [normalizedEmail] });
+      const { data } = await clerk.users.getUserListWithoutCount({
+        emailAddress: [normalizedEmail],
+        limit: 100,
+      });
       return data
         .filter((user) => verifiedEmailsOf(user).map(normalizeEmail).includes(normalizedEmail))
         .map(({ id }) => id);

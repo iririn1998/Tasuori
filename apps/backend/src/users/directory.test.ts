@@ -132,11 +132,12 @@ describe("getIdsByVerifiedEmail", () => {
     expect(await directory.getIdsByVerifiedEmail("nobody@example.com")).toEqual([]);
   });
 
-  it("空白と大文字をそろえてから問い合わせる", async () => {
+  it("空白と大文字をそろえてから、件数の上限を付けて問い合わせる", async () => {
     expect(await directory.getIdsByVerifiedEmail(" Hanako@Example.com ")).toEqual(["user_2"]);
 
     expect(requests).toHaveLength(1);
     expect(requests[0].searchParams.getAll("email_address")).toEqual(["hanako@example.com"]);
+    expect(requests[0].searchParams.get("limit")).toBe("100");
   });
 
   it("メールアドレスが空なら、問い合わせずに空を返す", async () => {
