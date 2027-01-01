@@ -94,6 +94,7 @@ export const workspaceInvitationRoutes = ({
           return c.json({ error: "Conflict", code: result }, 409);
         }
         await notifier.notifyMembers(workspaceId, "members");
+        await notifier.notifyUsers(users.getIdsByVerifiedEmail(email), workspaceId, "invitations");
         return c.json(result, 201);
       },
     )

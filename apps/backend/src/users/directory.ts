@@ -1,4 +1,5 @@
-import { createClerkClient } from "@clerk/backend";
+import { createClerkClient, type User } from "@clerk/backend";
+import { normalizeEmail } from "../invitations/email.ts";
 
 export type UserProfile = { name: string | null; imageUrl: string | null };
 
@@ -9,7 +10,13 @@ export const missingProfile: UserProfile = { name: null, imageUrl: null };
 export type UserDirectory = {
   getProfiles: (userIds: string[]) => Promise<Map<string, UserProfile>>;
   getVerifiedEmails: (userIds: string[]) => Promise<string[]>;
+  getIdsByVerifiedEmail: (email: string) => Promise<string[]>;
 };
+
+const verifiedEmailsOf = (user: User) =>
+  user.emailAddresses
+    .filter((email) => email.verification?.status === "verified")
+    .map((email) => email.emailAddress);
 
 export const createClerkUserDirectory = (options: {
   secretKey: string;
@@ -36,11 +43,20 @@ export const createClerkUserDirectory = (options: {
           { name: user.firstName, imageUrl: user.imageUrl },
         ]),
       ),
-    getVerifiedEmails: async (userIds) =>
-      (await getUsers(userIds)).flatMap((user) =>
-        user.emailAddresses
-          .filter((email) => email.verification?.status === "verified")
-          .map((email) => email.emailAddress),
-      ),
+    getVerifiedEmails: async (userIds) => (await getUsers(userIds)).flatMap(verifiedEmailsOf),
+    // Clerk は、確認していないだけの人も返す。その人数で本人が漏れないよう、limit を増やす
+    getIdsByVerifiedEmail: async (email) => {
+      const normalizedEmail = normalizeEmail(email);
+      if (!normalizedEmail) {
+        return [];
+      }
+      const { data } = await clerk.users.getUserListWithoutCount({
+        emailAddress: [normalizedEmail],
+        limit: 100,
+      });
+      return data
+        .filter((user) => verifiedEmailsOf(user).map(normalizeEmail).includes(normalizedEmail))
+        .map(({ id }) => id);
+    },
   };
 };

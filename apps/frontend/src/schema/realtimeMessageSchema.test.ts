@@ -18,6 +18,7 @@ describe("realtimeMessageSchema", () => {
     changed,
     { ...changed, target: "members" },
     { ...changed, target: "workspaces" },
+    { ...changed, target: "invitations" },
     presence,
     { ...presence, viewers: [] },
   ])("%o を受け付ける", (message) => {

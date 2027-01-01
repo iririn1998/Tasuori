@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { workspaceInvitations, workspaceMembers, workspaces } from "../db/schema.ts";
 import { createRateLimiter, RATE_LIMITS } from "../rateLimit.ts";
 import { createHub } from "../realtime/hub.ts";
@@ -194,6 +194,7 @@ describe("POST /api/workspaces/:workspaceId/invitations", () => {
           await db.delete(workspaceMembers).where(eq(workspaceMembers.userId, "user_me"));
           return [];
         },
+        getIdsByVerifiedEmail: async () => [],
       },
     });
 
@@ -351,14 +352,19 @@ describe("POST /api/workspaces/:workspaceId/invitations の回数制限", () => 
 });
 
 describe("変更の通知", () => {
-  it("招待の作成と取り消しを、チームのメンバーだけに知らせる", async () => {
+  it("招待の作成をメンバーと招待された本人に、取り消しをメンバーだけに知らせる", async () => {
     const workspaceId = await createWorkspace(["user_me", "user_other"]);
     const received = recordMessages(hub, ["user_me", "user_other", "user_outside"]);
     const changed = { type: "changed", workspaceId, target: "members" };
+    const invited = { type: "changed", workspaceId, target: "invitations" };
 
-    const res = await invite("user_me", workspaceId, { email: "outside@example.com" });
+    const res = await invite("user_me", workspaceId, { email: "Outside@example.com" });
     const { id } = (await res.json()) as { id: string };
-    expect(received).toEqual({ user_me: [changed], user_other: [changed], user_outside: [] });
+    expect(received).toEqual({
+      user_me: [changed],
+      user_other: [changed],
+      user_outside: [invited],
+    });
     await requestAs(app, "user_other", `/workspaces/${workspaceId}/invitations/${id}`, {
       method: "DELETE",
     });
@@ -366,18 +372,41 @@ describe("変更の通知", () => {
     expect(received).toEqual({
       user_me: [changed, changed],
       user_other: [changed, changed],
-      user_outside: [],
+      user_outside: [invited],
     });
+  });
+
+  it("招待された人を調べられなくても、招待は作る", async () => {
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    const workspaceId = await createWorkspace(["user_me"]);
+    const unavailable = createTestApp(db, {
+      users: {
+        ...createFakeUserDirectory(),
+        getIdsByVerifiedEmail: async () => {
+          throw new Error("Clerk");
+        },
+      },
+    });
+
+    const res = await requestAs(unavailable, "user_me", `/workspaces/${workspaceId}/invitations`, {
+      method: "POST",
+      body: { email: "outside@example.com" },
+    });
+
+    expect(res.status).toBe(201);
+    expect(await db.select().from(workspaceInvitations)).toHaveLength(1);
+    expect(consoleError).toHaveBeenCalledOnce();
+    consoleError.mockRestore();
   });
 
   it("断った招待では知らせない", async () => {
     const workspaceId = await createWorkspace(["user_me"]);
-    const invitation = { email: "taro@example.com" };
+    const invitation = { email: "outside@example.com" };
     await invite("user_me", workspaceId, invitation);
-    const received = recordMessages(hub, ["user_me"]);
+    const received = recordMessages(hub, ["user_me", "user_outside"]);
 
     expect((await invite("user_me", workspaceId, invitation)).status).toBe(409);
 
-    expect(received).toEqual({ user_me: [] });
+    expect(received).toEqual({ user_me: [], user_outside: [] });
   });
 });

@@ -29,8 +29,11 @@ export const createNotifier = ({ db, hub, presence }: Dependencies) => {
     notifyMembers: (workspaceId: string, ...targets: ChangeTarget[]) =>
       notify(memberIdsOf(db, workspaceId), workspaceId, targets),
     // チームの所属からは調べられない人に知らせる
-    notifyUsers: (userIds: string[], workspaceId: string, ...targets: ChangeTarget[]) =>
-      notify(userIds, workspaceId, targets),
+    notifyUsers: (
+      userIds: string[] | Promise<string[]>,
+      workspaceId: string,
+      ...targets: ChangeTarget[]
+    ) => notify(userIds, workspaceId, targets),
     // チームから外れた人の閲覧中を消してから、その人に知らせる
     notifyRemoved: (userIds: string[], workspaceId: string) => {
       presence.removeMembers(workspaceId, userIds);
