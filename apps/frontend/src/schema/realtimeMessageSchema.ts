@@ -3,7 +3,7 @@ import * as v from "valibot";
 const changedMessageSchema = v.object({
   type: v.literal("changed"),
   workspaceId: v.string(),
-  target: v.picklist(["tasks", "members", "workspaces"]),
+  target: v.picklist(["tasks", "members", "workspaces", "invitations"]),
 });
 
 const presenceMessageSchema = v.object({

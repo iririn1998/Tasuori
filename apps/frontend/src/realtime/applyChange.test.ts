@@ -189,6 +189,17 @@ describe("applyReady", () => {
 });
 
 describe("届いた招待", () => {
+  it("招待が届いたら、招待だけを取り直す", async () => {
+    await open();
+
+    applier.applyChange(change("invitations", "b"));
+    await wait(FETCH_MS);
+
+    expect(fetchInvitations).toHaveBeenCalledOnce();
+    expect(fetchWorkspaces).not.toHaveBeenCalled();
+    expect(fetchMembers).not.toHaveBeenCalled();
+  });
+
   it("一覧に新しいチームがあれば、招待も 1 回だけ取り直す", async () => {
     await open();
 

@@ -13,6 +13,7 @@ const queryKeyOf = ({ workspaceId, target }: ChangedMessage): QueryKey =>
     tasks: tasksQueryKey(workspaceId),
     members: membersQuery(workspaceId).queryKey,
     workspaces: workspacesQuery.queryKey,
+    invitations: invitationsQuery.queryKey,
   })[target];
 
 // サーバーからの通知を受けて、変わったものを取り直す
