@@ -1,5 +1,4 @@
 import { useRef, useState } from "react";
-import { useSignIn } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import {
@@ -7,43 +6,31 @@ import {
   type VerificationCodeValues,
 } from "@/schema/verificationCodeSchema.ts";
 import type { CodeFieldHandle } from "@/ui/CodeField/index.tsx";
-import { finalizeSignIn } from "@/utils/finalizeSignIn.ts";
-import { passwordResetErrorMessage } from "../passwordResetErrorMessage.ts";
 
 const defaultValues: VerificationCodeValues = { code: "" };
 
 const resendErrorMessage = "確認コードを再送できませんでした。時間をおいて再度お試しください。";
 
-type UseVerificationCodeFormOptions = {
-  onVerified: () => void;
-  onRestart: () => void;
+export type UseVerificationCodeFormOptions = {
+  // どちらも、失敗したらエラーを返す
+  verify: (values: VerificationCodeValues) => Promise<Error | null>;
+  sendCode: () => Promise<Error | null>;
+  errorMessageOf: (error: Error, fallback?: string) => string;
 };
 
 export const useVerificationCodeForm = ({
-  onVerified,
-  onRestart,
+  verify,
+  sendCode,
+  errorMessageOf,
 }: UseVerificationCodeFormOptions) => {
-  const { signIn } = useSignIn();
   const { showSnackbar } = useSnackbar();
   const [isResending, setIsResending] = useState(false);
   const codeFieldRef = useRef<CodeFieldHandle>(null);
 
-  const verify = async ({ code }: VerificationCodeValues) => {
-    const { error } = await signIn.resetPasswordEmailCode.verifyCode({ code });
-    if (error) {
-      return error;
-    }
-    if (signIn.status === "needs_new_password") {
-      onVerified();
-      return null;
-    }
-    return finalizeSignIn(signIn);
-  };
-
   const onSubmit = async (values: VerificationCodeValues, resetForm: () => void) => {
     const error = await verify(values);
     if (error) {
-      showSnackbar({ status: "error", message: passwordResetErrorMessage(error) });
+      showSnackbar({ status: "error", message: errorMessageOf(error) });
       resetForm();
       codeFieldRef.current?.focus();
     }
@@ -51,22 +38,12 @@ export const useVerificationCodeForm = ({
 
   const resend = async () => {
     setIsResending(true);
-    const { error } = await signIn.resetPasswordEmailCode
-      .sendCode()
-      .finally(() => setIsResending(false));
+    const error = await sendCode().finally(() => setIsResending(false));
     if (error) {
-      showSnackbar({
-        status: "error",
-        message: passwordResetErrorMessage(error, resendErrorMessage),
-      });
+      showSnackbar({ status: "error", message: errorMessageOf(error, resendErrorMessage) });
       return;
     }
     showSnackbar({ status: "success", message: "確認コードを再送しました。" });
-  };
-
-  const restart = async () => {
-    await signIn.reset();
-    onRestart();
   };
 
   const form = useForm({
@@ -84,14 +61,5 @@ export const useVerificationCodeForm = ({
     }
   };
 
-  return {
-    form,
-    isPending,
-    codeFieldRef,
-    autoSubmit,
-    email: signIn.identifier,
-    resend,
-    isResending,
-    restart,
-  };
+  return { form, isPending, codeFieldRef, autoSubmit, resend, isResending };
 };

@@ -1,4 +1,4 @@
-.signup-card {
+.verification-card {
   width: 100%;
   padding: var(--space-32);
   border: var(--border-width-thin) solid var(--color-border);
@@ -18,7 +18,7 @@
   }
 }
 
-.signup-form {
+.verification-form {
   display: flex;
   flex-direction: column;
   gap: var(--space-20);
