@@ -26,6 +26,13 @@ const users = [
         verification: { status: "unverified", strategy: "email_code" },
         linked_to: [],
       },
+      {
+        object: "email_address",
+        id: "idn_4",
+        email_address: "added@example.com",
+        verification: null,
+        linked_to: [],
+      },
     ],
   },
   {
@@ -121,6 +128,7 @@ describe("getIdsByVerifiedEmail", () => {
   it("そのメールアドレスを確認済みの人だけを返す", async () => {
     expect(await directory.getIdsByVerifiedEmail("hanako@example.com")).toEqual(["user_2"]);
     expect(await directory.getIdsByVerifiedEmail("pending@example.com")).toEqual([]);
+    expect(await directory.getIdsByVerifiedEmail("added@example.com")).toEqual([]);
     expect(await directory.getIdsByVerifiedEmail("nobody@example.com")).toEqual([]);
   });
 });
