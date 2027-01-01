@@ -1,7 +1,7 @@
 import * as v from "valibot";
 import { uuidSchema } from "../validation.ts";
 
-export type ChangeTarget = "tasks" | "members" | "workspaces";
+export type ChangeTarget = "tasks" | "members" | "workspaces" | "invitations";
 
 export type Viewing = { workspaceId: string; taskId: string | null };
 
