@@ -51,6 +51,7 @@ export const createRealtimeConnection = ({
       onMessage: (message) => {
         if (message.type === "ready") {
           // ready の直後に切られ続けたときに間隔が戻らないよう、しばらく続くのを待つ
+          clearTimeout(stableTimer);
           stableTimer = setTimeout(() => {
             failureCount = 0;
           }, STABLE_AFTER_MS);

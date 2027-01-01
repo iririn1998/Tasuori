@@ -58,6 +58,9 @@ export const createChangeApplier = (queryClient: QueryClient) => {
   };
 
   const refetch = (queryKey: QueryKey) => {
+    if (disposed) {
+      return;
+    }
     const hash = hashKey(queryKey);
     const throttled = refetches.get(hash) ?? createRefetch(queryKey);
     refetches.set(hash, throttled);

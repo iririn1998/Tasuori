@@ -1,7 +1,8 @@
 import * as v from "valibot";
 import { realtimeMessageSchema, type RealtimeMessage } from "@/schema/realtimeMessageSchema.ts";
 
-const REAUTH_INTERVAL_MS = 10 * 60_000;
+// サーバーは 15 分届かないと切る。トークンを 1 回取れなくても間に合う間隔にする
+const REAUTH_INTERVAL_MS = 5 * 60_000;
 // サーバーは 30 秒ごとに ping を送る。2 回続けて届かなければ、切れたとみなす
 const SILENCE_TIMEOUT_MS = 70_000;
 
@@ -66,6 +67,9 @@ export const openRealtimeSocket = ({ getToken, onMessage, onClose }: RealtimeSoc
     }
     socket = new WebSocket(`${location.origin.replace("http", "ws")}/api/realtime`);
     socket.addEventListener("open", () => {
+      if (closed) {
+        return;
+      }
       send({ type: "auth", token });
       reauthTimer = setInterval(() => void reauthenticate(), REAUTH_INTERVAL_MS);
     });

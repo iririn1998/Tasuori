@@ -135,12 +135,12 @@ describe("接続", () => {
 });
 
 describe("トークンの送り直し", () => {
-  it("10 分ごとに新しいトークンを送る", async () => {
+  it("5 分ごとに新しいトークンを送る", async () => {
     await start();
     becomeReady();
     getToken.mockResolvedValueOnce("token-2").mockResolvedValueOnce("token-3");
 
-    for (let elapsed = 0; elapsed < 20 * MINUTE; elapsed += 30 * SECOND) {
+    for (let elapsed = 0; elapsed < 10 * MINUTE; elapsed += 30 * SECOND) {
       await wait(30 * SECOND);
       receive({ type: "ping" });
     }
@@ -159,7 +159,7 @@ describe("トークンの送り直し", () => {
       return "token-2";
     });
 
-    for (let elapsed = 0; elapsed < 20 * MINUTE; elapsed += 30 * SECOND) {
+    for (let elapsed = 0; elapsed < 10 * MINUTE; elapsed += 30 * SECOND) {
       await wait(30 * SECOND);
       receive({ type: "ping" });
     }
@@ -329,7 +329,15 @@ describe("タブと通信の状態", () => {
 
 describe("dispose", () => {
   it.each([
+    ["つないでいる途中", () => {}],
     ["つながっているとき", () => becomeReady()],
+    [
+      "ready が 2 回届いたとき",
+      () => {
+        becomeReady();
+        receive({ type: "ready" });
+      },
+    ],
     ["つなぎ直しを待っているとき", () => latest().drop()],
   ])("%sに止めたら、その後は何が起きてもつながない", async (_, prepare) => {
     await start();
@@ -338,12 +346,16 @@ describe("dispose", () => {
 
     connection.dispose();
     expect(latest().isClosedByClient).toBe(true);
+    const sent = [...latest().sent];
+    latest().open();
     receive({ type: "ready" });
     window.dispatchEvent(new Event("online"));
     await setVisibility("visible");
+    expect(vi.getTimerCount()).toBe(0);
     await wait(20 * MINUTE);
 
     expect(sockets).toHaveLength(1);
+    expect(latest().sent).toEqual(sent);
     expect(getToken).toHaveBeenCalledOnce();
     expect(onReady).not.toHaveBeenCalled();
   });

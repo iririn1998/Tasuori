@@ -71,22 +71,30 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub, presence }: Dependencies
     const authenticate = async (ws: Connection, token: string) => {
       latestAuthId += 1;
       const authId = latestAuthId;
-      const verifiedId = await verifyToken(token);
       // 確かめている間に、切れたか、次のトークンが届いた
-      if (ws.readyState !== WebSocket.OPEN || authId !== latestAuthId) {
-        return;
-      }
-      if (!verifiedId || (userId && verifiedId !== userId)) {
-        ws.close(UNAUTHORIZED);
-        return;
-      }
-      requireAuthWithin(ws, REAUTH_TIMEOUT_MS);
-      // 画面は ready を受け取るたびに全件を取り直すので、送り直しには返さない
-      if (!userId) {
-        userId = verifiedId;
-        removeFromHub = hub.add(userId, ws);
-        visit = presence.join(userId, ws);
-        send(ws, { type: "ready" });
+      const isOutdated = () => ws.readyState !== WebSocket.OPEN || authId !== latestAuthId;
+      try {
+        const verifiedId = await verifyToken(token);
+        if (isOutdated()) {
+          return;
+        }
+        if (!verifiedId || (userId && verifiedId !== userId)) {
+          ws.close(UNAUTHORIZED);
+          return;
+        }
+        requireAuthWithin(ws, REAUTH_TIMEOUT_MS);
+        // 画面は ready を受け取るたびに全件を取り直すので、送り直しには返さない
+        if (!userId) {
+          userId = verifiedId;
+          removeFromHub = hub.add(userId, ws);
+          visit = presence.join(userId, ws);
+          send(ws, { type: "ready" });
+        }
+      } catch (error) {
+        console.error("ログインを確かめられませんでした", error);
+        if (!isOutdated()) {
+          ws.close(INTERNAL_ERROR);
+        }
       }
     };
 
@@ -130,10 +138,7 @@ export const realtimeRoutes = ({ appOrigin, clerk, hub, presence }: Dependencies
           void visit?.move(message.viewing);
           return;
         }
-        authenticate(ws, message.token).catch((error: unknown) => {
-          console.error("ログインを確かめられませんでした", error);
-          ws.close(INTERNAL_ERROR);
-        });
+        void authenticate(ws, message.token);
       },
       onClose: () => {
         clearTimeout(authTimer);
