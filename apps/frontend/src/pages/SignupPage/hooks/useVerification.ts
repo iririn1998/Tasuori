@@ -1,6 +1,6 @@
 import { useSignUp } from "@clerk/react";
 import type { VerificationCodeValues } from "@/schema/verificationCodeSchema.ts";
-import { finalizeSignUp } from "../finalizeSignUp.ts";
+import { finalizeSignUp } from "@/utils/finalizeAuth.ts";
 
 type UseVerificationOptions = {
   onRestart: () => void;

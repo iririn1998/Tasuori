@@ -1,4 +1,4 @@
-.password-reset-page {
+.auth-layout {
   display: grid;
   place-items: center;
   min-height: 100vh;

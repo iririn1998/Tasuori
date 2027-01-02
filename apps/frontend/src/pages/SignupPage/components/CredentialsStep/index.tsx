@@ -1,5 +1,5 @@
-import { useId } from "react";
 import { Form } from "react-aria-components";
+import { AuthCard } from "@/components/AuthCard/index.tsx";
 import { PASSWORD_MIN_LENGTH } from "@/schema/newPasswordSchema.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
@@ -11,14 +11,10 @@ type CredentialsStepProps = {
 };
 
 export const CredentialsStep = ({ onVerificationRequired }: CredentialsStepProps) => {
-  const headingId = useId();
   const { form, isPending } = useSignupForm({ onVerificationRequired });
 
   return (
-    <section className={styles["signup-card"]} aria-labelledby={headingId}>
-      <h1 id={headingId} className={styles.heading}>
-        新規登録
-      </h1>
+    <AuthCard title="新規登録">
       <Form
         className={styles["signup-form"]}
         validationBehavior="aria"
@@ -69,6 +65,6 @@ export const CredentialsStep = ({ onVerificationRequired }: CredentialsStepProps
           </Button>
         </div>
       </Form>
-    </section>
+    </AuthCard>
   );
 };

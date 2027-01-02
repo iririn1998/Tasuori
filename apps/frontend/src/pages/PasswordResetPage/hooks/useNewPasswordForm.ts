@@ -2,7 +2,7 @@ import { useSignIn } from "@clerk/react";
 import { revalidateLogic, useForm, useStore } from "@tanstack/react-form";
 import { useSnackbar } from "@/hooks/useSnackbar.ts";
 import { newPasswordSchema, type NewPasswordValues } from "@/schema/newPasswordSchema.ts";
-import { finalizeSignIn } from "@/utils/finalizeSignIn.ts";
+import { finalizeSignIn } from "@/utils/finalizeAuth.ts";
 import { passwordResetErrorMessage } from "../passwordResetErrorMessage.ts";
 
 const defaultValues: NewPasswordValues = { password: "" };

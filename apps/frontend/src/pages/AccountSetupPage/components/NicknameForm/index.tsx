@@ -1,20 +1,18 @@
-import { useId } from "react";
 import { Form } from "react-aria-components";
+import { AuthCard } from "@/components/AuthCard/index.tsx";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
 import { useNicknameForm } from "../../hooks/useNicknameForm.ts";
 import styles from "./index.module.css";
 
 export const NicknameForm = () => {
-  const headingId = useId();
   const { form, isPending } = useNicknameForm();
 
   return (
-    <section className={styles["nickname-card"]} aria-labelledby={headingId}>
-      <h1 id={headingId} className={styles.heading}>
-        ユーザー名の設定
-      </h1>
-      <p className={styles.description}>Tasuori で表示するユーザー名を入力してください。</p>
+    <AuthCard
+      title="ユーザー名の設定"
+      description="Tasuori で表示するユーザー名を入力してください。"
+    >
       <Form
         className={styles["nickname-form"]}
         validationBehavior="aria"
@@ -43,6 +41,6 @@ export const NicknameForm = () => {
           設定する
         </Button>
       </Form>
-    </section>
+    </AuthCard>
   );
 };

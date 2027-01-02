@@ -1,14 +1,10 @@
-import Logo from "@/assets/logo.svg?react";
+import { AuthLayout } from "@/layouts/AuthLayout/index.tsx";
 import { NicknameForm } from "./components/NicknameForm/index.tsx";
-import styles from "./index.module.css";
 
 export const AccountSetupPage = () => {
   return (
-    <div className={styles["account-setup-page"]}>
-      <main className={styles.main}>
-        <Logo className={styles.logo} />
-        <NicknameForm />
-      </main>
-    </div>
+    <AuthLayout>
+      <NicknameForm />
+    </AuthLayout>
   );
 };

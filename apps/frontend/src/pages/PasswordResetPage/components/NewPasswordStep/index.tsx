@@ -1,5 +1,5 @@
-import { useId } from "react";
 import { Form } from "react-aria-components";
+import { AuthCard } from "@/components/AuthCard/index.tsx";
 import { PASSWORD_MIN_LENGTH } from "@/schema/newPasswordSchema.ts";
 import { Button } from "@/ui/Button/index.tsx";
 import { TextField } from "@/ui/TextField/index.tsx";
@@ -7,14 +7,10 @@ import { useNewPasswordForm } from "../../hooks/useNewPasswordForm.ts";
 import styles from "./index.module.css";
 
 export const NewPasswordStep = () => {
-  const headingId = useId();
   const { form, isPending } = useNewPasswordForm();
 
   return (
-    <section className={styles["password-reset-card"]} aria-labelledby={headingId}>
-      <h1 id={headingId} className={styles.heading}>
-        新しいパスワードの設定
-      </h1>
+    <AuthCard title="新しいパスワードの設定">
       <Form
         className={styles["password-reset-form"]}
         validationBehavior="aria"
@@ -45,6 +41,6 @@ export const NewPasswordStep = () => {
           設定する
         </Button>
       </Form>
-    </section>
+    </AuthCard>
   );
 };
